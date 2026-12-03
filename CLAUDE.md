@@ -39,7 +39,7 @@ functional array methods, JSDoc on option-heavy APIs, no `class` keyword.
 - **Class strings are shadcn's, verbatim**, with `--radix-*` CSS vars renamed to
   the `--qrp-*` ones qrp's `anchored` sets (accordion keeps
   `--radix-accordion-content-height`, used by the keyframes). Tailwind scans
-  `components/`, `icons/`, `utils/` (`source(none)` — nothing else).
+  `components/`, `icons/`, `utils/`, `reui/` (`source(none)` — nothing else).
 - **`cn`/`variants` resolve conflicts** via `utils/merge.js` (tailwind-merge
   semantics for the common groups). Don't hand-order classes to win the cascade.
 - **Overlays** go through `utils/layer.js`, on qrp's behaviors: `dismissable`
@@ -61,6 +61,17 @@ functional array methods, JSDoc on option-heavy APIs, no `class` keyword.
 - **Every export is declared** in `index.d.ts`; `npm run check:types` fails on a
   missing or stale declaration, `npm run typecheck` runs `tsc` over
   `test/types.ts`.
+
+## ReUI ports (`reui/`, `tools/reui-port/`)
+
+ReUI's primitives (https://reui.io, MIT) are ported into `reui/`, a separate
+entry (`@nemanjan00/qrp-shadcdn/reui`, typed by `reui/index.d.ts`) because
+some names (Alert, Badge) collide with the stock components. ReUI's React
+output is the oracle: `tools/reui-port/` renders every ReUI example in React
+and as a qrp port and diffs DOM + screenshots per interaction step. A port is
+done when `npm run compare` there passes — read `tools/reui-port/PORTING.md`
+before porting anything. The tools folder has its own package.json and never
+ships.
 
 ## Commands
 

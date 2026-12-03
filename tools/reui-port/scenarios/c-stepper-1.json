@@ -1,0 +1,1 @@
+[{"do":"click","selector":"[data-slot=stepper-trigger] >> nth=2"},{"do":"press","key":"ArrowLeft"}]

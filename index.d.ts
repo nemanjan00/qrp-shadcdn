@@ -179,6 +179,7 @@ export const ArrowDownIcon: Icon;
 export const ArrowUpDownIcon: Icon;
 export const ChevronsLeftIcon: Icon;
 export const ChevronsRightIcon: Icon;
+export const StarIcon: Icon;
 
 // --- basic components --------------------------------------------------------
 

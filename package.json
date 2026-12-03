@@ -12,6 +12,10 @@
 			"types": "./index.d.ts",
 			"default": "./index.js"
 		},
+		"./reui": {
+			"types": "./reui/index.d.ts",
+			"default": "./reui/index.js"
+		},
 		"./qrp-shadcdn.css": "./dist/qrp-shadcdn.css",
 		"./theme.css": "./styles/theme.css",
 		"./package.json": "./package.json",
@@ -26,6 +30,8 @@
 		"components/*.js",
 		"utils/*.js",
 		"icons/*.js",
+		"reui/*.js",
+		"reui/index.d.ts",
 		"dist",
 		"styles/theme.css",
 		"README.md"

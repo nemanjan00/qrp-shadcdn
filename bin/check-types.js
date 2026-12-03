@@ -10,7 +10,11 @@ import "../test/setup.js";
 import fs from "node:fs";
 import process from "node:process";
 
-const DTS = "index.d.ts";
+// Each package entry and its declarations.
+const ENTRIES = [
+	{ dts: "index.d.ts", entry: "../index.js" },
+	{ dts: "reui/index.d.ts", entry: "../reui/index.js" }
+];
 const PENDING = [];
 
 // `export const|function|let|class Name` and `export { a, b as c } from …`.
@@ -32,12 +36,12 @@ const RESOLVE = {
 	"@nemanjan00/qrp": "../node_modules/@nemanjan00/qrp/dist/qrp.js"
 };
 
-const run = () => {
-	const source = fs.readFileSync(DTS, "utf8");
+const check = ({ dts, entry }) => {
+	const source = fs.readFileSync(dts, "utf8");
 	const declared = declaredValues(source);
 
 	return Promise.all([
-		import("../index.js"),
+		import(entry),
 		Promise.all(starSources(source).map((spec) => import(RESOLVE[spec] || spec))),
 		Promise.all(PENDING.map((file) => import(file)))
 	]).then(([runtime, stars, pending]) => {
@@ -49,7 +53,7 @@ const run = () => {
 		const waiting = exported.filter((name) => !declared.has(name) && pendingNames.has(name));
 		const phantom = [...declared].filter((name) => !(name in runtime));
 
-		console.log(`runtime exports: ${exported.length}, declared values: ${declared.size}`);
+		console.log(`${dts}: runtime exports: ${exported.length}, declared values: ${declared.size}`);
 
 		if(waiting.length > 0) {
 			console.log(`pending (allowlisted, not yet declared): ${waiting.join(", ")}`);
@@ -66,6 +70,8 @@ const run = () => {
 		return missing.length === 0 && phantom.length === 0;
 	});
 };
+
+const run = () => ENTRIES.reduce((previous, entry) => previous.then((ok) => check(entry).then((entryOk) => ok && entryOk)), Promise.resolve(true));
 
 run()
 	.then((ok) => {

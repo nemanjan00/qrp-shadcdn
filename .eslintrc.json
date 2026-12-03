@@ -25,6 +25,13 @@
 			"env": {
 				"node": true
 			}
+		},
+		{
+			"files": ["tools/reui-port/bin/**/*.js", "tools/reui-port/src/**/*.js", "tools/reui-port/host/vite.config.js"],
+			"env": {
+				"node": true
+			}
 		}
-	]
+	],
+	"ignorePatterns": ["tools/reui-port/reference/", "tools/reui-port/node_modules/"]
 }

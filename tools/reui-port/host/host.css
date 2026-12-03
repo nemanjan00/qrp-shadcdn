@@ -1,0 +1,16 @@
+/* The qrp side of the comparison: qrp-shadcdn's theme, Inter like the reference app. */
+
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@import "../../../styles/theme.css";
+@import "@fontsource-variable/inter";
+
+@source "../../../components";
+@source "../../../reui";
+@source "../../../icons";
+@source "../../../utils";
+@source "../ported";
+
+@theme inline {
+	--font-sans: "Inter Variable", sans-serif;
+}

@@ -31,7 +31,7 @@
 		"utils/*.js",
 		"icons/*.js",
 		"reui/*.js",
-		"reui/index.d.ts",
+		"reui/*.d.ts",
 		"dist",
 		"styles/theme.css",
 		"README.md"
@@ -73,7 +73,21 @@
 		"access": "public"
 	},
 	"peerDependencies": {
-		"@nemanjan00/qrp": "^0.15.1"
+		"@date-fns/tz": "^1.5.0",
+		"@nemanjan00/qrp": "^0.15.1",
+		"@tanstack/table-core": "^9.3.1",
+		"@tanstack/virtual-core": "^3.19.16",
+		"date-fns": "^4.4.0",
+		"libphonenumber-js": "^1.13.18",
+		"shiki": "^4.6.0"
+	},
+	"peerDependenciesMeta": {
+		"@date-fns/tz": { "optional": true },
+		"@tanstack/table-core": { "optional": true },
+		"@tanstack/virtual-core": { "optional": true },
+		"date-fns": { "optional": true },
+		"libphonenumber-js": { "optional": true },
+		"shiki": { "optional": true }
 	},
 	"devDependencies": {
 		"@babel/core": "^7.29.7",

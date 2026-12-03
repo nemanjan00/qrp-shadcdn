@@ -4,8 +4,8 @@ import { createRequire } from "node:module";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const SIDES = {
-	reference: { root: join(ROOT, "reference"), port: 5310 },
-	qrp: { root: join(ROOT, "host"), resolveFrom: ROOT, port: 5311 }
+	reference: { root: join(ROOT, "reference") },
+	qrp: { root: join(ROOT, "host"), resolveFrom: ROOT }
 };
 
 // Each app runs its own Vite: the reference app has its own node_modules,
@@ -27,12 +27,13 @@ const servers = {
 				root: config.root,
 				configFile: undefined,
 				logLevel: "warn",
-				server: { port: config.port, strictPort: true }
+				// Port 0: the OS picks a free one, so parallel runs never collide.
+				server: { port: 0, strictPort: false, hmr: false }
 			}))
 			.then((server) => server.listen())
 			.then((server) => {
 				servers._running[side] = server;
-				return `http://localhost:${config.port}`;
+				return `http://localhost:${server.httpServer.address().port}`;
 			});
 	},
 

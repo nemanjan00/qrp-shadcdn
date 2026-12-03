@@ -46,9 +46,12 @@ plus the repo gates from the qrp-shadcdn root: `npm test`, `npm run lint`,
      Install it with `npm install`, never by editing `package.json`.
    - Icons the piece draws go into `icons/index.js` (lucide path data, see
      `StarIcon`).
-3. **Export it** from `reui/index.js`, declare it in `index.d.ts` (in the
-   `reui` module section), and add a `test/reui-<name>.test.js` with
-   `node --test` + happy-dom (see the existing tests).
+3. **Export and test it:**
+   - Add `export * from "./<name>.js";` to both `reui/index.js` and
+     `reui/index.d.ts`.
+   - Declare the types in `reui/<name>.d.ts` (see `reui/rating.d.ts`).
+   - Add a `test/reui-<name>.test.js` with `node --test` + happy-dom (see
+     `test/reui-rating.test.js`).
 4. **Convert its examples:** `npm run convert -- <examples…>`. Open each
    generated file and clear its `TODO(reui-port)` lines.
    - If you edit a generated file by hand, delete its `@generated` line so

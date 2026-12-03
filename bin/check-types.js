@@ -8,6 +8,7 @@
 
 import "../test/setup.js";
 import fs from "node:fs";
+import nodePath from "node:path";
 import process from "node:process";
 
 // Each package entry and its declarations.
@@ -29,20 +30,30 @@ const declaredValues = (source) => {
 	return new Set(direct.concat(named));
 };
 
-// `export * from "<specifier>"` in the .d.ts: those names come from qrp.
+// `export * from "<specifier>"` in the .d.ts: package specifiers come from qrp,
+// relative ones ("./rating.js") are sibling .d.ts files, read in place.
 const starSources = (source) => [...source.matchAll(/^export\s*\*\s*from\s*"([^"]+)"/gm)].map((match) => match[1]);
+
+const readDeclarations = (dts) => {
+	const source = fs.readFileSync(dts, "utf8");
+	const local = starSources(source)
+		.filter((spec) => spec.startsWith("."))
+		.map((spec) => readDeclarations(nodePath.join(nodePath.dirname(dts), spec.replace(/\.js$/, ".d.ts"))));
+
+	return [source, ...local].join("\n");
+};
 
 const RESOLVE = {
 	"@nemanjan00/qrp": "../node_modules/@nemanjan00/qrp/dist/qrp.js"
 };
 
 const check = ({ dts, entry }) => {
-	const source = fs.readFileSync(dts, "utf8");
+	const source = readDeclarations(dts);
 	const declared = declaredValues(source);
 
 	return Promise.all([
 		import(entry),
-		Promise.all(starSources(source).map((spec) => import(RESOLVE[spec] || spec))),
+		Promise.all(starSources(source).filter((spec) => !spec.startsWith(".")).map((spec) => import(RESOLVE[spec] || spec))),
 		Promise.all(PENDING.map((file) => import(file)))
 	]).then(([runtime, stars, pending]) => {
 		stars.forEach((mod) => Object.keys(mod).forEach((name) => declared.add(name)));

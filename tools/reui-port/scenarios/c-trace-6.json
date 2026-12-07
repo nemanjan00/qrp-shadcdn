@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "[data-slot=trace-collapsible-trigger] >> nth=0" },
+	{ "do": "click", "selector": "button[aria-label^='Source 3']" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "click", "selector": "[data-slot=trace-collapsible-trigger] >> nth=1" },
+	{ "do": "click", "selector": "button[aria-label^='Source 1']" }
+]

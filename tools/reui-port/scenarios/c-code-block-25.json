@@ -1,0 +1,10 @@
+[
+	{ "do": "hover", "selector": "[data-code-line=\"5\"]" },
+	{ "do": "click", "selector": "[data-slot=code-block-line-actions] button" },
+	{ "do": "click", "selector": "[data-code-line=\"9\"]" },
+	{ "do": "click", "selector": "[data-code-line=\"11\"]" },
+	{ "do": "hover", "selector": "[data-code-line=\"10\"]" },
+	{ "do": "click", "selector": "[data-slot=code-block-line-actions] button" },
+	{ "do": "click", "selector": "button[aria-label=\"Highlight line 9 in the code\"]" },
+	{ "do": "click", "selector": "button[aria-label=\"Remove the reference to line 9\"]" }
+]

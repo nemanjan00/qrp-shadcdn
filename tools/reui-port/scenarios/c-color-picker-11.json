@@ -1,0 +1,11 @@
+[
+	{ "do": "focus", "selector": "[data-slot=color-picker-slider][data-channel=red]" },
+	{ "do": "press", "key": "Shift+ArrowLeft" },
+	{ "do": "click", "selector": "input[data-channel=green]" },
+	{ "do": "press", "key": "ControlOrMeta+a" },
+	{ "do": "type", "selector": "input[data-channel=green]", "text": "50%" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "input[data-channel=alpha]" },
+	{ "do": "press", "key": "PageDown" },
+	{ "do": "drag", "selector": "[data-slot=color-picker-slider][data-channel=blue]", "to": "input[data-channel=blue]" }
+]

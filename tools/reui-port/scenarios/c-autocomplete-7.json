@@ -1,0 +1,1 @@
+[{"do":"type","selector":"input","text":"in"},{"do":"press","key":"ArrowDown"},{"do":"press","key":"Enter"},{"do":"click","selector":"[data-slot=autocomplete-clear]"},{"do":"click","selector":"[data-slot=autocomplete-trigger]"},{"do":"press","key":"Escape"},{"do":"type","selector":"input","text":"zzz"},{"do":"press","key":"Escape"}]

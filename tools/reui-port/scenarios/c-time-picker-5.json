@@ -1,0 +1,10 @@
+[
+	{ "do": "click", "selector": "[data-slot=time-picker-trigger]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "p" },
+	{ "do": "click", "selector": "[data-slot=time-picker-option] >> text=03" },
+	{ "do": "click", "selector": "[data-slot=time-picker-clear]" },
+	{ "do": "press", "key": "Home" },
+	{ "do": "click", "selector": "[data-slot=time-picker-confirm]" }
+]

@@ -1,0 +1,8 @@
+[
+	{ "do": "click", "selector": "[data-slot=gantt-bar] >> nth=0" },
+	{ "do": "drag", "selector": "[data-slot=gantt-bar] >> nth=1", "to": "[data-slot=gantt-bar] >> nth=2", "steps": 12 },
+	{ "do": "click", "selector": "[data-slot=gantt-row-group] button[aria-expanded] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=gantt-row-group] button[aria-expanded] >> nth=0" },
+	{ "do": "drag", "selector": "[data-slot=gantt-bar-milestone] >> nth=0", "to": "[data-slot=gantt-bar][aria-label^='Staging deploy']", "steps": 12 },
+	{ "do": "click", "selector": "[data-slot=gantt-nav-prev]" }
+]

@@ -1,0 +1,10 @@
+[
+	{ "do": "click", "selector": "[data-slot=filter-chip] >> nth=0 >> [data-slot=popover-trigger] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=popover-content] button:has-text('Last 30 days')" },
+	{ "do": "click", "selector": "button[aria-label='Add filter']" },
+	{ "do": "click", "selector": "[data-slot=cascader-item]:has-text('Created')" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "type", "selector": "[data-slot=popover-content] input", "text": "yesterday" },
+	{ "do": "press", "key": "Enter" }
+]

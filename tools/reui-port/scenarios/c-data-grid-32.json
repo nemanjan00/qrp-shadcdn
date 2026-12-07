@@ -1,0 +1,10 @@
+[
+	{ "do": "click", "selector": "[data-slot=dropdown-menu-trigger] >> nth=2" },
+	{ "do": "click", "selector": "[role=menuitem] >> nth=1" },
+	{ "do": "click", "selector": "button[aria-label=\"Unpin # column\"]" },
+	{ "do": "click", "selector": "[data-slot=dropdown-menu-trigger] >> nth=1" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "button[aria-label=\"Show next metric columns\"]" },
+	{ "do": "focus", "selector": "[data-slot=scroll-area-viewport]" },
+	{ "do": "press", "key": "End" }
+]

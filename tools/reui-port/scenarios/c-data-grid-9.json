@@ -1,0 +1,8 @@
+[
+	{ "do": "click", "selector": "button[aria-label=\"Expand order items\"] >> nth=0" },
+	{ "do": "click", "selector": "thead [data-slot=dropdown-menu-trigger] >> nth=1" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "thead [data-slot=dropdown-menu-trigger] >> nth=0" },
+	{ "do": "click", "selector": "[role=menuitem] >> nth=0" }
+]

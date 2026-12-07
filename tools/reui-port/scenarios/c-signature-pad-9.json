@@ -1,0 +1,6 @@
+[
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "[data-slot=field-description]" },
+	{ "do": "click", "selector": "[role=switch]" },
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "[data-slot=field-description]" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-clear]" }
+]

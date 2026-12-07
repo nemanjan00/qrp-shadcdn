@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "button[aria-label=\"Pin row\"] >> nth=2" },
+	{ "do": "click", "selector": "button[aria-label=\"Pin row\"] >> nth=4" },
+	{ "do": "click", "selector": "thead button[data-slot=button] >> nth=1" },
+	{ "do": "click", "selector": "button[aria-label=\"Go to page 2\"]" },
+	{ "do": "click", "selector": "button[aria-label=\"Unpin row\"] >> nth=0" }
+]

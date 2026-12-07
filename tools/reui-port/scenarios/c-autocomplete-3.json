@@ -1,0 +1,1 @@
+[{"do":"type","selector":"input","text":"fi"},{"do":"press","key":"ArrowDown"},{"do":"press","key":"Escape"},{"do":"press","key":"ArrowDown"},{"do":"press","key":"Enter"}]

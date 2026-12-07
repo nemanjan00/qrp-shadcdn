@@ -80,8 +80,10 @@ A scenario is a JSON array of steps. Selectors must work on both sides, so use
 ```
 
 `do` is one of `click`, `hover`, `focus`, `press` (with `key`; with no
-`selector` it presses on whatever has focus), `type` (with `text`) and `drag`
-(with `to`). The clock is fixed at 2026-01-15T10:00:00Z on both sides.
+`selector` it presses on whatever has focus), `type` (with `text`), `drag`
+(with `to`, optionally `steps`), `upload` (with `files`) and `wait` (waits up to
+10s for `selector` to appear, for results behind a simulated fetch). The clock
+is fixed at 2026-01-15T10:00:00Z and `Math.random` is seeded on both sides.
 
 ## Updating to a new ReUI release
 

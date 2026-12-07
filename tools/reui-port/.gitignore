@@ -3,3 +3,5 @@ reference/node_modules/
 reference/dist/
 host/dist/
 snapshots/
+reference-radix/node_modules/
+reference-radix/dist/

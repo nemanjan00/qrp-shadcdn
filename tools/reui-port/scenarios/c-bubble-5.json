@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "[data-slot=collapsible-trigger]" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Space" },
+	{ "do": "click", "selector": "[data-slot=collapsible-trigger]" }
+]

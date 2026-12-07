@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "thead [data-slot=dropdown-menu-trigger] >> nth=1" },
+	{ "do": "click", "selector": "[role=menuitem] >> nth=1" },
+	{ "do": "click", "selector": "thead [data-slot=dropdown-menu-trigger] >> nth=2" },
+	{ "do": "click", "selector": "[role=menuitem]:has-text(\"Pin to left\")" },
+	{ "do": "click", "selector": "button[aria-label=\"Go to page 2\"]" }
+]

@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "[data-slot=card-action] button" },
+	{ "do": "click", "selector": "thead [data-slot=dropdown-menu-trigger] >> nth=1" },
+	{ "do": "click", "selector": "[role=menuitem] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=card-action] button" }
+]

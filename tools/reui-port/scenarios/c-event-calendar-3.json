@@ -1,0 +1,17 @@
+[
+	{ "do": "click", "selector": "[data-slot=event-calendar-event][aria-label^='Design review']" },
+	{ "do": "type", "selector": "#ec-crud-title", "text": " v2" },
+	{ "do": "click", "selector": "[role=dialog] button[aria-label=Rose]" },
+	{ "do": "click", "selector": "[role=dialog] button:has-text('Save changes')" },
+	{ "do": "click", "selector": "button:has-text('Add event')" },
+	{ "do": "type", "selector": "#ec-crud-title", "text": "Lunch" },
+	{ "do": "click", "selector": "[role=dialog] [role=switch]" },
+	{ "do": "click", "selector": "[role=dialog] button:has-text('Create event')" },
+	{ "do": "click", "selector": "[data-slot=event-calendar-event][aria-label^='Sprint retro']" },
+	{ "do": "click", "selector": "[role=dialog] button:has-text('Delete')" },
+	{ "do": "click", "selector": "[data-slot=event-calendar-month-cell] >> nth=22" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "[data-slot=event-calendar-event][aria-label^='Team standup']" },
+	{ "do": "click", "selector": "[role=dialog] button:has-text('Cancel')" },
+	{ "do": "drag", "selector": "[data-slot=event-calendar-event][aria-label^='Project kickoff']", "to": "[data-slot=event-calendar-month-cell] >> nth=24", "steps": 12 }
+]

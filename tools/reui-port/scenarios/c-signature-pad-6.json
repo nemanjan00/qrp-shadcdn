@@ -1,0 +1,8 @@
+[
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "[data-slot=tabs-list]" },
+	{ "do": "click", "selector": "button:has-text('Adopt and sign')" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-clear]" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger] >> nth=1" },
+	{ "do": "type", "selector": "input", "text": "Maya Chen" },
+	{ "do": "click", "selector": "button:has-text('Adopt and sign')" }
+]

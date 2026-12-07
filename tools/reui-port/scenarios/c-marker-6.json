@@ -1,0 +1,6 @@
+[
+	{ "do": "hover", "selector": "a[data-slot=marker] >> nth=0" },
+	{ "do": "click", "selector": "button[data-slot=marker]" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Shift+Tab" }
+]

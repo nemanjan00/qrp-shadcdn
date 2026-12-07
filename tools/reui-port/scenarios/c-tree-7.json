@@ -1,0 +1,10 @@
+[
+	{ "do": "click", "selector": "[data-slot=checkbox] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=checkbox] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=tree-item] >> nth=0" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "click", "selector": "[data-slot=tree-item] >> nth=3" }
+]

@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "button:has-text(\"Payment session\")" },
+	{ "do": "hover", "selector": "[data-code-line=\"1\"]" },
+	{ "do": "click", "selector": "button:has-text(\"Audit\")" },
+	{ "do": "click", "selector": "button:has-text(\"Totals\")" }
+]

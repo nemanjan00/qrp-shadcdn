@@ -1,0 +1,20 @@
+[
+	{"do": "click", "selector": "[data-slot=gantt-nav-next]"},
+	{"do": "click", "selector": "[data-slot=gantt-nav-prev]"},
+	{"do": "click", "selector": "[data-slot=gantt-scale-switcher]"},
+	{"do": "press", "key": "ArrowDown"},
+	{"do": "press", "key": "Escape"},
+	{"do": "click", "selector": "[data-slot=gantt-scale-switcher]"},
+	{"do": "click", "selector": "[role=menuitem]:has-text('Week')"},
+	{"do": "click", "selector": "[data-slot=gantt-nav-today]"},
+	{"do": "click", "selector": "[data-slot=gantt-tree-cell] button[aria-label=Planning]"},
+	{"do": "click", "selector": "[data-slot=gantt-tree-cell] button[aria-label=Planning]"},
+	{"do": "click", "selector": "[data-slot=gantt-row-checkbox] >> nth=0"},
+	{"do": "click", "selector": "[data-slot=gantt-bar] >> nth=1"},
+	{"do": "drag", "selector": "[data-slot=gantt-row-grip] >> nth=4", "to": "[data-slot=gantt-row-group] >> nth=0", "steps": 12},
+	{"do": "focus", "selector": "[data-slot=gantt-splitter]"},
+	{"do": "press", "key": "ArrowLeft"},
+	{"do": "press", "key": "ArrowLeft"},
+	{"do": "drag", "selector": "[data-slot=gantt-bar] >> nth=0", "to": "[data-slot=gantt-bar] >> nth=2", "steps": 12},
+	{"do": "drag", "selector": "[data-slot=gantt-bar][aria-label^='Scope review'] [data-edge=end]", "to": "[data-slot=gantt-bar][aria-label^='Wireframes'] [data-edge=end]", "steps": 12}
+]

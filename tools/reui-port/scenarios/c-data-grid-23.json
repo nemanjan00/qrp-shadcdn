@@ -1,0 +1,7 @@
+[
+	{ "do": "type", "selector": "input[placeholder=\"Search...\"]", "text": "ar" },
+	{ "do": "click", "selector": "tbody [data-slot=checkbox] >> nth=1" },
+	{ "do": "click", "selector": "button[aria-label=\"Clear search\"]" },
+	{ "do": "click", "selector": "button[aria-label=\"Go to page 2\"]" },
+	{ "do": "click", "selector": "thead [data-slot=checkbox] >> nth=0" }
+]

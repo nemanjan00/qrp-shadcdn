@@ -1,0 +1,8 @@
+[
+	{ "do": "click", "selector": "[data-slot=color-picker-trigger]" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "Shift+ArrowUp" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "Escape" }
+]

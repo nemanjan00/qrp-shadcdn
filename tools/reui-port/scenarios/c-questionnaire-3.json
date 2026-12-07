@@ -1,0 +1,13 @@
+[
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "type", "selector": "fieldset[data-active] [data-slot=questionnaire-input]", "text": "Podcast" },
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=1" },
+	{ "do": "type", "selector": "fieldset[data-active] [data-slot=questionnaire-input]", "text": " ad" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-submit]" },
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=2" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-submit]" }
+]

@@ -1,0 +1,14 @@
+[
+	{ "do": "click", "selector": "[data-slot=filter-chip] >> nth=0 >> [data-slot=popover-trigger] >> nth=1" },
+	{ "do": "type", "selector": "[data-slot=popover-content] input >> nth=0", "text": "0" },
+	{ "do": "click", "selector": "[data-slot=popover-content] button:has-text('Apply')" },
+	{ "do": "click", "selector": "[data-slot=filter-chip] >> nth=2 >> [data-slot=popover-trigger] >> nth=1" },
+	{ "do": "type", "selector": "[data-slot=popover-content] input", "text": "!" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "button[aria-label='Add filter']" },
+	{ "do": "click", "selector": "[data-slot=cascader-item]:has-text('Keywords')" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "type", "selector": "[data-slot=popover-content] textarea", "text": "alpha" },
+	{ "do": "click", "selector": "[data-slot=popover-content] button:has-text('Apply')" }
+]

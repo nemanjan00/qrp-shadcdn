@@ -1,0 +1,10 @@
+[
+	{ "do": "click", "selector": "tbody [data-slot=checkbox] >> nth=1" },
+	{ "do": "click", "selector": "thead [data-slot=checkbox] >> nth=0" },
+	{ "do": "click", "selector": "button[aria-label=\"Go to page 2\"]" },
+	{ "do": "click", "selector": "[data-slot=toggle-group-item] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=dropdown-menu-trigger] >> nth=1" },
+	{ "do": "click", "selector": "[role=menuitem] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=dropdown-menu-trigger] >> nth=0" },
+	{ "do": "click", "selector": "[role=menuitem] >> nth=5" }
+]

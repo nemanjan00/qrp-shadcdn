@@ -1,0 +1,54 @@
+[
+	{
+		"do": "click",
+		"selector": "[data-slot=stepper-trigger]:visible >> nth=2"
+	},
+	{
+		"do": "click",
+		"selector": "[data-slot=stepper-trigger]:visible >> nth=2"
+	},
+	{
+		"do": "click",
+		"selector": "[data-slot=stepper-trigger]:visible:has-text(\"Run Workflow\")"
+	},
+	{
+		"do": "press",
+		"key": "ArrowDown"
+	},
+	{
+		"do": "press",
+		"key": "Enter"
+	},
+	{
+		"do": "press",
+		"key": "Home"
+	},
+	{
+		"do": "press",
+		"key": " "
+	},
+	{
+		"do": "click",
+		"selector": "button:has-text(\"Next\") >> nth=0"
+	},
+	{
+		"do": "click",
+		"selector": "button:has-text(\"Next\") >> nth=0"
+	},
+	{
+		"do": "click",
+		"selector": "button:has-text(\"Previous\") >> nth=0"
+	},
+	{
+		"do": "click",
+		"selector": "[data-slot=stepper-trigger]:visible:has-text(\"Outcome Verification\")"
+	},
+	{
+		"do": "press",
+		"key": "ArrowUp"
+	},
+	{
+		"do": "press",
+		"key": "Enter"
+	}
+]

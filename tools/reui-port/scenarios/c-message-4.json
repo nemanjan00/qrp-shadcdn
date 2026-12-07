@@ -1,0 +1,8 @@
+[
+	{ "do": "click", "selector": "[aria-label='Good reply']" },
+	{ "do": "click", "selector": "[aria-label='Bad reply']" },
+	{ "do": "click", "selector": "[aria-label='Regenerate reply']" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[aria-label='Copy reply']" }
+]

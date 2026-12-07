@@ -1,0 +1,7 @@
+[
+	{ "do": "hover", "selector": "[data-slot=bubble-content] >> text=Retry both invoices now" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Tab" }
+]

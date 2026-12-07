@@ -1,0 +1,7 @@
+[
+	{ "do": "type", "selector": "input", "text": "Ada" },
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "[data-slot=field-label] >> nth=1" },
+	{ "do": "press", "key": "Control+z" },
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "[data-slot=field-label] >> nth=1" },
+	{ "do": "click", "selector": "button:has-text('Confirm delivery')" }
+]

@@ -1,0 +1,11 @@
+[
+	{ "do": "click", "selector": "input[data-slot=input-group-control]" },
+	{ "do": "press", "key": "ControlOrMeta+a" },
+	{ "do": "type", "selector": "input[data-slot=input-group-control]", "text": "tomato" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "type", "selector": "input[data-slot=input-group-control]", "text": "zz" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "press", "key": "Alt+ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Escape" }
+]

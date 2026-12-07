@@ -1,0 +1,13 @@
+[
+	{ "do": "focus", "selector": "[data-slot=color-picker-wheel-track]" },
+	{ "do": "press", "key": "PageUp" },
+	{ "do": "press", "key": "Shift+ArrowLeft" },
+	{ "do": "press", "key": "End" },
+	{ "do": "focus", "selector": "[data-slot=color-picker-area]" },
+	{ "do": "press", "key": "Shift+ArrowDown" },
+	{ "do": "drag", "selector": "[data-slot=color-picker-area]", "to": "[data-slot=color-picker-format-trigger]" },
+	{ "do": "click", "selector": "input[data-channel=hex]" },
+	{ "do": "press", "key": "ControlOrMeta+a" },
+	{ "do": "type", "selector": "input[data-channel=hex]", "text": "#fb7185" },
+	{ "do": "press", "key": "Tab" }
+]

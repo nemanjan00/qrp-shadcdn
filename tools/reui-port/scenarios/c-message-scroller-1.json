@@ -1,0 +1,6 @@
+[
+	{ "do": "focus", "selector": "[data-slot=message-scroller-viewport]" },
+	{ "do": "press", "key": "Home" },
+	{ "do": "press", "key": "PageDown" },
+	{ "do": "click", "selector": "[data-slot=message-scroller-button]" }
+]

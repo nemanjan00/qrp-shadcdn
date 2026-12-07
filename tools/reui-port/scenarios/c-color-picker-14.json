@@ -1,0 +1,9 @@
+[
+	{ "do": "click", "selector": "input[data-slot=input-group-control]" },
+	{ "do": "press", "key": "ControlOrMeta+a" },
+	{ "do": "type", "selector": "input[data-slot=input-group-control]", "text": "hsl(160 84% 39%)" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=color-picker-input-trigger]" },
+	{ "do": "press", "key": "End" },
+	{ "do": "press", "key": "Escape" }
+]

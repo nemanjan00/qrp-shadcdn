@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "button:has-text('Insert reply')" },
+	{ "do": "click", "selector": "[data-slot=trace-collapsible-trigger] >> nth=0" },
+	{ "do": "click", "selector": "button:has-text('Regenerate')" },
+	{ "do": "click", "selector": "[data-slot=trace-collapsible-trigger] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=trace-collapsible-trigger] >> nth=0" }
+]

@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "[data-slot=field-label]:has-text(\"Excel workbook\")" },
+	{ "do": "click", "selector": "button:has-text(\"Export\")" },
+	{ "do": "click", "selector": "[data-slot=field-label]:has-text(\"PNG images\")" },
+	{ "do": "click", "selector": "button:has-text(\"Export\")" }
+]

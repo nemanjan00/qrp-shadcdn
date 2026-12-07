@@ -1,0 +1,38 @@
+[
+	{
+		"do": "click",
+		"selector": "[data-slot=stepper-trigger] >> nth=2"
+	},
+	{
+		"do": "press",
+		"key": "ArrowLeft"
+	},
+	{
+		"do": "press",
+		"key": "Enter"
+	},
+	{
+		"do": "press",
+		"key": "End"
+	},
+	{
+		"do": "press",
+		"key": " "
+	},
+	{
+		"do": "press",
+		"key": "Home"
+	},
+	{
+		"do": "press",
+		"key": "Enter"
+	},
+	{
+		"do": "click",
+		"selector": "button:has-text(\"Next\") >> nth=0"
+	},
+	{
+		"do": "click",
+		"selector": "button:has-text(\"Back\") >> nth=0"
+	}
+]

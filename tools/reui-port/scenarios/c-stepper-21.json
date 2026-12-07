@@ -1,0 +1,38 @@
+[
+	{
+		"do": "click",
+		"selector": "button:has-text(\"Next\") >> nth=0"
+	},
+	{
+		"do": "click",
+		"selector": "button:has-text(\"Next\") >> nth=0"
+	},
+	{
+		"do": "click",
+		"selector": "button:has-text(\"Previous\") >> nth=0"
+	},
+	{
+		"do": "press",
+		"key": "Tab"
+	},
+	{
+		"do": "press",
+		"key": "ArrowUp"
+	},
+	{
+		"do": "press",
+		"key": "Enter"
+	},
+	{
+		"do": "press",
+		"key": "Home"
+	},
+	{
+		"do": "press",
+		"key": "ArrowRight"
+	},
+	{
+		"do": "click",
+		"selector": "[data-slot=tree-item] >> nth=1"
+	}
+]

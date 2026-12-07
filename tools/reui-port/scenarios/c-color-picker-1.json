@@ -1,0 +1,21 @@
+[
+	{ "do": "click", "selector": "[data-slot=color-picker-swatch-item] >> nth=2" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "focus", "selector": "[data-slot=color-picker-area]" },
+	{ "do": "press", "key": "ArrowUp" },
+	{ "do": "press", "key": "Shift+ArrowLeft" },
+	{ "do": "press", "key": "PageDown" },
+	{ "do": "focus", "selector": "[data-slot=color-picker-slider][data-channel=hue]" },
+	{ "do": "press", "key": "Shift+ArrowRight" },
+	{ "do": "focus", "selector": "[data-slot=color-picker-slider][data-channel=alpha]" },
+	{ "do": "press", "key": "PageDown" },
+	{ "do": "drag", "selector": "[data-slot=color-picker-area]", "to": "[data-slot=color-picker-copy]" },
+	{ "do": "click", "selector": "input[data-channel=hex]" },
+	{ "do": "press", "key": "ControlOrMeta+a" },
+	{ "do": "type", "selector": "input[data-channel=hex]", "text": "10b981" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "input[data-channel=alpha]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Shift+ArrowUp" }
+]

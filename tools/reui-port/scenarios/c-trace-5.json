@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "button:has-text('Deny')" },
+	{ "do": "click", "selector": "button:has-text('Plan again')" },
+	{ "do": "click", "selector": "button:has-text('Apply')" },
+	{ "do": "click", "selector": "[data-slot=trace-collapsible-trigger] >> nth=0" },
+	{ "do": "click", "selector": "button:has-text('Plan again')" }
+]

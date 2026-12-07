@@ -1,0 +1,22 @@
+[
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-previous]" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-previous]" },
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=2" },
+	{ "do": "click", "selector": "button[type=reset]" },
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=2" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=3" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-submit]" }
+]

@@ -1,0 +1,7 @@
+[
+	{ "do": "hover", "selector": "[data-code-line=\"2\"]" },
+	{ "do": "hover", "selector": "[data-code-line=\"3\"]" },
+	{ "do": "click", "selector": "button:has-text(\"Fix with AI\")" },
+	{ "do": "hover", "selector": "[data-code-line=\"3\"]" },
+	{ "do": "click", "selector": "button:has-text(\"Undo\")" }
+]

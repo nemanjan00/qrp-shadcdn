@@ -1,0 +1,9 @@
+[
+	{ "do": "type", "selector": "input[aria-label='Message #launch-crew']", "text": "See you there" },
+	{ "do": "hover", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "type", "selector": "input[role=combobox]", "text": "thumbs" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Enter" }
+]

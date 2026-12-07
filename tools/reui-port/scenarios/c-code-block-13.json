@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "button[aria-label=\"Clear search\"]" },
+	{ "do": "type", "selector": "input[type=search]", "text": "seats" },
+	{ "do": "hover", "selector": "[data-code-line=\"4\"]" },
+	{ "do": "focus", "selector": "[data-slot=code-block-copy]" }
+]

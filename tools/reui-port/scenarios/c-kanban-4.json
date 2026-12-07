@@ -1,0 +1,5 @@
+[
+	{ "do": "drag", "selector": "[data-slot=kanban-item-handle] >> nth=0", "to": "[data-slot=kanban-column] >> nth=2", "steps": 10 },
+	{ "do": "drag", "selector": "[data-slot=kanban-item-handle] >> nth=1", "to": "[data-slot=kanban-item] >> nth=0", "steps": 10 },
+	{ "do": "drag", "selector": "[data-slot=kanban-item-handle] >> nth=3", "to": "[data-slot=kanban-column] >> nth=0", "steps": 10 }
+]

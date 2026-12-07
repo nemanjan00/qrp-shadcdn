@@ -1,0 +1,16 @@
+[
+	{ "do": "click", "selector": "[data-slot=filter-chip] >> nth=0 >> [data-slot=popover-trigger] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=popover-content] button:has-text('Android')" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "[data-slot=filter-chip] >> nth=1 >> [data-slot=popover-trigger] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=popover-content] label:has-text('Ultimate')" },
+	{ "do": "click", "selector": "[data-slot=filter-chip] >> nth=3 >> [data-slot=popover-trigger] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=popover-content] [role=switch]" },
+	{ "do": "click", "selector": "button[aria-label='Add filter']" },
+	{ "do": "click", "selector": "[data-slot=cascader-item]:has-text('Permissions')" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=popover-content] label:has-text('Write')" },
+	{ "do": "click", "selector": "[data-slot=popover-content] label:has-text('Publish')" },
+	{ "do": "press", "key": "Escape" }
+]

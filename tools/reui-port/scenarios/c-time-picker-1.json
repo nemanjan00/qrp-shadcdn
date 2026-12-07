@@ -1,0 +1,12 @@
+[
+	{ "do": "focus", "selector": "[data-slot=time-picker-column-list] >> nth=0" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "PageDown" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "4" },
+	{ "do": "press", "key": "End" },
+	{ "do": "click", "selector": "[data-slot=time-picker-option] >> text=07" },
+	{ "do": "click", "selector": "[data-slot=time-picker-clear]" },
+	{ "do": "press", "key": "ArrowUp" },
+	{ "do": "click", "selector": "[data-slot=time-picker-now]" }
+]

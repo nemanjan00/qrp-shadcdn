@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "[data-slot=tabs-trigger] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=message-scroller-button]" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger] >> nth=2" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger] >> nth=2" }
+]

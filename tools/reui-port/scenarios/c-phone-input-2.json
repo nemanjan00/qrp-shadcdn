@@ -1,0 +1,7 @@
+[
+	{ "do": "focus", "selector": "input[type=tel]" },
+	{ "do": "press", "key": "End" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "type", "selector": "input[type=tel]", "text": "99" }
+]

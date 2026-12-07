@@ -1,0 +1,20 @@
+[
+	{"do": "click", "selector": "[data-slot=popover-trigger]"},
+	{"do": "click", "selector": "[role=switch] >> nth=1"},
+	{"do": "click", "selector": "[role=switch] >> nth=0"},
+	{"do": "click", "selector": "[role=tab]:has-text('Behavior')"},
+	{"do": "click", "selector": "[role=tabpanel]:visible [role=switch] >> nth=4"},
+	{"do": "click", "selector": "[role=tab]:has-text('Style')"},
+	{"do": "click", "selector": "[role=tabpanel]:visible [role=radio] >> nth=1"},
+	{"do": "click", "selector": "[role=tabpanel]:visible [role=radio] >> nth=4"},
+	{"do": "click", "selector": "[role=tab]:has-text('Region')"},
+	{"do": "press", "key": "Escape"},
+	{"do": "click", "selector": "[data-slot=gantt-zoom] button >> nth=0"},
+	{"do": "click", "selector": "[data-slot=gantt-zoom] button >> nth=1"},
+	{"do": "click", "selector": "[data-slot=gantt-bar] >> nth=2"},
+	{"do": "click", "selector": "[data-slot=gantt-nav-next]"},
+	{"do": "click", "selector": "[data-slot=gantt-nav-today]"},
+	{"do": "click", "selector": "[data-slot=popover-trigger]"},
+	{"do": "click", "selector": "button:has-text('Reset to defaults')"},
+	{"do": "press", "key": "Escape"}
+]

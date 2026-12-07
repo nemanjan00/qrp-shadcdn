@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[data-slot=trace-collapsible-trigger]:visible >> nth=-1" },
+	{ "do": "click", "selector": "[data-slot=trace-collapsible-trigger]:visible >> nth=0" },
+	{ "do": "press", "key": "Space" }
+]

@@ -1,0 +1,20 @@
+[
+	{ "do": "click", "selector": "[data-slot=cascader-trigger]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=cascader-item] >> nth=0" },
+	{ "do": "type", "selector": "[data-slot=cascader-input]", "text": "jp" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Escape" }
+]

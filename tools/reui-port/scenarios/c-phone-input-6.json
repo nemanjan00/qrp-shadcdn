@@ -1,0 +1,9 @@
+[
+	{ "do": "click", "selector": "[data-slot=combobox-trigger]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowUp" },
+	{ "do": "type", "selector": "[data-slot=combobox-content] input", "text": "zzz" },
+	{ "do": "press", "key": "Escape" }
+]

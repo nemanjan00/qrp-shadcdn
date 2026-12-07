@@ -1,0 +1,15 @@
+[
+	{ "do": "click", "selector": "[data-slot=cascader-trigger]" },
+	{ "do": "click", "selector": "[data-slot=cascader-item] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=cascader-item] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=cascader-item] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=toggle-group-item] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=toggle-group-item] >> nth=2" },
+	{ "do": "click", "selector": "[data-slot=toggle-group-item] >> nth=3" },
+	{ "do": "click", "selector": "[data-slot=toggle-group-item] >> nth=4" },
+	{ "do": "click", "selector": "[data-slot=cascader-trigger]" },
+	{ "do": "type", "selector": "[data-slot=cascader-input]", "text": "inv" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=toggle-group-item] >> nth=0" }
+]

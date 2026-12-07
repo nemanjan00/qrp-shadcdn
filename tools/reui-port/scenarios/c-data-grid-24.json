@@ -1,0 +1,8 @@
+[
+	{ "do": "click", "selector": "tbody [data-slot=checkbox] >> nth=0" },
+	{ "do": "click", "selector": "tbody [data-slot=checkbox] >> nth=2" },
+	{ "do": "click", "selector": "thead [data-slot=dropdown-menu-trigger] >> nth=0" },
+	{ "do": "click", "selector": "[role=menuitem] >> nth=0" },
+	{ "do": "click", "selector": "button[aria-label=\"Go to page 2\"]" },
+	{ "do": "click", "selector": "thead [data-slot=checkbox] >> nth=0" }
+]

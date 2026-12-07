@@ -1,0 +1,7 @@
+[
+	{ "do": "drag", "selector": "[data-slot=gantt-bar] >> nth=0", "to": "[data-slot=gantt-bar] >> nth=1", "steps": 12 },
+	{ "do": "drag", "selector": "[data-slot=gantt-bar] >> nth=2", "to": "[data-slot=gantt-bar] >> nth=4", "steps": 12 },
+	{ "do": "click", "selector": "[data-slot=gantt-bar] >> nth=3" },
+	{ "do": "click", "selector": "[data-slot=gantt-nav-next]" },
+	{ "do": "click", "selector": "[data-slot=gantt-nav-today]" }
+]

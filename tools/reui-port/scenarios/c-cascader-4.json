@@ -1,0 +1,19 @@
+[
+	{ "do": "click", "selector": "[data-slot=cascader-trigger]" },
+	{ "do": "click", "selector": "[data-slot=cascader-item] >> nth=1" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=cascader-trigger]" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "ArrowUp" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=cascader-submenu-trigger]" },
+	{ "do": "hover", "selector": "[role=menuitem] >> nth=2" },
+	{ "do": "click", "selector": "[role=menuitem]:has-text(\"Stripe\")" },
+	{ "do": "press", "key": "Escape" }
+]

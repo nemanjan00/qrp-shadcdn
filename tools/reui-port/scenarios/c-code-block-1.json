@@ -1,0 +1,5 @@
+[
+	{ "do": "hover", "selector": "[data-code-line=\"3\"]" },
+	{ "do": "click", "selector": "[data-slot=code-block-copy]" },
+	{ "do": "focus", "selector": "[data-slot=code-block-viewport]" }
+]

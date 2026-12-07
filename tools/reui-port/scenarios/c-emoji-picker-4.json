@@ -1,0 +1,15 @@
+[
+	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "type", "selector": "input[role=combobox]", "text": "rocket" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "click", "selector": "button:has-text('Remove')" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "Escape" }
+]

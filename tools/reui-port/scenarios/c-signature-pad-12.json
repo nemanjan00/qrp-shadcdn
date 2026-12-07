@@ -1,0 +1,5 @@
+[
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "[data-slot=signature-pad-area]" },
+	{ "do": "click", "selector": "button:has-text('Attach as PNG')" },
+	{ "do": "click", "selector": "button:has-text('Clear')" }
+]

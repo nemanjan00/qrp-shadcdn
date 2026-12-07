@@ -1,0 +1,11 @@
+[
+	{ "do": "click", "selector": "[data-slot=color-picker-trigger]" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "click", "selector": "[data-slot=color-picker-swatch-item] >> nth=3" },
+	{ "do": "click", "selector": "input[data-channel=hex]" },
+	{ "do": "press", "key": "ControlOrMeta+a" },
+	{ "do": "type", "selector": "input[data-channel=hex]", "text": "abc" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Escape" }
+]

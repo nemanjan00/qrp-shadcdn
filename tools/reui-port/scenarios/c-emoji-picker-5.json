@@ -1,0 +1,14 @@
+[
+	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "hover", "selector": "[data-slot=emoji-picker-emoji] >> nth=1" },
+	{ "do": "type", "selector": "input[role=combobox]", "text": "ship" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "type", "selector": "input[aria-label='Reply to thread']", "text": "now" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-category] >> nth=1" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Escape" }
+]

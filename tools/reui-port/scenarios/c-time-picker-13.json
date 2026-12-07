@@ -1,0 +1,8 @@
+[
+	{ "do": "focus", "selector": "[data-slot=time-picker-column-list] >> nth=0" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "PageDown" },
+	{ "do": "click", "selector": "[data-slot=time-picker-option] >> text=12" },
+	{ "do": "click", "selector": "button:has-text('Schedule')" }
+]

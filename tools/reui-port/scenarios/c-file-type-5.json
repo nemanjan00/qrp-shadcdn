@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[data-slot=tabs-trigger] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger] >> nth=2" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger] >> nth=3" }
+]

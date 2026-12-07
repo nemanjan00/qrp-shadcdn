@@ -1,0 +1,6 @@
+[
+	{ "do": "type", "selector": "input[type=tel]", "text": "0612345678" },
+	{ "do": "click", "selector": "[data-slot=combobox-trigger]" },
+	{ "do": "type", "selector": "[data-slot=combobox-content] input", "text": "bel" },
+	{ "do": "click", "selector": "[data-slot=combobox-item] >> nth=0" }
+]

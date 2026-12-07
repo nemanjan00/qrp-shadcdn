@@ -1,0 +1,11 @@
+[
+	{ "do": "click", "selector": "input[aria-label='Add a comment']" },
+	{ "do": "press", "key": "End" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "type", "selector": "input[aria-label='Add a comment']", "text": "ok :thumbsup:" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "type", "selector": "input[role=combobox] >> nth=1", "text": "rocket" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Control+Enter" }
+]

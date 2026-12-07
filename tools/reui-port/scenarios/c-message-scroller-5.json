@@ -1,0 +1,9 @@
+[
+	{ "do": "click", "selector": "button:has-text('Load earlier')" },
+	{ "do": "wait", "selector": "button:has-text('Load earlier'):enabled" },
+	{ "do": "click", "selector": "button:has-text('Load earlier')" },
+	{ "do": "wait", "selector": "button:has-text('All loaded')" },
+	{ "do": "focus", "selector": "[data-slot=message-scroller-viewport]" },
+	{ "do": "press", "key": "Home" },
+	{ "do": "click", "selector": "[data-slot=message-scroller-button]" }
+]

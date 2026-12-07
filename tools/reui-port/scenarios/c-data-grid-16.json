@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "thead [data-slot=dropdown-menu-trigger] >> nth=1" },
+	{ "do": "click", "selector": "[role=menuitem]:has-text(\"Pin to left\")" },
+	{ "do": "drag", "selector": "[data-slot=data-grid-table-resize-handle] >> nth=0", "to": "thead th >> nth=2", "steps": 8 },
+	{ "do": "click", "selector": "button[aria-label^=\"Unpin\"] >> nth=0" }
+]

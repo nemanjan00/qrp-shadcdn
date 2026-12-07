@@ -1,0 +1,1 @@
+[{"do":"click","selector":"[data-slot=cascader-trigger]"},{"do":"press","key":"ArrowUp"},{"do":"press","key":"ArrowUp"},{"do":"press","key":"Enter"},{"do":"press","key":"Escape"}]

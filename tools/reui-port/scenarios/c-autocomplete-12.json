@@ -1,0 +1,1 @@
+[{"do":"click","selector":"button[type=submit]"},{"do":"type","selector":"input","text":"Fix"},{"do":"press","key":"ArrowDown"},{"do":"press","key":"Enter"},{"do":"click","selector":"button[type=submit]"},{"do":"type","selector":"input","text":"nope"},{"do":"press","key":"Enter"},{"do":"click","selector":"button[type=submit]"},{"do":"click","selector":"text=Cancel"}]

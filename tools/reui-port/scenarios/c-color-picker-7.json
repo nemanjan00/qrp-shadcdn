@@ -1,0 +1,8 @@
+[
+	{ "do": "drag", "selector": "[data-slot=color-picker-area]", "to": "[data-slot=color-picker-copy] >> nth=4" },
+	{ "do": "focus", "selector": "[data-slot=color-picker-slider][data-channel=hue]" },
+	{ "do": "press", "key": "Home" },
+	{ "do": "focus", "selector": "[data-slot=color-picker-slider][data-channel=alpha]" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "PageDown" }
+]

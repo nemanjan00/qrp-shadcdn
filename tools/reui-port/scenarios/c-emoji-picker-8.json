@@ -1,0 +1,13 @@
+[
+	{ "do": "click", "selector": "input[role=combobox]" },
+	{ "do": "type", "selector": "input[role=combobox]", "text": "katze" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "focus", "selector": "select" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "hover", "selector": "[data-slot=emoji-picker-emoji] >> nth=2" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-category] >> nth=4" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-skin-tone]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" }
+]

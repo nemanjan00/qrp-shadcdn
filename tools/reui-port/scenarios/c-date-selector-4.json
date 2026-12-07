@@ -1,0 +1,12 @@
+[
+	{ "do": "click", "selector": "button >> text=Français" },
+	{ "do": "click", "selector": "[role=menuitem] >> text=Deutsch" },
+	{ "do": "click", "selector": "button >> text=Datum auswählen" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger][aria-label=Monat]" },
+	{ "do": "click", "selector": "[data-slot=scroll-area] button >> text=Mär >> nth=1" },
+	{ "do": "click", "selector": "button >> text=Anwenden" },
+	{ "do": "click", "selector": "button >> text=Deutsch" },
+	{ "do": "click", "selector": "[role=menuitem] >> text=Español" },
+	{ "do": "click", "selector": "button >> text=Mar 2016" },
+	{ "do": "click", "selector": "button >> text=Cancelar" }
+]

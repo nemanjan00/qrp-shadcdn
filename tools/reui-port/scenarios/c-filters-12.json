@@ -1,0 +1,15 @@
+[
+	{ "do": "click", "selector": "[data-slot=toggle-group-item]:has-text('Deutsch')" },
+	{ "do": "click", "selector": "[data-slot=toggle-group-item]:has-text('Small')" },
+	{ "do": "click", "selector": "[data-slot=filter-chip] >> nth=0 >> [data-slot=popover-trigger] >> nth=0" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=toggle-group-item]:has-text('Read only')" },
+	{ "do": "focus", "selector": "[data-slot=filter-chip] >> nth=0" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "Delete" },
+	{ "do": "click", "selector": "[data-slot=toggle-group-item]:has-text('Disabled')" },
+	{ "do": "click", "selector": "[data-slot=toggle-group-item]:has-text('English')" },
+	{ "do": "click", "selector": "[data-slot=toggle-group-item]:has-text('Editable')" },
+	{ "do": "click", "selector": "[data-slot=filters] > button:has-text('Clear')" }
+]

@@ -1,0 +1,16 @@
+[
+	{ "do": "click", "selector": "[data-slot=time-picker-trigger] >> nth=0" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "[data-slot=time-picker-trigger] >> nth=1" },
+	{ "do": "press", "key": "Home" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "End" },
+	{ "do": "click", "selector": "[data-slot=time-picker-clear]" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "[data-slot=time-picker-trigger] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=time-picker-clear]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Escape" }
+]

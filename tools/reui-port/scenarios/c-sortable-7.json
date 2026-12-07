@@ -1,0 +1,4 @@
+[
+	{ "do": "drag", "selector": "[data-slot=sortable-item-handle] >> nth=0", "to": "[data-slot=sortable-item] >> nth=2", "steps": 10 },
+	{ "do": "drag", "selector": "[data-slot=sortable-item-handle] >> nth=3", "to": "[data-slot=sortable-item] >> nth=1", "steps": 10 }
+]

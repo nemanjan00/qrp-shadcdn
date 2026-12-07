@@ -1,0 +1,13 @@
+[
+	{ "do": "click", "selector": "[aria-label='Remove pricing-tiers-v4.xlsx']" },
+	{ "do": "click", "selector": "[aria-label='Remove churn-drivers.csv']" },
+	{ "do": "click", "selector": "[aria-label='Remove checkout-latency.png']" },
+	{ "do": "click", "selector": "[aria-label='Attach a file']" },
+	{ "do": "click", "selector": "[aria-label='Attach a file']" },
+	{ "do": "click", "selector": "[aria-label='Attach a file']" },
+	{ "do": "click", "selector": "[aria-label='Attach a file']" },
+	{ "do": "click", "selector": "[aria-label='Attach a file']" },
+	{ "do": "click", "selector": "[aria-label='Attach a file']" },
+	{ "do": "type", "selector": "textarea", "text": "Why did the retry fire twice?" },
+	{ "do": "press", "key": "Tab" }
+]

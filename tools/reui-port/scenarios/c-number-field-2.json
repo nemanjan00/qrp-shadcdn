@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "[data-slot=number-field-increment]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Alt+ArrowUp" },
+	{ "do": "press", "key": "Shift+ArrowDown" },
+	{ "do": "press", "key": "Shift+ArrowUp" }
+]

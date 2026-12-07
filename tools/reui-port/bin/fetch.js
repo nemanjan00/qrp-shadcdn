@@ -13,7 +13,8 @@ const PAUSE_MS = 2000;
 const RETRIES = 3;
 const BACKOFF_MS = 20000;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const REFERENCE = join(ROOT, "reference");
+// REUI_REFERENCE installs into another reference app (e.g. a different ReUI style).
+const REFERENCE = process.env.REUI_REFERENCE || join(ROOT, "reference");
 const FAILURES = join(ROOT, "snapshots/fetch-failures.json");
 
 const args = process.argv.slice(2);

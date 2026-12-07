@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "button[type=submit]" },
+	{ "do": "click", "selector": "input[data-slot=input-group-control]" },
+	{ "do": "type", "selector": "input[data-slot=input-group-control]", "text": "rebeccapurple" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "button[type=reset]" }
+]

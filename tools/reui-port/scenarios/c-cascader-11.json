@@ -1,0 +1,1 @@
+[{"do":"click","selector":"[data-slot=cascader-trigger]"},{"do":"click","selector":"[data-slot=cascader-item] >> nth=0"},{"do":"click","selector":"[data-slot=cascader-item] >> nth=0"},{"do":"click","selector":"[data-slot=cascader-item] >> nth=1"},{"do":"click","selector":"[data-slot=cascader-trigger]"}]

@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "button[type=submit]" },
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "[data-slot=signature-pad-area]" },
+	{ "do": "click", "selector": "button[type=submit]" },
+	{ "do": "click", "selector": "button[type=reset]" }
+]

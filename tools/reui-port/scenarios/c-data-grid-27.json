@@ -1,0 +1,9 @@
+[
+	{ "do": "click", "selector": "thead th >> nth=1 >> button" },
+	{ "do": "click", "selector": "thead th >> nth=3 >> button" },
+	{ "do": "focus", "selector": "[data-slot=scroll-area-viewport]" },
+	{ "do": "press", "key": "PageDown" },
+	{ "do": "press", "key": "PageDown" },
+	{ "do": "press", "key": "Home" },
+	{ "do": "click", "selector": "[data-slot=card-header] button" }
+]

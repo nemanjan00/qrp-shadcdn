@@ -1,0 +1,9 @@
+[
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area] >> nth=0", "to": "[data-slot=item-description] >> nth=0" },
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area] >> nth=1", "to": "[data-slot=item-description] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-clear] >> nth=0" },
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area] >> nth=0", "to": "[data-slot=item-description] >> nth=0" },
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area] >> nth=2", "to": "[data-slot=item-description] >> nth=2" },
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area] >> nth=3", "to": "[data-slot=item-description] >> nth=3" },
+	{ "do": "click", "selector": "button:has-text('Submit initials')" }
+]

@@ -1,0 +1,10 @@
+[
+	{ "do": "click", "selector": "[data-slot=color-picker-swatch-item] >> nth=0" },
+	{ "do": "press", "key": "End" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=color-picker-trigger]" },
+	{ "do": "press", "key": "ArrowUp" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "input[data-slot=input]" },
+	{ "do": "type", "selector": "input[data-slot=input]", "text": " now" }
+]

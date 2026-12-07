@@ -217,7 +217,8 @@ const qrpPlugin = (report) => ({ types: t }) => {
 					}
 					if (icons.size) {
 						const lucideNames = Array.from(new Set(Array.from(icons.values()).map((icon) => icon.lucideName))).sort();
-						imports.push(t.importDeclaration(lucideNames.map((name) => t.importSpecifier(t.identifier(name), t.identifier(name))), t.stringLiteral("lucide")));
+						// Imported as Lucide<Name>: bare lucide names (Calendar, Badge) collide with components.
+						imports.push(t.importDeclaration(lucideNames.map((name) => t.importSpecifier(t.identifier(`Lucide${name}`), t.identifier(name))), t.stringLiteral("lucide")));
 						imports.push(t.importDeclaration([t.importSpecifier(t.identifier("lucideIcon"), t.identifier("lucideIcon"))], t.stringLiteral(LUCIDE_HELPER)));
 					}
 					program.node.body = [...imports, ...body];
@@ -308,7 +309,7 @@ const qrpPlugin = (report) => ({ types: t }) => {
 					if (icons.has(name)) {
 						const icon = icons.get(name);
 						path.replaceWith(t.callExpression(t.identifier("lucideIcon"), [
-							t.stringLiteral(icon.slug), t.identifier(icon.lucideName), propsObject(opening.attributes)
+							t.stringLiteral(icon.slug), t.identifier(`Lucide${icon.lucideName}`), propsObject(opening.attributes)
 						]));
 						return;
 					}

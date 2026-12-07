@@ -1,0 +1,15 @@
+[
+	{ "do": "click", "selector": "[data-code-line=\"2\"]" },
+	{ "do": "click", "selector": "[data-code-line=\"6\"]" },
+	{ "do": "click", "selector": "[data-code-line=\"2\"]" },
+	{ "do": "click", "selector": "button:has-text(\"Clear\")" },
+	{ "do": "focus", "selector": "[data-slot=code-block-viewport]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Shift+ArrowDown" },
+	{ "do": "press", "key": "End" },
+	{ "do": "press", "key": " " },
+	{ "do": "press", "key": "Home" },
+	{ "do": "press", "key": "Escape" }
+]

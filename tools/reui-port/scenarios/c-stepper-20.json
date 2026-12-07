@@ -1,0 +1,38 @@
+[
+	{
+		"do": "click",
+		"selector": "button:has-text(\"Next\") >> nth=0"
+	},
+	{
+		"do": "click",
+		"selector": "button:has-text(\"Next\") >> nth=0"
+	},
+	{
+		"do": "click",
+		"selector": "button:has-text(\"Previous\") >> nth=0"
+	},
+	{
+		"do": "click",
+		"selector": "[data-slot=tree-item]:has-text(\"PO-2026-10001\")"
+	},
+	{
+		"do": "press",
+		"key": "ArrowDown"
+	},
+	{
+		"do": "press",
+		"key": "ArrowRight"
+	},
+	{
+		"do": "press",
+		"key": "ArrowDown"
+	},
+	{
+		"do": "press",
+		"key": "Enter"
+	},
+	{
+		"do": "click",
+		"selector": "[data-slot=tree-item]:has-text(\"Approve payment\") >> nth=0"
+	}
+]

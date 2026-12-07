@@ -1,0 +1,9 @@
+[
+	{ "do": "click", "selector": "[data-scrollspy-anchor=section-8]" },
+	{ "do": "click", "selector": "[data-scrollspy-anchor=section-10]" },
+	{ "do": "click", "selector": "[data-scrollspy-anchor=section-7]" },
+	{ "do": "focus", "selector": "[data-scrollspy-anchor=section-9]" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Shift+Tab" },
+	{ "do": "press", "key": "Space" }
+]

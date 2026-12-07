@@ -1,0 +1,8 @@
+[
+	{ "do": "drag", "selector": "[aria-label=\"Drag to reorder\"] >> nth=1", "to": "[aria-label=\"Drag to reorder\"] >> nth=0", "steps": 10 },
+	{ "do": "focus", "selector": "[aria-label=\"Drag to reorder\"] >> nth=2" },
+	{ "do": "press", "key": "Space" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "Space" },
+	{ "do": "click", "selector": "button[aria-label=\"Go to page 2\"]" }
+]

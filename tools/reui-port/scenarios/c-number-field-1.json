@@ -1,0 +1,15 @@
+[
+	{ "do": "click", "selector": "[data-slot=number-field-increment]" },
+	{ "do": "click", "selector": "[data-slot=number-field-decrement]" },
+	{ "do": "click", "selector": "[data-slot=number-field-decrement]" },
+	{ "do": "focus", "selector": "[data-slot=number-field-input]" },
+	{ "do": "press", "key": "ArrowUp" },
+	{ "do": "press", "key": "Shift+ArrowUp" },
+	{ "do": "press", "key": "End" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Home" },
+	{ "do": "press", "key": "PageUp" },
+	{ "do": "press", "key": "Control+a" },
+	{ "do": "type", "selector": "[data-slot=number-field-input]", "text": "142" },
+	{ "do": "press", "key": "Tab" }
+]

@@ -1,0 +1,9 @@
+[
+	{ "do": "click", "selector": "[aria-label='Retry ledger-2024.xlsx']" },
+	{ "do": "click", "selector": "[aria-label='Cancel upload of session-replay.mp4']" },
+	{ "do": "focus", "selector": "[aria-label='Remove annual-plan-terms.pdf']" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[aria-label='Cancel upload of chargeback-export.csv']" },
+	{ "do": "click", "selector": "[aria-label='Remove ledger-2024.xlsx']" },
+	{ "do": "click", "selector": "[aria-label='Remove dispute-evidence.pdf']" }
+]

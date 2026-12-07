@@ -1,0 +1,14 @@
+[
+	{ "do": "type", "selector": "textarea", "text": "Great launch" },
+	{ "do": "hover", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "type", "selector": "input[role=combobox]", "text": "party" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-category] >> nth=3" },
+	{ "do": "hover", "selector": "[data-slot=emoji-picker-emoji] >> nth=5" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "button:has-text('Send kudos')" }
+]

@@ -1,0 +1,12 @@
+[
+	{ "do": "click", "selector": "[data-slot=time-picker-option] >> text=AM" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger] >> nth=1" },
+	{ "do": "focus", "selector": "[data-slot=time-picker-column-list] >> visible=true >> nth=0" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger] >> nth=2" },
+	{ "do": "click", "selector": "[data-slot=time-picker-option] >> visible=true >> text=下午" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger] >> nth=3" },
+	{ "do": "focus", "selector": "[data-slot=time-picker-column-list] >> visible=true >> nth=1" },
+	{ "do": "press", "key": "4" },
+	{ "do": "click", "selector": "[data-slot=time-picker-clear] >> visible=true" }
+]

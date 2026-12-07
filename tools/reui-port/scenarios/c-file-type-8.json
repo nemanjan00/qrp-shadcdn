@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "[aria-label=\"Retry upload of brand-assets.zip\"]" },
+	{ "do": "click", "selector": "[aria-label=\"Remove vendor-contract-2027.pdf\"]" },
+	{ "do": "click", "selector": "[aria-label=\"Cancel upload of q4-forecast.xlsx\"]" },
+	{ "do": "click", "selector": "[aria-label=\"Cancel upload of onboarding-walkthrough.mov\"]" },
+	{ "do": "click", "selector": "[aria-label=\"Remove brand-assets.zip\"]" }
+]

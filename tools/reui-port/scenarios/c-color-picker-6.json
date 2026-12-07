@@ -1,0 +1,11 @@
+[
+	{ "do": "focus", "selector": "[data-slot=color-picker-slider][data-channel=lightness]" },
+	{ "do": "press", "key": "Shift+ArrowLeft" },
+	{ "do": "focus", "selector": "[data-slot=color-picker-slider][data-channel=chroma]" },
+	{ "do": "press", "key": "PageDown" },
+	{ "do": "click", "selector": "input[data-channel=hue]" },
+	{ "do": "press", "key": "Shift+ArrowUp" },
+	{ "do": "press", "key": "ControlOrMeta+a" },
+	{ "do": "type", "selector": "input[data-channel=hue]", "text": "30" },
+	{ "do": "press", "key": "Enter" }
+]

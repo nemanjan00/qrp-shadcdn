@@ -1,0 +1,9 @@
+[
+	{ "do": "click", "selector": "[aria-label='Previous turn']" },
+	{ "do": "click", "selector": "[aria-label='Previous turn']" },
+	{ "do": "click", "selector": "[aria-label='Next turn']" },
+	{ "do": "click", "selector": "[data-slot=message-scroller-button]" },
+	{ "do": "focus", "selector": "[data-slot=message-scroller-viewport]" },
+	{ "do": "press", "key": "Home" },
+	{ "do": "press", "key": "End" }
+]

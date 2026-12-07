@@ -1,0 +1,8 @@
+[
+	{ "do": "click", "selector": "[data-slot=attachment-trigger] >> nth=1" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Shift+Tab" },
+	{ "do": "press", "key": "Space" },
+	{ "do": "click", "selector": "[aria-label='Preview ink-render.png']" }
+]

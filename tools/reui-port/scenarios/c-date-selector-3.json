@@ -1,0 +1,10 @@
+[
+	{ "do": "click", "selector": "button >> text=Select a date" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger][aria-label=between]" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger][aria-label=Month]" },
+	{ "do": "click", "selector": "[data-slot=scroll-area] button >> text=Feb >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=scroll-area] button >> text=Jan >> nth=0" },
+	{ "do": "click", "selector": "button >> text=Apply" },
+	{ "do": "click", "selector": "button >> text=Jan 2015 - Feb 2015" },
+	{ "do": "click", "selector": "button >> text=Cancel" }
+]

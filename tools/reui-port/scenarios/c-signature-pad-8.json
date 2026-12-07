@@ -1,0 +1,8 @@
+[
+	{ "do": "click", "selector": "button:has-text('Add signature')" },
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "[data-slot=dialog-description]" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-undo]" },
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "[data-slot=dialog-description]" },
+	{ "do": "click", "selector": "button:has-text('Save signature')" },
+	{ "do": "click", "selector": "button:has-text('Remove')" }
+]

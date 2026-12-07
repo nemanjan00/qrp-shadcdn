@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "button:has-text(\"Accept\")" },
+	{ "do": "click", "selector": "button:has-text(\"Undo\")" },
+	{ "do": "click", "selector": "button:has-text(\"Reject\")" }
+]

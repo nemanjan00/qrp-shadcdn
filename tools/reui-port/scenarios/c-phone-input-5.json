@@ -1,0 +1,8 @@
+[
+	{ "do": "focus", "selector": "input[type=tel]" },
+	{ "do": "press", "key": "Control+a" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "type", "selector": "input[type=tel]", "text": "+442079460958" },
+	{ "do": "press", "key": "Control+a" },
+	{ "do": "press", "key": "Backspace" }
+]

@@ -1,0 +1,1 @@
+[{"do":"click","selector":"input"},{"do":"type","selector":"input","text":"com"},{"do":"press","key":"ArrowDown"},{"do":"press","key":"ArrowDown"},{"do":"press","key":"Enter"},{"do":"press","key":"Escape"},{"do":"press","key":"ArrowDown"},{"do":"press","key":"ArrowUp"}]

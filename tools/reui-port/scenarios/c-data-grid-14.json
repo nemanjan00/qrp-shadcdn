@@ -1,0 +1,8 @@
+[
+	{ "do": "drag", "selector": "[aria-label=\"Drag to reorder row\"] >> nth=0", "to": "[aria-label=\"Drag to reorder row\"] >> nth=2", "steps": 10 },
+	{ "do": "drag", "selector": "[aria-label=\"Drag to reorder row\"] >> nth=4", "to": "[aria-label=\"Drag to reorder row\"] >> nth=1", "steps": 10 },
+	{ "do": "focus", "selector": "[aria-label=\"Drag to reorder row\"] >> nth=1" },
+	{ "do": "press", "key": "Space" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Space" }
+]

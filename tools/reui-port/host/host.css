@@ -10,6 +10,9 @@
 @source "../../../icons";
 @source "../../../utils";
 @source "../ported";
+/* The #example-root wrapper (p-10, min-h-svh…) is written in main.js; without
+   this its padding was never generated and wide examples sat 40px off. */
+@source "./main.js";
 
 @theme inline {
 	--font-sans: "Inter Variable", sans-serif;

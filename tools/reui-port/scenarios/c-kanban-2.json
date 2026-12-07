@@ -1,0 +1,13 @@
+[
+	{ "do": "drag", "selector": "[data-slot=kanban-item-handle] >> nth=0", "to": "[data-slot=kanban-column] >> nth=2", "steps": 10 },
+	{ "do": "drag", "selector": "[data-slot=kanban-item-handle] >> nth=2", "to": "[data-slot=kanban-item] >> nth=0", "steps": 10 },
+	{ "do": "drag", "selector": "[data-slot=kanban-column-handle] >> nth=0", "to": "[data-slot=kanban-column] >> nth=2", "steps": 10 },
+	{ "do": "focus", "selector": "[data-slot=kanban-column-handle] >> nth=1" },
+	{ "do": "press", "key": "Space" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "Space" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "Escape" }
+]

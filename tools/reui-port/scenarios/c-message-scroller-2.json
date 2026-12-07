@@ -1,0 +1,7 @@
+[
+	{ "do": "focus", "selector": "[data-slot=message-scroller-viewport]" },
+	{ "do": "press", "key": "Home" },
+	{ "do": "click", "selector": "[data-slot=message-scroller-button]" },
+	{ "do": "click", "selector": "button:has-text('Replay stream')" },
+	{ "do": "press", "key": "Home" }
+]

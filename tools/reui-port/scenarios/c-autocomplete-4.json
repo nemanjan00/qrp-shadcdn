@@ -1,0 +1,1 @@
+[{"do":"click","selector":"text=Label"},{"do":"type","selector":"input","text":"dia"},{"do":"press","key":"ArrowDown"},{"do":"press","key":"Enter"}]

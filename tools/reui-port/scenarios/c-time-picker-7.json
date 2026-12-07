@@ -1,0 +1,12 @@
+[
+	{ "do": "click", "selector": "[data-slot=time-picker-trigger]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "PageUp" },
+	{ "do": "click", "selector": "[data-slot=time-picker-option] >> text=14" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" }
+]

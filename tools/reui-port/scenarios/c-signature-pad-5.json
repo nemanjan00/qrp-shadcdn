@@ -1,0 +1,7 @@
+[
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "[data-slot=signature-pad-area]" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-save] >> nth=3" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-save] >> nth=2" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-save] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-clear]" }
+]

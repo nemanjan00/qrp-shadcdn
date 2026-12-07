@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "button[aria-label=\"Go to page 2\"]" },
+	{ "do": "click", "selector": "button[aria-label=\"Go to page 3\"]" },
+	{ "do": "click", "selector": "[data-slot=data-grid-pagination] button[data-slot=button] >> nth=0" }
+]

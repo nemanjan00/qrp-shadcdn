@@ -1,0 +1,22 @@
+[
+	{"do": "click", "selector": "[data-slot=cascader-input]"},
+	{"do": "press", "key": "ArrowDown"},
+	{"do": "press", "key": "ArrowDown"},
+	{"do": "press", "key": "ArrowRight"},
+	{"do": "press", "key": "ArrowDown"},
+	{"do": "press", "key": "Enter"},
+	{"do": "press", "key": "ArrowLeft"},
+	{"do": "type", "selector": "[data-slot=cascader-input]", "text": "theme"},
+	{"do": "press", "key": "ArrowDown"},
+	{"do": "press", "key": "Enter"},
+	{"do": "press", "key": "Backspace"},
+	{"do": "press", "key": "Backspace"},
+	{"do": "press", "key": "Backspace"},
+	{"do": "press", "key": "Backspace"},
+	{"do": "press", "key": "Backspace"},
+	{"do": "hover", "selector": "[data-slot=cascader-item] >> nth=2"},
+	{"do": "click", "selector": "[data-slot=cascader-item] >> nth=2"},
+	{"do": "click", "selector": "[data-slot=cascader-item] >> nth=0"},
+	{"do": "click", "selector": "[data-slot=cascader-back]"},
+	{"do": "type", "selector": "[data-slot=cascader-input]", "text": "dark"}
+]

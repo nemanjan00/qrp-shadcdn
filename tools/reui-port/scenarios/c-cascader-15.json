@@ -1,0 +1,21 @@
+[
+	{"do": "click", "selector": "[data-slot=cascader-trigger]"},
+	{"do": "wait", "selector": "[data-slot=cascader-item]:has-text(\"keenicons\")"},
+	{"do": "click", "selector": "[data-slot=cascader-item] >> nth=0"},
+	{"do": "wait", "selector": "[data-slot=cascader-item]:has-text(\"v4.0\")"},
+	{"do": "press", "key": "ArrowDown"},
+	{"do": "press", "key": "ArrowRight"},
+	{"do": "wait", "selector": "[data-slot=cascader-item]:has-text(\"asset-08\")"},
+	{"do": "click", "selector": "[data-slot=cascader-item]:has-text(\"asset-03\")"},
+	{"do": "click", "selector": "button:has-text(\"Fail the next request\")"},
+	{"do": "click", "selector": "[data-slot=cascader-trigger]"},
+	{"do": "press", "key": "ArrowLeft"},
+	{"do": "click", "selector": "[data-slot=cascader-item]:has-text(\"v3.0\")"},
+	{"do": "wait", "selector": "[data-state=error]"},
+	{"do": "press", "key": "ArrowDown"},
+	{"do": "click", "selector": "[data-slot=cascader-item]:has-text(\"v3.0\")"},
+	{"do": "wait", "selector": "[data-slot=cascader-item]:has-text(\"asset-01\")"},
+	{"do": "press", "key": "End"},
+	{"do": "press", "key": "ArrowUp"},
+	{"do": "press", "key": "Escape"}
+]

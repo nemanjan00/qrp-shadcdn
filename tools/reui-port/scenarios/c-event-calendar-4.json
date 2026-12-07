@@ -1,0 +1,15 @@
+[
+	{ "do": "click", "selector": "[data-slot=event-calendar-nav-next]" },
+	{ "do": "click", "selector": "[data-slot=event-calendar-nav-prev]" },
+	{ "do": "hover", "selector": "[data-slot=event-calendar-event][aria-label^='Design sprint']" },
+	{ "do": "click", "selector": "[data-slot=event-calendar-event][aria-label^='API migration']" },
+	{ "do": "click", "selector": "[data-slot=event-calendar-more] >> nth=0" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "drag", "selector": "[data-slot=event-calendar-event][aria-label^='Roadmap review']", "to": "[data-slot=event-calendar-month-cell] >> nth=30", "steps": 12 },
+	{ "do": "hover", "selector": "[data-slot=event-calendar-event][aria-label^='Brand refresh']" },
+	{ "do": "drag", "selector": "[data-slot=event-calendar-event][aria-label^='Brand refresh'] [data-edge=end]", "to": "[data-slot=event-calendar-month-cell] >> nth=27", "steps": 12 },
+	{ "do": "click", "selector": "button:has-text('Milestone')" },
+	{ "do": "click", "selector": "button:has-text('New project')" },
+	{ "do": "click", "selector": "[data-slot=event-calendar-nav-next]" },
+	{ "do": "click", "selector": "[data-slot=event-calendar-nav-today]" }
+]

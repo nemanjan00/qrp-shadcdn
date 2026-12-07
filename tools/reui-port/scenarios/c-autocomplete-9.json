@@ -1,0 +1,1 @@
+[{"do":"type","selector":"input","text":"react"},{"do":"wait","selector":"[data-slot=autocomplete-item]"},{"do":"press","key":"ArrowDown"},{"do":"press","key":"ArrowDown"},{"do":"press","key":"Enter"}]

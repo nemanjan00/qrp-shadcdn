@@ -1,0 +1,11 @@
+[
+	{ "do": "click", "selector": "[data-slot=card-action] [data-slot=dropdown-menu-trigger]" },
+	{ "do": "click", "selector": "[role=menuitemcheckbox] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=card-action] [data-slot=dropdown-menu-trigger]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "thead [data-slot=dropdown-menu-trigger] >> nth=0" },
+	{ "do": "click", "selector": "[role=menuitem] >> nth=1" }
+]

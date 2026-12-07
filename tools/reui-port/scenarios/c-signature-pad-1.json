@@ -1,0 +1,7 @@
+[
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "[data-slot=signature-pad-controls]" },
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "[data-slot=signature-pad-controls]" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-save]" },
+	{ "do": "press", "key": "Control+z" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-clear]" }
+]

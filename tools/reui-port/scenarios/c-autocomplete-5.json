@@ -1,0 +1,1 @@
+[{"do":"type","selector":"input","text":"ch"},{"do":"click","selector":"[data-slot=autocomplete-item] >> nth=1"},{"do":"click","selector":"[data-slot=autocomplete-clear]"}]

@@ -1,0 +1,8 @@
+[
+	{ "do": "click", "selector": "button[aria-label=\"Expand row\"] >> nth=0" },
+	{ "do": "click", "selector": "button[aria-label=\"Collapse row\"] >> nth=0" },
+	{ "do": "focus", "selector": "button[aria-label=\"Expand row\"] >> nth=1" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "thead [data-slot=dropdown-menu-trigger] >> nth=0" },
+	{ "do": "click", "selector": "[role=menuitem] >> nth=1" }
+]

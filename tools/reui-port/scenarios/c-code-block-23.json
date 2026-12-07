@@ -1,0 +1,8 @@
+[
+	{ "do": "click", "selector": "[data-slot=code-block-fold-marker]" },
+	{ "do": "click", "selector": "[data-slot=code-block-fold-toggle] >> nth=2" },
+	{ "do": "click", "selector": "button:has-text(\"Fold all\")" },
+	{ "do": "click", "selector": "[data-slot=code-block-fold-toggle] >> nth=0" },
+	{ "do": "click", "selector": "button:has-text(\"Unfold all\")" },
+	{ "do": "click", "selector": "[data-slot=code-block-fold-toggle] >> nth=1" }
+]

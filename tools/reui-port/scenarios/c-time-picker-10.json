@@ -1,0 +1,11 @@
+[
+	{ "do": "click", "selector": "[data-slot=time-picker-trigger]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "[data-slot=time-picker-trigger]" },
+	{ "do": "click", "selector": "[data-slot=time-picker-option] >> text=10" },
+	{ "do": "click", "selector": "[data-slot=time-picker-now]" },
+	{ "do": "click", "selector": "[data-slot=time-picker-confirm]" }
+]

@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "button:has-text('Request a new document')" },
+	{ "do": "click", "selector": "[data-slot=trace-collapsible-trigger] >> nth=0" },
+	{ "do": "press", "key": "Enter" }
+]

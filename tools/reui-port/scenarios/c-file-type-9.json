@@ -1,0 +1,14 @@
+[
+	{ "do": "click", "selector": "button:has-text(\"photos/IMG_2041.HEIC\")" },
+	{ "do": "click", "selector": "button:has-text(\"video/quicktime\")" },
+	{ "do": "click", "selector": "button:has-text(\"assets/\")" },
+	{ "do": "click", "selector": "button:has-text(\".env.local\")" },
+	{ "do": "click", "selector": "button:has-text(\"https://example.com/data.csv?v=2\")" },
+	{ "do": "click", "selector": "[aria-label=Clear]" },
+	{ "do": "type", "selector": "input", "text": "notes" },
+	{ "do": "type", "selector": "input", "text": ".dwg" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "type", "selector": "input", "text": "docx" }
+]

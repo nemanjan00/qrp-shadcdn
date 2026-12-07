@@ -1,0 +1,10 @@
+[
+	{ "do": "click", "selector": "[data-slot=number-field-decrement]" },
+	{ "do": "click", "selector": "[data-slot=number-field-increment]" },
+	{ "do": "focus", "selector": "[data-slot=number-field-input]" },
+	{ "do": "press", "key": "Control+a" },
+	{ "do": "type", "selector": "[data-slot=number-field-input]", "text": "20" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "Shift+ArrowUp" },
+	{ "do": "click", "selector": "button:text('Cancel')" }
+]

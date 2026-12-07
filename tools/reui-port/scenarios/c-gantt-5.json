@@ -1,0 +1,11 @@
+[
+	{ "do": "click", "selector": "button:has-text('Add task')" },
+	{ "do": "click", "selector": "button:has-text('Add task')" },
+	{ "do": "click", "selector": "[data-slot=gantt-bar] >> nth=2" },
+	{ "do": "drag", "selector": "[data-slot=gantt-bar][aria-label^='Backend']", "to": "[data-slot=gantt-bar][aria-label^='QA']", "steps": 12 },
+	{ "do": "click", "selector": "[data-slot=gantt-row-checkbox] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=gantt-scale-switcher]" },
+	{ "do": "click", "selector": "[role=menuitem]:has-text('Week')" },
+	{ "do": "click", "selector": "[data-slot=gantt-nav-prev]" },
+	{ "do": "click", "selector": "[data-slot=gantt-nav-today]" }
+]

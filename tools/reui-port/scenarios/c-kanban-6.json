@@ -1,0 +1,7 @@
+[
+	{ "do": "focus", "selector": "[data-slot=kanban-column-handle] >> nth=1" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "drag", "selector": "[data-slot=kanban-item-handle] >> nth=0", "to": "[data-slot=kanban-column] >> nth=2", "steps": 10 }
+]

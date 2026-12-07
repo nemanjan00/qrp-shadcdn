@@ -1,0 +1,17 @@
+[
+	{ "do": "click", "selector": "[data-slot=filter-chip] >> nth=1 >> [data-slot=popover-trigger] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=cascader-item]:has-text('Low')" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "[data-slot=filter-chip] >> nth=2 >> [data-slot=popover-trigger] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=cascader-item]:has-text('contains') >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=filter-chip] >> nth=2 >> [data-slot=popover-trigger] >> nth=1" },
+	{ "do": "type", "selector": "[data-slot=filter-editor] input", "text": "launch" },
+	{ "do": "click", "selector": "button[aria-label='Apply']" },
+	{ "do": "click", "selector": "button[aria-label='Status filter options']" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=filters] > button:has-text('Clear')" }
+]

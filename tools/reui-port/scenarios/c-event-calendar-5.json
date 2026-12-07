@@ -1,0 +1,17 @@
+[
+	{ "do": "drag", "selector": "[data-slot=event-calendar-day-column] >> nth=0", "to": "[data-slot=event-calendar-time-gutter] > div >> nth=10", "steps": 12 },
+	{ "do": "drag", "selector": "[data-slot=event-calendar-day-column] >> nth=0", "to": "[data-slot=event-calendar-event][aria-label^='Priya Nair']", "steps": 12 },
+	{ "do": "click", "selector": "[data-slot=event-calendar-event][aria-label^='Marco Reyes']" },
+	{ "do": "drag", "selector": "[data-slot=event-calendar-event][aria-label^='Dana Whitfield']", "to": "[data-slot=event-calendar-event][aria-label^='Marco Reyes']", "steps": 12 },
+	{ "do": "click", "selector": "button:has-text('New appointment')" },
+	{ "do": "click", "selector": "[data-slot=event-calendar-view-switcher]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "[data-slot=event-calendar-view-switcher]" },
+	{ "do": "click", "selector": "[role=menuitem]:has-text('Week')" },
+	{ "do": "click", "selector": "[data-slot=event-calendar-event][aria-label^='Marco Reyes']" },
+	{ "do": "press", "key": "m" },
+	{ "do": "click", "selector": "button:has-text('Agenda')" },
+	{ "do": "click", "selector": "[data-slot=event-calendar-nav-next]" },
+	{ "do": "click", "selector": "[data-slot=event-calendar-nav-today]" }
+]

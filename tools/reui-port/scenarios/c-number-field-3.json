@@ -1,0 +1,13 @@
+[
+	{ "do": "focus", "selector": "[data-slot=number-field-input]" },
+	{ "do": "press", "key": "Control+a" },
+	{ "do": "type", "selector": "[data-slot=number-field-input]", "text": "-7x" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "focus", "selector": "[data-slot=number-field-input]" },
+	{ "do": "press", "key": "Control+a" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "press", "key": "ArrowUp" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Tab" }
+]

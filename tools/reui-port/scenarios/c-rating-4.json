@@ -1,0 +1,8 @@
+[
+	{ "do": "hover", "selector": "[data-slot=rating] > div > div >> nth=3" },
+	{ "do": "click", "selector": "[data-slot=rating] > div > div >> nth=2" },
+	{ "do": "hover", "selector": "[data-slot=rating-value]" },
+	{ "do": "click", "selector": "[data-slot=rating] > div > div >> nth=4" },
+	{ "do": "hover", "selector": "[data-slot=rating] > div > div >> nth=0" },
+	{ "do": "hover", "selector": "[data-slot=rating-value]" }
+]

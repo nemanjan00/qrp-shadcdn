@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "button[aria-label='Swap text and background']" },
+	{ "do": "click", "selector": "[data-slot=color-picker-trigger] >> nth=1" },
+	{ "do": "press", "key": "PageDown" },
+	{ "do": "press", "key": "PageDown" },
+	{ "do": "press", "key": "Escape" }
+]

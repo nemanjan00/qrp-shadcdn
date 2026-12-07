@@ -1,0 +1,7 @@
+[
+	{ "do": "focus", "selector": "[data-slot=scroll-area-viewport]" },
+	{ "do": "press", "key": "End" },
+	{ "do": "press", "key": "Home" },
+	{ "do": "focus", "selector": "button[aria-label=\"Go to page 2\"]" },
+	{ "do": "press", "key": "Enter" }
+]

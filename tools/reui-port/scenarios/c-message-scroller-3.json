@@ -1,0 +1,11 @@
+[
+	{ "do": "type", "selector": "input[aria-label='Message Nimbus']", "text": "Add the API rename" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "wait", "selector": "[data-slot=message-scroller-item]:has-text('Pulled that into the draft')" },
+	{ "do": "focus", "selector": "[data-slot=message-scroller-viewport]" },
+	{ "do": "press", "key": "Home" },
+	{ "do": "click", "selector": "[data-slot=message-scroller-button]" },
+	{ "do": "type", "selector": "input[aria-label='Message Nimbus']", "text": "Swap the order" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "wait", "selector": "[data-slot=message-scroller-item]:has-text('Done, and I left')" }
+]

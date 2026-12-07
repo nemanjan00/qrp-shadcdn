@@ -1,0 +1,18 @@
+[
+	{ "do": "click", "selector": "[data-slot=cascader-trigger]" },
+	{ "do": "click", "selector": "[data-slot=cascader-item] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=cascader-item] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=cascader-item] >> nth=2" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "type", "selector": "[data-slot=cascader-input]", "text": "stat" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "[data-slot=badge] button >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=cascader-trigger]" },
+	{ "do": "press", "key": "Escape" }
+]

@@ -4,7 +4,15 @@ import { createRequire } from "node:module";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const SIDES = {
-	reference: { root: join(ROOT, "reference") },
+	reference: {
+		root: join(ROOT, "reference"),
+		// ReUI's examples import types without `type` (`import { ColumnDef }
+		// from "@tanstack/react-table"`), and the reference tsconfig sets
+		// verbatimModuleSyntax, so oxc kept them as value imports and the page
+		// died on a missing export before rendering. Let oxc drop imports only
+		// used as types, as tsc's default would.
+		config: { oxc: { typescript: { onlyRemoveTypeImports: false } } }
+	},
 	qrp: { root: join(ROOT, "host"), resolveFrom: ROOT }
 };
 
@@ -24,6 +32,7 @@ const servers = {
 		const config = SIDES[side];
 		return loadVite(config.resolveFrom || config.root)
 			.then((vite) => vite.createServer({
+				...config.config,
 				root: config.root,
 				configFile: undefined,
 				logLevel: "warn",

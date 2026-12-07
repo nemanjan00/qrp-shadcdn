@@ -270,3 +270,239 @@ const saved: Promise<{ name: string } | { id: number } | null> = promptDialog<{ 
 // @ts-expect-error — fields is required
 promptDialog({ title: "x" });
 void confirmed; void prompted; void saved;
+
+// reui FileType
+import { FileType, getFileType, getFileTypeCategory, type FileTypeCategory } from "../reui/index.js";
+const fileCategory: FileTypeCategory = getFileTypeCategory(getFileType("a.pdf"));
+FileType({ type: () => getFileType("a.pdf"), variant: "solid", size: "sm", label: "V3", labelClassName: "rounded-full" });
+// @ts-expect-error — unknown variant
+FileType({ type: "pdf", variant: "neon" });
+void fileCategory;
+
+// reui Alert / Badge / Frame
+import { Alert as RAlert, AlertTitle as RAT, AlertDescription as RAD, AlertAction as RAA, Badge as RBadge, badgeVariants as rBadgeVariants, Frame, FramePanel, FrameHeader, FrameTitle, FrameDescription, FrameFooter } from "../reui/index.js";
+RAlert({ variant: "invert" }, RAT("Title"), RAD("Text"), RAA("x"));
+RBadge({ variant: "success-light", size: "xl", radius: "full" }, "Ok");
+RBadge({ as: "a", href: "#", variant: "outline" }, "Link");
+const rBadgeClass: string | (() => string) = rBadgeVariants({ variant: "focus-outline" });
+Frame({ variant: "inverse", spacing: "sm", stacked: true, dense: false }, FrameHeader(FrameTitle("T"), FrameDescription("D")), FramePanel({ fit: true }, "body"), FrameFooter("f"));
+// @ts-expect-error — unknown variant
+RAlert({ variant: "neon" });
+// @ts-expect-error — unknown badge size
+RBadge({ size: "xxl" });
+void rBadgeClass;
+
+// reui CodeBlock
+import { CodeBlock, CodeBlockHeader as CBH, CodeBlockTitle as CBT, CodeBlockCopyButton as CBCopy, CodeBlockContent as CBContent, CodeBlockLineActions as CBActions, useCodeBlockConfig, parseUnifiedDiff, type CodeBlockLine } from "../reui/index.js";
+const cbLines: CodeBlockLine[] = parseUnifiedDiff("").flatMap((file) => file.lines);
+CodeBlock({ code: () => "x", language: "ts", showLineNumbers: true, highlightedLines: "1-2", diff: { added: [1] }, selectable: true, selectedLines: () => [1], onSelectedLinesChange: (lines: number[]) => void lines },
+	CBH(CBT("x.ts"), CBCopy({ position: "inline", size: "icon-sm" })), CBContent(), CBActions({ side: "gutter" }, ({ line, selection }) => `${line}:${selection.selectedLines.length}`));
+CodeBlock({ lines: cbLines, variant: "ghost", folded: [1], foldable: true });
+useCodeBlockConfig(document.createElement("div"), (config) => void (config && config.expanded));
+// @ts-expect-error — unknown variant
+CodeBlock({ code: "x", variant: "neon" });
+
+// reui ColorPicker
+import { ColorPicker as CPicker, ColorPickerPanel as CPPanel, ColorPickerTrigger as CPTrigger, ColorPickerContent as CPContent, ColorPickerSlider as CPSlider, ColorPickerFields as CPFields, ColorPickerSwatches as CPSwatches, ColorPickerSwatch as CPSwatch, useColorPicker, parseColor, formatColor, getForegroundColor, type ColorPickerColor } from "../reui/index.js";
+const cpState = state({ color: "#6366f1" as string | null });
+CPicker({ value: [cpState, "color"], alpha: true, format: "oklch", swatches: ["#ef4444"], onValueCommit: (value: string | null) => void value }, CPPanel());
+CPicker({ defaultValue: "#0ea5e9", disabled: () => false }, CPTrigger({ variant: "ghost", size: "icon-sm" }, CPSwatch({ shape: "circle" })), CPContent({ align: "end" }, CPSlider({ channel: "hue", orientation: "vertical" }), CPFields({ formats: ["hex", "rgb"] }), CPSwatches({ colors: [{ value: "#fff", label: "White" }] })));
+const cpParsed: ColorPickerColor | null = parseColor("tomato");
+const cpApi = useColorPicker();
+cpApi.bind(document.createElement("div"));
+void (cpParsed && formatColor(cpParsed, "hsl") && getForegroundColor(cpParsed) && cpApi.color);
+// @ts-expect-error — unknown channel
+CPSlider({ channel: "cyan" });
+// @ts-expect-error — unknown format
+CPicker({ format: "cmyk" });
+
+// reui IconStack / IconTile / Timeline / Scrollspy
+import { IconStack, IconTile, iconTileVariants, Timeline as RTimeline, TimelineItem as RTItem, TimelineHeader as RTHeader, TimelineTitle as RTTitle, TimelineDate as RTDate, TimelineContent as RTContent, TimelineIndicator as RTIndicator, TimelineSeparator as RTSeparator, Scrollspy } from "../reui/index.js";
+IconStack({ class: "text-primary h-24 w-22", "aria-hidden": "true" }, "x");
+IconTile({ variant: "soft", size: "xl", radius: "full", as: "a" }, "x");
+void iconTileVariants({ variant: "frame", size: () => "sm" as const });
+// @ts-expect-error — unknown variant
+IconTile({ variant: "glass" });
+const tlState = state({ step: 2 });
+RTimeline({ value: [tlState, "step"], orientation: "horizontal", onValueChange: (step: number) => void step },
+	RTItem({ step: 1 }, RTHeader(RTDate("Jan"), RTTitle("Init")), RTIndicator(), RTSeparator(), RTContent("Body")));
+RTimeline({ defaultValue: 3 });
+// @ts-expect-error — step is required
+RTItem({ class: "x" }, "x");
+const spyTarget = document.createElement("div");
+Scrollspy({ target: () => spyTarget, offset: 50, smooth: false, history: false, onUpdate: (id: string) => void id }, "nav");
+Scrollspy({ targetRef: { current: document }, dataAttribute: "spy" });
+
+// reui Autocomplete / DateSelector
+import { Autocomplete as RAutocomplete, AutocompleteInput as RACInput, AutocompleteContent as RACContent, AutocompleteEmpty as RACEmpty, AutocompleteList as RACList, AutocompleteItem as RACItem, AutocompleteGroup as RACGroup, AutocompleteGroupLabel as RACGroupLabel, AutocompleteCollection as RACCollection, autocompleteInputVariants, DateSelector, createDateSelector, formatDateValue, DEFAULT_DATE_SELECTOR_I18N, type DateSelectorValue } from "../reui/index.js";
+const acState = state({ text: "" });
+RAutocomplete({ items: ["a", "b"], value: [acState, "text"], autoHighlight: true, onValueChange: (text: string) => void text },
+	RACInput({ placeholder: "Search", size: "sm", showTrigger: true, showClear: true }),
+	RACContent({ align: "start", sideOffset: 4 }, RACEmpty("None"), RACList((item: string) => RACItem({ value: item }, item))));
+RAutocomplete({ items: [{ group: "g", items: [] }], filter: null }, RACInput(), RACContent(RACList((group: { group: string; items: string[] }) => RACGroup({ items: group.items }, RACGroupLabel(group.group), RACCollection((item: string) => RACItem(item))))));
+void autocompleteInputVariants({ size: "lg" });
+// @ts-expect-error — unknown size
+RACInput({ size: "xl" });
+const dsState = state({ value: undefined as DateSelectorValue | undefined });
+DateSelector({ value: () => dsState.value, onChange: (value: DateSelectorValue) => { dsState.value = value; }, label: "Due", inputHint: "2025", weekStartsOn: 1, i18n: { today: "Hoy" } });
+void formatDateValue({ period: "year", operator: "is", year: 2025 }, DEFAULT_DATE_SELECTOR_I18N, "MM/dd/yyyy");
+void createDateSelector({ presetMode: "before" }).currentValue().period;
+// @ts-expect-error — unknown period
+DateSelector({ defaultPeriodType: "week" });
+
+// reui NumberField / PhoneInput
+import { NumberField, NumberFieldGroup, NumberFieldInput, NumberFieldIncrement, NumberFieldDecrement, NumberFieldScrubArea, parseNumber, PhoneInput, PHONE_INPUT_COUNTRY_LABELS } from "../reui/index.js";
+const nfState = state({ amount: 5 as number | null });
+const nfFragment: DocumentFragment = NumberField({ value: [nfState, "amount"], min: 0, max: 100, size: "sm", onValueChange: (value: number | null) => void value },
+	NumberFieldScrubArea({ label: "Amount" }),
+	NumberFieldGroup(NumberFieldDecrement(), NumberFieldInput({ class: "text-left" }), NumberFieldIncrement()));
+void nfFragment;
+void parseNumber("1,234.5", "en-US");
+// @ts-expect-error — unknown size
+NumberFieldGroup({ size: "xl" });
+const piState = state({ phone: "+12125551234" });
+PhoneInput({ value: [piState, "phone"], defaultCountry: "US", variant: "lg", placeholder: "Phone", onChange: (value: string) => void value });
+void PHONE_INPUT_COUNTRY_LABELS.US;
+// @ts-expect-error — unknown variant
+PhoneInput({ variant: "xl" });
+
+// Attachment, Bubble (shadcn components ported via tools/reui-port)
+import { Attachment, AttachmentMedia, AttachmentContent, AttachmentTitle, AttachmentAction, AttachmentTrigger, AttachmentGroup, attachmentVariants, Bubble, BubbleContent, BubbleGroup, BubbleReactions } from "../index.js";
+const atState = state({ phase: "uploading" as "uploading" | "done" });
+AttachmentGroup({ role: "group" }, Attachment({ state: () => atState.phase, size: "xs", orientation: "vertical" }, AttachmentMedia({ variant: "image" }), AttachmentContent(AttachmentTitle("a.pdf"))));
+const atAction: HTMLButtonElement = AttachmentAction({ size: "icon-sm", variant: "secondary", "aria-label": "Remove" });
+const atTrigger: HTMLButtonElement = AttachmentTrigger({ "aria-label": "Open" });
+void atAction; void atTrigger; void attachmentVariants({ size: "sm" });
+// @ts-expect-error — unknown upload state
+Attachment({ state: "queued" });
+BubbleGroup(Bubble({ variant: "tinted", align: "end" }, BubbleContent({ as: "button" }, "Retry"), BubbleReactions({ side: "top", align: "start" }, "👍")));
+// @ts-expect-error — unknown bubble variant
+Bubble({ variant: "loud" });
+
+// reui EmojiPicker
+import { EmojiPicker as EPicker, EmojiPickerTrigger as EPTrigger, EmojiPickerContent as EPContent, EmojiPickerPanel as EPPanel, EmojiPickerSkinTone as EPSkinTone, withEmojiPicker, searchEmojis, getEmojiValue, findEmoji, type EmojiPickerSelection, type EmojiPickerData } from "../reui/index.js";
+const epState = state({ emoji: null as string | null, tone: 0 as 0 | 1 | 2 | 3 | 4 | 5 });
+const epData: EmojiPickerData = { locale: "en", emojis: [], categories: {} };
+const epFragment: DocumentFragment = EPicker({ data: epData, value: [epState, "emoji"], skinTone: [epState, "tone"], columns: "auto", recentStorageKey: null, onEmojiSelect: (selection: EmojiPickerSelection) => void selection.value }, EPTrigger({ variant: "outline", size: "icon" }), EPContent({ side: "top", align: "start" }));
+void epFragment;
+EPicker({ multiple: true, defaultValue: [] }, EPPanel(), EPSkinTone(), withEmojiPicker((api) => api.query));
+void getEmojiValue(epData.emojis[0], 3); void findEmoji(searchEmojis(epData.emojis, "rocket", { limit: 5 }), "🚀");
+// @ts-expect-error — unknown picker size
+EPicker({ size: "xl" });
+
+// reui Tree / Sortable / Kanban
+import { Tree as RTree, TreeItem as RTreeItem, TreeItemLabel as RTreeLabel, createTree, syncDataLoaderFeature, hotkeysCoreFeature, Sortable, SortableItem, SortableItemHandle, SortableOverlay, Kanban, KanbanBoard, KanbanColumn, KanbanColumnHandle, KanbanColumnContent, KanbanItem, KanbanItemHandle, KanbanOverlay } from "../reui/index.js";
+const rTree = createTree<{ name: string; children?: string[] }>({ rootItemId: "root", getItemName: (item) => item.getItemData().name, isItemFolder: (item) => Boolean(item.getItemData().children), dataLoader: { getItem: () => ({ name: "x" }), getChildren: () => [] }, features: [syncDataLoaderFeature, hotkeysCoreFeature] });
+RTree({ tree: rTree, indent: 16, toggleIconType: "plus-minus" }, ...rTree.getItems().map((item) => RTreeItem({ item }, RTreeLabel())));
+const sortState = state({ items: [{ id: "a" }] });
+const sortFragment: DocumentFragment = Sortable({ value: [sortState, "items"], getItemValue: (item: { id: string }) => item.id, strategy: "vertical", onValueCommit: (next, meta) => void meta.overIndex }, SortableItem({ value: "a" }, SortableItemHandle({ cursor: false })), SortableOverlay(({ value }) => value));
+void sortFragment;
+const kanbanState = state({ columns: { todo: [{ id: "a" }] } as Record<string, { id: string }[]> });
+Kanban({ value: [kanbanState, "columns"], getItemValue: (item: { id: string }) => item.id, restoreOnCancel: true, onValueCommit: (next, meta) => void meta.kind }, KanbanBoard(KanbanColumn({ value: "todo" }, KanbanColumnHandle(), KanbanColumnContent({ value: "todo" }, KanbanItem({ value: "a" }, KanbanItemHandle())))), KanbanOverlay(({ variant }) => variant));
+// @ts-expect-error — unknown sortable strategy
+Sortable({ value: [], getItemValue: (item: string) => item, strategy: "diagonal" });
+
+// reui SignaturePad / TimePicker
+import { SignaturePad, SignaturePadArea, SignaturePadControls, SignaturePadUndo, SignaturePadClear, SignaturePadSave, SignaturePadPreview, signaturePadToSVG, type SignaturePadStroke, type SignaturePadApi, TimePicker as RTimePicker, TimePickerPanel as RTPPanel, TimePickerColumns as RTPColumns, TimePickerFooter as RTPFooter, TimePickerNow as RTPNow, parseTimeValue, formatTimeValue } from "../reui/index.js";
+const spState = state({ strokes: [] as SignaturePadStroke[] });
+const spApi: { current: SignaturePadApi | null } = { current: null };
+SignaturePad({ value: [spState, "strokes"], apiRef: spApi, pointerTypes: ["pen"], format: "json" }, SignaturePadArea({ variant: "muted" }, SignaturePadControls({ position: "top-end" }, SignaturePadUndo(), SignaturePadClear(), SignaturePadSave({ format: "svg", onSave: (value: string) => void value }))));
+void SignaturePadPreview({ strokes: () => spState.strokes }); void signaturePadToSVG(spState.strokes, { padding: 4 });
+// @ts-expect-error — unknown area variant
+SignaturePadArea({ variant: "loud" });
+const tpState = state({ time: "09:00" as string | null });
+RTimePicker({ value: [tpState, "time"], hourCycle: 12, granularity: "second", minuteStep: 15 }, RTPPanel(RTPColumns(), RTPFooter(RTPNow())));
+void formatTimeValue(parseTimeValue("09:30") || { hour: 0, minute: 0, second: 0 }, "minute");
+// @ts-expect-error — hour cycles are 12 or 24
+RTimePicker({ hourCycle: 13 });
+
+// Marker / Message / MessageScroller
+import { Marker, MarkerIcon, MarkerContent, markerVariants, Message, MessageGroup, MessageAvatar, MessageContent, MessageHeader, MessageFooter, MessageScrollerProvider, MessageScroller, MessageScrollerViewport, MessageScrollerContent, MessageScrollerItem, MessageScrollerButton, useMessageScroller, useMessageScrollerScrollable, useMessageScrollerVisibility } from "../index.js";
+Marker({ variant: "separator", as: "a", href: "#" }, MarkerIcon(), MarkerContent("Planning")); void markerVariants({ variant: "border" });
+// @ts-expect-error — unknown marker variant
+Marker({ variant: "dotted" });
+MessageGroup(Message({ align: () => "end" as const }, MessageAvatar(), MessageContent(MessageHeader("Jonas"), MessageFooter("Read"))));
+const msFragment: DocumentFragment = MessageScrollerProvider({ autoScroll: true, defaultScrollPosition: "last-anchor", scrollMargin: 12 }, MessageScroller(MessageScrollerViewport({ preserveScrollOnPrepend: false }, MessageScrollerContent(MessageScrollerItem({ messageId: "m1", scrollAnchor: true }))), MessageScrollerButton({ direction: "start", variant: "outline" })));
+void msFragment; void useMessageScroller().scrollToMessage("m1", { align: "start", behavior: "smooth" });
+void useMessageScrollerScrollable().end; void useMessageScrollerVisibility().currentAnchorId;
+// @ts-expect-error — unknown default position
+MessageScrollerProvider({ defaultScrollPosition: "middle" });
+
+// Questionnaire / Trace
+import { Questionnaire, QuestionnaireItem, QuestionnaireChoices, QuestionnaireChoice, QuestionnaireProgress, QuestionnaireActions, QuestionnaireNext, QuestionnaireSubmit, Trace, TraceLine, TraceTitle, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent } from "../index.js";
+const qState = state({ item: "usage", open: false });
+Questionnaire({ item: [qState, "item"], items: [{ name: "usage", required: true }], shortcuts: "letters", onSubmit: (event) => event.preventDefault() },
+	QuestionnaireProgress({ render: (props, progress) => el("div", props, `${progress.current}/${progress.total}`) }),
+	QuestionnaireItem({ name: "usage", required: true, onStatusChange: (status) => void status }, QuestionnaireChoices(QuestionnaireChoice({ value: "product" }, "Product"))),
+	QuestionnaireActions(QuestionnaireNext({ variant: "outline" }), QuestionnaireSubmit("Finish")));
+// @ts-expect-error — shortcuts are letters or numbers
+Questionnaire({ shortcuts: "symbols" });
+Trace(TraceLine({ status: () => "running" as const }, TraceTitle("Thinking")), TraceCollapsible({ open: [qState, "open"] }, TraceCollapsibleTrigger(TraceLine(TraceTitle("Edited"))), TraceCollapsibleContent("diff")));
+// @ts-expect-error — unknown line status
+TraceLine({ status: "done" });
+
+// ReUI Stepper
+import { Stepper as RStepper, StepperNav as RSNav, StepperItem as RSItem, StepperTrigger as RSTrigger, StepperIndicator as RSIndicator, StepperContent as RSContent, useStepItem } from "../reui/index.js";
+const stepState = state({ step: 2 });
+RStepper({ value: [stepState, "step"], onValueChange: (step) => void step, orientation: "vertical", indicators: { completed: [el("svg"), el("span", {}, "Completed")], loading: () => el("span") } },
+	RSNav(RSItem({ step: 1, loading: true }, RSTrigger({ id: "tab-1", "aria-controls": "panel", tabIndex: () => undefined }, RSIndicator("1")))),
+	RSContent({ value: 1, forceMount: true }, "One"));
+void useStepItem(document.body)?.state();
+// @ts-expect-error — orientation is horizontal or vertical
+RStepper({ orientation: "diagonal" });
+
+// reui Gantt
+import { Gantt, GanttNav, GanttView, GanttToolbar, GanttScaleSwitcher, ganttLib, getGanttDateRange, type GanttApi, type GanttEvent, type GanttResource } from "../reui/index.js";
+const ganttApi: { current: GanttApi | null } = { current: null };
+const ganttEvents: GanttEvent[] = [{ id: "a", title: "Build", start: new Date(), end: new Date(), allDay: true, resourceId: "build", progress: 40 }];
+const ganttResources: GanttResource[] = [{ id: "team", title: "Team", children: [{ id: "build", title: "Build" }] }];
+Gantt({ defaultEvents: ganttEvents, resources: () => ganttResources, defaultScale: "month", apiRef: ganttApi, treePanel: { width: 240 },
+	offDays: true, onEventUpdate: ({ start, end }) => ({ start, end }), columns: [{ id: "owner", render: ({ isGroup }) => (isGroup ? null : "Ada") }] },
+GanttNav(), GanttToolbar(GanttScaleSwitcher({ scales: ["week", "month"] })), GanttView());
+ganttLib.resolveOffDay(new Date(), "UTC", true);
+getGanttDateRange("week", new Date(), { timeZone: "UTC", weekStartsOn: 1 }).activeRange.start.getTime();
+// @ts-expect-error — unknown scale
+Gantt({ defaultScale: "decade" });
+
+// reui EventCalendar
+import { EventCalendar, EventCalendarNav, EventCalendarContent, EventCalendarToolbar, createEventCalendar, parseRRuleString, type EventCalendarApi, type CalendarEvent, type EventCalendarSlotDraft } from "../reui/index.js";
+const ecApi: { current: EventCalendarApi | null } = { current: null };
+const ecEvents: CalendarEvent<{ room: string }>[] = [{ id: "a", title: "Sync", start: new Date(), end: new Date(), resourceId: "r1", data: { room: "A" } }];
+EventCalendar({ defaultEvents: ecEvents, defaultView: "week", apiRef: ecApi, interval: 30, timeZone: () => "UTC",
+	resources: [{ id: "r1", title: "Room 1" }], canSelectSlot: (slot: EventCalendarSlotDraft) => slot.end > slot.start,
+	renderEvent: ({ occurrence }) => occurrence.event.title, onEventClick: (occurrence, e) => e.preventDefault() },
+EventCalendarNav({ showViewSwitcher: false }), EventCalendarToolbar("tools"), EventCalendarContent());
+createEventCalendar({ defaultEvents: ecEvents }).api.findOverlapping({ start: new Date(), end: new Date() }).length;
+parseRRuleString("FREQ=WEEKLY;BYDAY=MO").freq;
+// @ts-expect-error — unknown view
+EventCalendar({ defaultView: "year" });
+
+// reui Filters
+import { Filters, createFilterQuery as cFQ, createFilterRule as cFR, createFilterGroup as cFG, updateFilterRule as uFR, countFilterRules as cntFR, type FilterField, type FilterQuery } from "../reui/index.js";
+const fFields: FilterField[] = [{ id: "title", label: "Title", type: "text" }, { id: "repo", label: "Repo", fields: [{ id: "stars", label: "Stars", type: "number", validate: ({ value }) => (Number(value) < 0 ? "positive" : null) }] }];
+const fState = state({ query: cFQ([cFR({ id: "a", path: ["title"], operator: "contains", value: "x" }), cFG({ id: "g", combinator: "or" })]) as FilterQuery });
+Filters({ fields: fFields, query: () => fState.query, onQueryChange: (next, details) => { fState.query = next; details.reason; }, showClear: true });
+Filters({ variant: "advanced", advancedMode: "inline", reorderable: true, fields: fFields, defaultQuery: uFR(fState.query, "a", { value: "y" }) });
+cntFR(fState.query).toFixed();
+// @ts-expect-error — unknown variant
+Filters({ fields: fFields, variant: "grid" });
+
+// data-grid drag-and-drop tables
+import { DataGridTableDnd as DGDnd, DataGridTableDndRows as DGDndRows, DataGridTableDndRowHandle as DGDndHandle, restrictToVerticalAxis as dgVertical } from "../reui/index.js";
+DGDnd({ handleDragEnd: (event) => event.over?.id });
+DGDndRows({ handleDragEnd: (event) => event.active.id, dataIds: () => ["1", "2"], modifiers: [dgVertical, ({ transform }) => transform], dropIndicator: false });
+DGDndHandle({ disabled: true, disabledLabel: "Sorted" });
+// @ts-expect-error — dataIds is required
+DGDndRows({ handleDragEnd: () => {} });
+
+// reui Cascader
+import { Cascader as Csc, CascaderTrigger as CscTrigger, CascaderValue as CscValue, CascaderContent as CscContent, CascaderPanel as CscPanel, CascaderInput as CscInput, CascaderList as CscList, CascaderItems as CscItems, CascaderFooter as CscFooter, CascaderAction as CscAction, withCascader, useCascaderSelection, buildCascaderIndex, getCascaderPath, type CascaderNode } from "../reui/index.js";
+const cscItems: CascaderNode<{ hint: string }>[] = [{ value: "a", label: "A", children: [{ value: "a1", label: "A1", data: { hint: "x" } }] }];
+const cscState = state({ value: [] as string[] });
+Csc({ items: cscItems, multiple: true, max: 2, value: () => cscState.value, onValueChange: (next) => { cscState.value = next; } },
+	CscTrigger({ "aria-label": "Pick" }, CscValue({ placeholder: "Pick", display: "leaf" })),
+	CscContent(CscPanel(CscInput({ placeholder: "Search" }), CscList({ maxHeight: 240 }, CscItems()),
+		CscFooter(withCascader((cascader) => CscAction({ disabled: () => useCascaderSelection(cascader).isEmpty, onSelect: useCascaderSelection(cascader).clear }, "Clear"))))));
+getCascaderPath(buildCascaderIndex(cscItems), "a1").map((node) => node.label);
+// @ts-expect-error — items is required
+Csc({ multiple: true });

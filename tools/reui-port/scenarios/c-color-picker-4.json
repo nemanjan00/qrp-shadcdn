@@ -1,0 +1,8 @@
+[
+	{ "do": "click", "selector": "[data-slot=color-picker-trigger]" },
+	{ "do": "focus", "selector": "[data-slot=color-picker-slider][data-channel=alpha]" },
+	{ "do": "press", "key": "Shift+ArrowLeft" },
+	{ "do": "click", "selector": "input[data-channel=red]" },
+	{ "do": "press", "key": "Shift+ArrowUp" },
+	{ "do": "press", "key": "Escape" }
+]

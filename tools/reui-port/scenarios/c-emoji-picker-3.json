@@ -1,0 +1,14 @@
+[
+	{ "do": "hover", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "hover", "selector": "[role=group][aria-label='Quick reactions'] button >> nth=1" },
+	{ "do": "click", "selector": "[role=group][aria-label='Quick reactions'] button >> nth=2" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-skin-tone]" },
+	{ "do": "click", "selector": "[role=menuitemradio] >> nth=2" },
+	{ "do": "click", "selector": "[role=group][aria-label='Quick reactions'] button >> nth=0" },
+	{ "do": "focus", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "type", "selector": "input[role=combobox]", "text": "party" },
+	{ "do": "press", "key": "Enter" }
+]

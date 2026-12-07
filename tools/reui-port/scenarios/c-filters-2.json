@@ -1,0 +1,19 @@
+[
+	{ "do": "click", "selector": "button[aria-label='Add filter']" },
+	{ "do": "click", "selector": "[data-slot=cascader-item]:has-text('Custom fields')" },
+	{ "do": "click", "selector": "[data-slot=cascader-item]:has-text('Person')" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "type", "selector": "[data-slot=cascader-input]", "text": "zip" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "button[aria-label='Add filter']" },
+	{ "do": "type", "selector": "[data-slot=cascader-input]", "text": "name" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "type", "selector": "[data-slot=filter-editor] input", "text": "Ada" },
+	{ "do": "press", "key": "Enter" }
+]

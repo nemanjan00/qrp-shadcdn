@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "thead th >> nth=1 >> button" },
+	{ "do": "focus", "selector": "[data-slot=scroll-area-viewport]" },
+	{ "do": "press", "key": "End", "capture": false },
+	{ "do": "wait", "selector": "tbody tr[data-row-id=\"40\"]" },
+	{ "do": "click", "selector": "[data-slot=card-header] button:not([aria-label])" }
+]

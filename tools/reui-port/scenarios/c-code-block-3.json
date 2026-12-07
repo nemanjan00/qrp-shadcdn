@@ -1,0 +1,3 @@
+[
+	{ "do": "click", "selector": "button:has-text(\"Replay stream\")" }
+]

@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "[data-slot=tabs-trigger] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger] >> nth=2" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger] >> nth=3" },
+	{ "do": "hover", "selector": "[data-code-line=\"1\"] >> visible=true" }
+]

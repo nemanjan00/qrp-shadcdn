@@ -1,0 +1,8 @@
+[
+	{ "do": "drag", "selector": "[data-slot=sortable-item-handle] >> nth=0", "to": "[data-slot=sortable-item] >> nth=2", "steps": 10 },
+	{ "do": "drag", "selector": "[data-slot=sortable-item-handle] >> nth=4", "to": "[data-slot=sortable-item] >> nth=0", "steps": 10 },
+	{ "do": "focus", "selector": "[data-slot=sortable-item] >> nth=1" },
+	{ "do": "press", "key": "Space" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Space" }
+]

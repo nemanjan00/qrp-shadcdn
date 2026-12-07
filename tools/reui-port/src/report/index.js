@@ -33,7 +33,10 @@ const report = {
 					index: state.index,
 					step: state.step,
 					pixelRatio: Number(state.pixelRatio.toFixed(4)),
-					diffs: state.diffs.slice(0, MAX_DIFFS_PER_STATE).map(describe),
+					// Failing kinds first: the cap would otherwise spend itself on
+					// the non-failing shadcn-class drift a stock slot always has.
+					diffs: state.diffs.slice().sort((a, b) => Number(a.kind === "shadcn-class") - Number(b.kind === "shadcn-class"))
+						.slice(0, MAX_DIFFS_PER_STATE).map(describe),
 					more: Math.max(0, state.diffs.length - MAX_DIFFS_PER_STATE)
 				}))
 			}))

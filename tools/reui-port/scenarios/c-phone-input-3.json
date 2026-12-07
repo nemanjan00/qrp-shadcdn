@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "[data-slot=combobox-trigger]" },
+	{ "do": "type", "selector": "[data-slot=combobox-content] input", "text": "germ" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "type", "selector": "input[type=tel]", "text": "15123456789" }
+]

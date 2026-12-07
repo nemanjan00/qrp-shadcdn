@@ -1,0 +1,22 @@
+[
+	{"do": "click", "selector": "[data-slot=cascader-trigger]"},
+	{"do": "hover", "selector": "[data-slot=cascader-item] >> nth=1"},
+	{"do": "click", "selector": "[data-slot=cascader-item] >> nth=1"},
+	{"do": "press", "key": "ArrowDown"},
+	{"do": "press", "key": "ArrowDown"},
+	{"do": "press", "key": "Enter"},
+	{"do": "click", "selector": "[data-slot=cascader-trigger]"},
+	{"do": "press", "key": "ArrowLeft"},
+	{"do": "type", "selector": "[data-slot=cascader-input]", "text": "pr"},
+	{"do": "press", "key": "ArrowDown"},
+	{"do": "press", "key": "Enter"},
+	{"do": "press", "key": "ArrowRight"},
+	{"do": "press", "key": "ArrowDown"},
+	{"do": "press", "key": "Enter"},
+	{"do": "click", "selector": "button[aria-label='Reset field']"},
+	{"do": "click", "selector": "[data-slot=cascader-trigger]"},
+	{"do": "press", "key": "ArrowUp"},
+	{"do": "press", "key": "ArrowDown"},
+	{"do": "press", "key": "Enter"},
+	{"do": "press", "key": "Escape"}
+]

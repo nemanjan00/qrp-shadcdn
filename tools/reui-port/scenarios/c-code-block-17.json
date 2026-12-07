@@ -1,0 +1,4 @@
+[
+	{ "do": "click", "selector": "[data-slot=code-block-wrap-toggle]" },
+	{ "do": "click", "selector": "[data-slot=code-block-wrap-toggle]" }
+]

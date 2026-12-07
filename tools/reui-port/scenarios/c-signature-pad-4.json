@@ -1,0 +1,9 @@
+[
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "[data-slot=card-description]" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-undo]" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-redo]" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-clear]" },
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "[data-slot=card-description]" },
+	{ "do": "click", "selector": "button:has-text('Sign statement')" },
+	{ "do": "click", "selector": "button:has-text('Edit')" }
+]

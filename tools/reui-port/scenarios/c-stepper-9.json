@@ -1,0 +1,30 @@
+[
+	{
+		"do": "click",
+		"selector": "[data-slot=stepper-trigger] >> nth=2"
+	},
+	{
+		"do": "press",
+		"key": "ArrowLeft"
+	},
+	{
+		"do": "press",
+		"key": "Enter"
+	},
+	{
+		"do": "press",
+		"key": "End"
+	},
+	{
+		"do": "press",
+		"key": " "
+	},
+	{
+		"do": "press",
+		"key": "Home"
+	},
+	{
+		"do": "press",
+		"key": "Enter"
+	}
+]

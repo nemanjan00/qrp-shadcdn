@@ -1,0 +1,4 @@
+[
+	{ "do": "hover", "selector": "[data-code-line=\"2\"]" },
+	{ "do": "focus", "selector": "[data-slot=code-block-download] >> nth=1" }
+]

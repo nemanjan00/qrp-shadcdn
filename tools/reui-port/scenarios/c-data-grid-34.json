@@ -1,0 +1,11 @@
+[
+	{ "do": "wait", "selector": "text=1 - 5 of 487" },
+	{ "do": "type", "selector": "input[aria-label=\"Search users\"]", "text": "emma", "capture": false },
+	{ "do": "wait", "selector": "text=1 - 5 of 49" },
+	{ "do": "click", "selector": "button[aria-label=\"Go to page 2\"]", "capture": false },
+	{ "do": "wait", "selector": "text=6 - 10 of 49" },
+	{ "do": "click", "selector": "thead th >> nth=3 >> button", "capture": false },
+	{ "do": "wait", "selector": "text=6 - 10 of 49" },
+	{ "do": "click", "selector": "[data-slot=card-action] button:has-text(\"Clear\")", "capture": false },
+	{ "do": "wait", "selector": "text=1 - 5 of 487" }
+]

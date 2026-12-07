@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "[data-slot=trace-collapsible-trigger] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=trace-collapsible-trigger] >> nth=2" },
+	{ "do": "click", "selector": "button:has-text('Re-run failed jobs')" },
+	{ "do": "click", "selector": "[data-slot=trace-collapsible-trigger] >> nth=1" }
+]

@@ -1,0 +1,15 @@
+[
+	{ "do": "click", "selector": "[data-slot=filter-chip] >> nth=0 >> [data-slot=popover-trigger] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=cascader-item]:has-text('Invited')" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "button[aria-label='Add filter']" },
+	{ "do": "click", "selector": "[data-slot=cascader-item]:has-text('Staff')" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "type", "selector": "[data-slot=filter-editor] input", "text": "a" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "th[data-col-id=role] button" },
+	{ "do": "click", "selector": "th[data-col-id=role] button" },
+	{ "do": "click", "selector": "button:has-text('Go to next page')" },
+	{ "do": "click", "selector": "button:has-text('Clear')" }
+]

@@ -1,0 +1,15 @@
+[
+	{ "do": "click", "selector": "[data-slot=time-picker-trigger]" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "ArrowUp" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "a" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "type", "selector": "[data-slot=time-picker-column-list] >> nth=0", "text": "11" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "type", "selector": "[data-slot=time-picker-column-list] >> nth=1", "text": "3" },
+	{ "do": "press", "key": "Alt+ArrowUp" }
+]

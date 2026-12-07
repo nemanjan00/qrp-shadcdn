@@ -1,0 +1,14 @@
+[
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=1" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Control+Enter" },
+	{ "do": "press", "key": "b" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-previous]" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "c" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "ArrowUp" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-submit]" },
+	{ "do": "click", "selector": "[data-slot=button]" }
+]

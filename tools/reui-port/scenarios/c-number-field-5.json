@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "[data-slot=number-field-increment]" },
+	{ "do": "click", "selector": "[data-slot=number-field-decrement]" },
+	{ "do": "click", "selector": "[data-slot=number-field-decrement]" },
+	{ "do": "hover", "selector": "[data-slot=number-field-increment]" }
+]

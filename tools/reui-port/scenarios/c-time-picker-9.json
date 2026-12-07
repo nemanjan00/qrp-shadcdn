@@ -1,0 +1,10 @@
+[
+	{ "do": "click", "selector": "[data-slot=time-picker-trigger]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "Shift+Tab" },
+	{ "do": "press", "key": "Enter" }
+]

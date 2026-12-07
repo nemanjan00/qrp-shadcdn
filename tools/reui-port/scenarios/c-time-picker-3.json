@@ -1,0 +1,16 @@
+[
+	{ "do": "type", "selector": "input", "text": "930" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "ArrowUp" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Control+a" },
+	{ "do": "type", "selector": "input", "text": "2:31 pm" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "press", "key": "Shift+Tab" },
+	{ "do": "press", "key": "Alt+ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=time-picker-input-trigger]" },
+	{ "do": "press", "key": "Escape" }
+]

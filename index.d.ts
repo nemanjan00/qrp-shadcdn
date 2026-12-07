@@ -180,6 +180,47 @@ export const ArrowUpDownIcon: Icon;
 export const ChevronsLeftIcon: Icon;
 export const ChevronsRightIcon: Icon;
 export const StarIcon: Icon;
+export const PipetteIcon: Icon;
+export const CopyIcon: Icon;
+export const ArrowLeftToLineIcon: Icon;
+export const ArrowRightToLineIcon: Icon;
+export const Settings2Icon: Icon;
+export const PinOffIcon: Icon;
+export const PlusIcon: Icon;
+export const CirclePlusIcon: Icon;
+export const GripHorizontalIcon: Icon;
+export const ListFilterPlusIcon: Icon;
+export const ListFilterIcon: Icon;
+export const EllipsisVerticalIcon: Icon;
+export const ArrowLeftRightIcon: Icon;
+export const LayersIcon: Icon;
+export const SlidersHorizontalIcon: Icon;
+export const Trash2Icon: Icon;
+export const CornerDownRightIcon: Icon;
+export const RefreshCwIcon: Icon;
+export const CircleAlertIcon: Icon;
+export const UngroupIcon: Icon;
+export const FolderPlusIcon: Icon;
+export const ClockIcon: Icon;
+export const SmileIcon: Icon;
+export const SmilePlusIcon: Icon;
+export const UserRoundIcon: Icon;
+export const LeafIcon: Icon;
+export const CoffeeIcon: Icon;
+export const CarIcon: Icon;
+export const VolleyballIcon: Icon;
+export const LightbulbIcon: Icon;
+export const HeartIcon: Icon;
+export const FlagIcon: Icon;
+export const SparklesIcon: Icon;
+export const Undo2Icon: Icon;
+export const Redo2Icon: Icon;
+export const BrushCleaningIcon: Icon;
+export const SaveIcon: Icon;
+export const GlobeIcon: Icon;
+export const RepeatIcon: Icon;
+export const CornerUpLeftIcon: Icon;
+export const CornerUpRightIcon: Icon;
 
 // --- basic components --------------------------------------------------------
 
@@ -750,6 +791,80 @@ export const ItemHeader: QsComponent;
 export const ItemFooter: QsComponent;
 export function itemVariants(props?: { variant?: MaybeThunk<ItemVariant>; size?: MaybeThunk<"default" | "sm">; class?: ClassValue }): string | (() => string);
 export function itemMediaVariants(props?: { variant?: MaybeThunk<"default" | "icon" | "image">; class?: ClassValue }): string | (() => string);
+
+/** Attachment — https://ui.shadcn.com/docs/components/attachment */
+export type AttachmentState = "idle" | "uploading" | "processing" | "error" | "done";
+export type AttachmentSize = "default" | "sm" | "xs";
+export const Attachment: QsComponent<{ state?: MaybeThunk<AttachmentState>; size?: MaybeThunk<AttachmentSize>; orientation?: MaybeThunk<Orientation> }>;
+export const AttachmentGroup: QsComponent;
+export const AttachmentMedia: QsComponent<{ variant?: MaybeThunk<"icon" | "image"> }>;
+export const AttachmentContent: QsComponent;
+export const AttachmentTitle: QsComponent<{}, HTMLSpanElement>;
+export const AttachmentDescription: QsComponent<{}, HTMLSpanElement>;
+export const AttachmentActions: QsComponent;
+export const AttachmentAction: QsComponent<{ variant?: MaybeThunk<ButtonVariant>; size?: MaybeThunk<ButtonSize> }, HTMLButtonElement>;
+export const AttachmentTrigger: QsComponent<{}, HTMLButtonElement>;
+export function attachmentVariants(props?: { size?: MaybeThunk<AttachmentSize>; orientation?: MaybeThunk<Orientation>; class?: ClassValue }): string | (() => string);
+export function attachmentMediaVariants(props?: { variant?: MaybeThunk<"icon" | "image">; class?: ClassValue }): string | (() => string);
+
+/** Bubble — https://ui.shadcn.com/docs/components/bubble */
+export type BubbleVariant = "default" | "secondary" | "muted" | "tinted" | "outline" | "ghost" | "destructive";
+export const BubbleGroup: QsComponent;
+export const Bubble: QsComponent<{ variant?: MaybeThunk<BubbleVariant>; align?: MaybeThunk<"start" | "end"> }>;
+export const BubbleContent: QsComponent;
+export const BubbleReactions: QsComponent<{ side?: MaybeThunk<"top" | "bottom">; align?: MaybeThunk<"start" | "end"> }>;
+export function bubbleVariants(props?: { variant?: MaybeThunk<BubbleVariant>; class?: ClassValue }): string | (() => string);
+export function bubbleReactionsVariants(props?: { side?: MaybeThunk<"top" | "bottom">; align?: MaybeThunk<"start" | "end">; class?: ClassValue }): string | (() => string);
+
+/** Marker — https://ui.shadcn.com/docs/components/marker */
+export type MarkerVariant = "default" | "separator" | "border";
+export const Marker: QsComponent<{ variant?: MaybeThunk<MarkerVariant> }>;
+export const MarkerIcon: QsComponent;
+export const MarkerContent: QsComponent;
+export function markerVariants(props?: { variant?: MaybeThunk<MarkerVariant>; class?: ClassValue }): string | (() => string);
+
+/** Message — https://ui.shadcn.com/docs/components/message */
+export const MessageGroup: QsComponent;
+export const Message: QsComponent<{ align?: MaybeThunk<"start" | "end"> }>;
+export const MessageAvatar: QsComponent;
+export const MessageContent: QsComponent;
+export const MessageHeader: QsComponent;
+export const MessageFooter: QsComponent;
+
+/** MessageScroller — https://ui.shadcn.com/docs/components/message-scroller */
+export type MessageScrollerDefaultScrollPosition = "start" | "end" | "last-anchor";
+export type MessageScrollerScrollAlign = "start" | "center" | "end" | "nearest";
+export interface MessageScrollerScrollOptions {
+	align?: MessageScrollerScrollAlign;
+	behavior?: ScrollBehavior;
+	scrollMargin?: number;
+}
+export interface MessageScrollerProviderProps {
+	autoScroll?: MaybeThunk<boolean>;
+	defaultScrollPosition?: MaybeThunk<MessageScrollerDefaultScrollPosition>;
+	scrollEdgeThreshold?: MaybeThunk<number>;
+	scrollPreviousItemPeek?: MaybeThunk<number>;
+	scrollMargin?: MaybeThunk<number>;
+}
+/** Renders no element: returns its children as a fragment, sharing one scroller. */
+export function MessageScrollerProvider(props: MessageScrollerProviderProps, ...children: Renderable[]): DocumentFragment;
+export function MessageScrollerProvider(...children: Renderable[]): DocumentFragment;
+export const MessageScroller: QsComponent;
+export const MessageScrollerViewport: QsComponent<{ preserveScrollOnPrepend?: boolean }>;
+export const MessageScrollerContent: QsComponent<{ spacerClassName?: string }>;
+export const MessageScrollerItem: QsComponent<{ messageId?: string; scrollAnchor?: boolean }>;
+export const MessageScrollerButton: QsComponent<{ direction?: "start" | "end"; behavior?: ScrollBehavior; variant?: ButtonVariant; size?: ButtonSize }, HTMLButtonElement>;
+/** Element inside the provider (or a thunk returning one); omitted → the latest provider. */
+export type MessageScrollerNode = Element | (() => Element | null | undefined);
+export function useMessageScroller(node?: MessageScrollerNode): {
+	scrollToEnd(options?: MessageScrollerScrollOptions): boolean;
+	scrollToMessage(messageId: string, options?: MessageScrollerScrollOptions): boolean;
+	scrollToStart(options?: MessageScrollerScrollOptions): boolean;
+};
+/** Reactive getters: read them in a thunk or effect. */
+export function useMessageScrollerScrollable(node?: MessageScrollerNode): { readonly start: boolean; readonly end: boolean };
+/** Reactive getters; visibility tracking starts on the first read. */
+export function useMessageScrollerVisibility(node?: MessageScrollerNode): { readonly currentAnchorId: string | null; readonly visibleMessageIds: string[] };
 
 /** ButtonGroup — https://ui.shadcn.com/docs/components/button-group */
 export const ButtonGroup: QsComponent<{ orientation?: MaybeThunk<Orientation> }>;
@@ -1347,3 +1462,86 @@ export function DataTableColumnHeader<T>(props: {
 	column: DataTableColumn<T>;
 	title?: string;
 } & BaseProps): HTMLElement;
+
+// --- Questionnaire -------------------------------------------------------------
+
+export type QuestionnaireItemStatus = "unanswered" | "answered" | "skipped";
+export type QuestionnaireShortcutMode = "letters" | "numbers";
+
+/** One entry of `Questionnaire({ items })`: sizes the flow and hands out shortcuts. */
+export interface QuestionnaireItemDefinition {
+	name: string;
+	required?: boolean;
+	disabled?: boolean;
+	choices?: readonly { value: string; disabled?: boolean }[];
+}
+
+export interface QuestionnaireProgressState {
+	current: number;
+	total: number;
+	first: boolean;
+	last: boolean;
+}
+
+/** Questionnaire — a one-question-at-a-time form (shadcn/ui). */
+export const Questionnaire: QsComponent<{
+	/** Active item name. */
+	item?: Controllable<string>;
+	defaultItem?: string;
+	onItemChange?: (item: string) => void;
+	items?: MaybeThunk<readonly QuestionnaireItemDefinition[]>;
+	shortcuts?: QuestionnaireShortcutMode;
+	/** Skip native constraint validation (default true). */
+	noValidate?: boolean;
+	/** Reached only once every enabled item is satisfied. */
+	onSubmit?: (event: SubmitEvent) => void;
+	onReset?: (event: Event) => void;
+}, HTMLFormElement>;
+export const QuestionnaireProgress: QsComponent<{
+	render?: Element | ((props: Record<string, any>, state: QuestionnaireProgressState) => Element);
+}>;
+export const QuestionnaireItem: QsComponent<{
+	name: string;
+	required?: boolean;
+	multiple?: boolean;
+	disabled?: MaybeThunk<boolean>;
+	invalid?: MaybeThunk<boolean>;
+	onStatusChange?: (status: QuestionnaireItemStatus) => void;
+}, HTMLFieldSetElement>;
+export const QuestionnaireTitle: QsComponent<{ render?: Element }>;
+export const QuestionnaireDescription: QsComponent<{ render?: Element }>;
+export const QuestionnaireChoices: QsComponent<{ render?: Element }>;
+export const QuestionnaireChoice: QsComponent<{
+	value: string;
+	checked?: MaybeThunk<boolean>;
+	defaultChecked?: boolean;
+	disabled?: MaybeThunk<boolean>;
+	onChange?: (event: Event) => void;
+}, HTMLLabelElement>;
+export const QuestionnaireChoiceDescription: QsComponent<{}, HTMLSpanElement>;
+export const QuestionnaireInput: QsComponent<{
+	type?: "date" | "datetime-local" | "email" | "month" | "number" | "password" | "search" | "tel" | "text" | "time" | "url" | "week";
+	defaultValue?: string;
+	disabled?: MaybeThunk<boolean>;
+	onChange?: (event: Event) => void;
+}>;
+export const QuestionnaireError: QsComponent<{ render?: Element }>;
+export const QuestionnaireActions: QsComponent;
+export const QuestionnairePrevious: QsComponent<{ size?: ButtonSize; variant?: ButtonVariant; disabled?: MaybeThunk<boolean> }, HTMLButtonElement>;
+export const QuestionnaireSkip: QsComponent<{ size?: ButtonSize; variant?: ButtonVariant; disabled?: MaybeThunk<boolean> }, HTMLButtonElement>;
+export const QuestionnaireNext: QsComponent<{ size?: ButtonSize; variant?: ButtonVariant; disabled?: MaybeThunk<boolean> }, HTMLButtonElement>;
+export const QuestionnaireSubmit: QsComponent<{ size?: ButtonSize; variant?: ButtonVariant; disabled?: MaybeThunk<boolean> }, HTMLButtonElement>;
+
+// --- Trace ---------------------------------------------------------------------
+
+export type TraceLineStatus = "running" | "error" | "pending";
+
+/** Trace — an activity log of steps (shadcn/ui). */
+export const Trace: QsComponent;
+export const TraceLine: QsComponent<{ status?: MaybeThunk<TraceLineStatus | undefined> }, HTMLSpanElement>;
+export const TraceIcon: QsComponent<{}, HTMLSpanElement>;
+export const TraceTitle: QsComponent<{}, HTMLSpanElement>;
+export const TraceDescription: QsComponent<{}, HTMLSpanElement>;
+export const TraceCollapsible: QsComponent<OpenProps & { bind?: BindTuple; disabled?: boolean }>;
+export const TraceCollapsibleTrigger: QsComponent<{}, HTMLButtonElement>;
+export const TraceCollapsibleContent: QsComponent<{ keepMounted?: boolean }>;

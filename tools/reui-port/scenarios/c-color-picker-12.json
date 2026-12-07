@@ -1,0 +1,10 @@
+[
+	{ "do": "click", "selector": "[data-slot=color-picker-trigger] >> nth=2" },
+	{ "do": "focus", "selector": "[data-slot=color-picker-slider][data-channel=alpha]" },
+	{ "do": "press", "key": "Shift+ArrowUp" },
+	{ "do": "focus", "selector": "[data-slot=color-picker-slider][data-channel=hue]" },
+	{ "do": "press", "key": "PageUp" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "[data-slot=color-picker-trigger] >> nth=0" },
+	{ "do": "press", "key": "Shift+ArrowDown" }
+]

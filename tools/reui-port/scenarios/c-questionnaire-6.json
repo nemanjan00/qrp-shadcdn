@@ -1,0 +1,13 @@
+[
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=2" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=0" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-submit]" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "click", "selector": "fieldset[data-active] [data-slot=questionnaire-choice] >> nth=1" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-next]" },
+	{ "do": "click", "selector": "[data-slot=questionnaire-submit]" },
+	{ "do": "click", "selector": "[data-slot=button]" }
+]

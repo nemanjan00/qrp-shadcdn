@@ -1,0 +1,8 @@
+[
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "p:has-text('to undo')" },
+	{ "do": "press", "key": "Control+z" },
+	{ "do": "press", "key": "Control+y" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-undo]" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-redo]" },
+	{ "do": "click", "selector": "[data-slot=signature-pad-clear]" }
+]

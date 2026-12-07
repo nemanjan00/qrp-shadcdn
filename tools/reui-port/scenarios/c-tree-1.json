@@ -1,0 +1,13 @@
+[
+	{ "do": "click", "selector": "[data-slot=tree-item] >> nth=0" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "End" },
+	{ "do": "press", "key": "ArrowUp" },
+	{ "do": "press", "key": "Home" },
+	{ "do": "press", "key": "ArrowLeft" }
+]

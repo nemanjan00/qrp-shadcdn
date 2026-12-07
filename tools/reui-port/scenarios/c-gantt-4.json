@@ -1,0 +1,11 @@
+[
+	{ "do": "click", "selector": "button:has-text('Add assignment')" },
+	{ "do": "click", "selector": "button:has-text('Add assignment')" },
+	{ "do": "click", "selector": "button:has-text('Add assignment')" },
+	{ "do": "click", "selector": "[data-slot=gantt-bar] >> nth=1" },
+	{ "do": "drag", "selector": "[data-slot=gantt-bar] >> nth=0", "to": "[data-slot=gantt-bar] >> nth=4", "steps": 12 },
+	{ "do": "click", "selector": "[data-slot=gantt-tree-cell] button[aria-label='Product Squad']" },
+	{ "do": "click", "selector": "[data-slot=gantt-nav-next]" },
+	{ "do": "click", "selector": "[data-slot=gantt-nav-today]" },
+	{ "do": "click", "selector": "[data-slot=gantt-tree-cell] button[aria-label='Product Squad']" }
+]

@@ -9,7 +9,9 @@ import { Loader2Icon } from "../icons/index.js";
 export const Spinner = (...args) => {
 	const { props } = parseArgs(args);
 
-	return Loader2Icon(Object.assign({ role: "status", "aria-label": "Loading", "data-slot": "spinner" }, props, {
+	// A labelled status must not be aria-hidden (icons default to it; lucide-react
+	// drops it once the icon has an aria-label, as shadcn's Spinner does).
+	return Loader2Icon(Object.assign({ role: "status", "aria-label": "Loading", "aria-hidden": undefined, "data-slot": "spinner" }, props, {
 		class: cn("size-4 animate-spin", props.class)
 	}));
 };

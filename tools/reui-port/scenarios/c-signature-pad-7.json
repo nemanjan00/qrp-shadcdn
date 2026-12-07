@@ -1,0 +1,6 @@
+[
+	{ "do": "drag", "selector": "[data-slot=signature-pad-area]", "to": "p:has-text('By signing')" },
+	{ "do": "click", "selector": "[role=checkbox]" },
+	{ "do": "click", "selector": "button:has-text('Sign agreement')" },
+	{ "do": "click", "selector": "button:has-text('Start over')" }
+]

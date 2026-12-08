@@ -14,6 +14,7 @@ import emit from "../tools/registry/src/emit/index.js";
 import styles from "../tools/styles/index.js";
 import registry from "../cli/registry/index.js";
 import pins from "../tools/registry/src/pins/index.js";
+import sources from "../tools/registry/src/sources/index.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFile(join(ROOT, path), "utf8");
@@ -71,7 +72,24 @@ test("items: examples import the npm package, list only the peers their reui ent
 		const setup = emit.itemFor(byName["qrp-setup"], "sera", "radix-sera").json;
 		assert.ok(setup.css["@import \"@nemanjan00/qrp-shadcdn/styles/sera.css\""]);
 		assert.ok(setup.dependencies.includes("@fontsource-variable/playfair-display"));
+		// The setup scans nothing of the package; an item that imports it scans what it uses.
+		assert.ok(!Object.keys(setup.css).some((rule) => rule.startsWith("@source")));
+		assert.equal(emit.itemFor(byName.button, "sera", "radix-sera").json.css, undefined);
+		const badgeCss = Object.keys(emit.itemFor(badge, "sera", "radix-sera").json.css);
+		assert.equal(badgeCss[0], "@source not \"../node_modules/@nemanjan00/qrp-shadcdn\"");
+		["reui/badge.js", "utils/index.js", "styles/data/sera.js"].forEach((file) => assert.ok(badgeCss.includes(`@source "../node_modules/@nemanjan00/qrp-shadcdn/${file}"`), file));
+		assert.ok(!badgeCss.some((rule) => rule.includes("components/")), "Badge (ReUI) reaches no stock component");
+		assert.ok(!Object.keys(emit.itemFor(badge, "new-york", "new-york").json.css).some((rule) => rule.includes("styles/data/")), "new-york has no look data");
 	}));
+
+test("sources: an import of the package scans the modules it reaches, not the package", () => {
+	const files = sources.filesOf(ROOT, "import { Button, el } from \"@nemanjan00/qrp-shadcdn\";\nimport { Rating } from \"@nemanjan00/qrp-shadcdn/reui/rating\";\nimport \"@nemanjan00/qrp-shadcdn/styles/nova.js\";\n");
+	["components/button.js", "utils/index.js", "utils/merge.js", "reui/rating.js", "styles/data/nova.js"].forEach((file) => assert.ok(files.includes(file), file));
+	assert.ok(!files.includes("components/card.js") && !files.includes("styles/data/base.js") && !files.includes("index.js"));
+	assert.deepEqual(sources.filesOf(ROOT, "import { el } from \"@nemanjan00/qrp\";\n"), []);
+	assert.equal(sources.cssOf([]), undefined);
+	assert.deepEqual(Object.keys(sources.cssOf(["utils/index.js", "components/button.js"])), [sources.NOT_PACKAGE, sources.lineOf("components/button.js"), sources.lineOf("utils/index.js")]);
+});
 
 /** Serves `files` (path → JSON) on a free port. */
 const serve = (files) => new Promise((done) => {
@@ -85,7 +103,9 @@ const serve = (files) => new Promise((done) => {
 
 test("fallback installer: follows dependencies, writes targets under src/, adds stylesheet lines", () => {
 	const files = {
-		"/r/radix-nova/qrp-setup.json": { name: "qrp-setup", type: "registry:item", dependencies: ["@nemanjan00/qrp"], files: [], css: { "@import \"tw-animate-css\"": {}, "@source \"../node_modules/@nemanjan00/qrp-shadcdn\"": {} } },
+		"/r/radix-nova/qrp-setup.json": { name: "qrp-setup", type: "registry:item", dependencies: ["@nemanjan00/qrp"], files: [], css: { "@import \"tw-animate-css\"": {} } },
+		"/r/radix-nova/c-one.json": { name: "c-one", type: "registry:block", registryDependencies: ["@qrp/qrp-setup"], files: [], css: { "@source not \"pkg\"": {}, "@source \"pkg/a.js\"": {} } },
+		"/r/radix-nova/c-two.json": { name: "c-two", type: "registry:block", registryDependencies: ["@qrp/qrp-setup"], files: [], css: { "@source not \"pkg\"": {}, "@source \"pkg/b.js\"": {} } },
 		"/r/radix-nova/qrp-utils.json": { name: "qrp-utils", type: "registry:lib", files: [{ path: "lib/x.js", type: "registry:lib", target: "lib/qrp-shadcdn/utils/index.js", content: "export const x = 1;\n" }] },
 		"/r/radix-nova/button.json": { name: "button", type: "registry:ui", dependencies: [], registryDependencies: ["@qrp/qrp-utils", "@qrp/qrp-setup"], files: [{ path: "b.js", type: "registry:ui", target: "components/ui/button.js", content: "export const Button = 1;\n" }] }
 	};
@@ -104,7 +124,14 @@ test("fallback installer: follows dependencies, writes targets under src/, adds 
 			.then(([button, utils, css]) => {
 				assert.equal(button, "export const Button = 1;\n");
 				assert.equal(utils, "export const x = 1;\n");
-				assert.equal(css, "@import \"tailwindcss\";\n@import \"tw-animate-css\";\n@source \"../node_modules/@nemanjan00/qrp-shadcdn\";\n\nbody {}\n");
+				assert.equal(css, "@import \"tailwindcss\";\n@import \"tw-animate-css\";\n\nbody {}\n");
+				return registry.configOf({ cwd, style: "radix-nova", registry: url, install: false });
+			})
+			// An item's files go after the `@source not` an earlier add wrote, never before it.
+			.then((options) => registry.add(["@qrp/c-one"], options).then(() => registry.add(["@qrp/c-two"], options)))
+			.then(() => read2(cwd, "src/style.css"))
+			.then((css) => {
+				assert.equal(css, "@import \"tailwindcss\";\n@import \"tw-animate-css\";\n@source not \"pkg\";\n@source \"pkg/a.js\";\n@source \"pkg/b.js\";\n\nbody {}\n");
 			})
 			.finally(() => {
 				server.close();

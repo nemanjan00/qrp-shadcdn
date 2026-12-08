@@ -129,14 +129,10 @@ tools/reui-port's diff, with two differences:
 
 ## Status
 
-`npm run compare`: **128/129** pass (`snapshots/report.json` after a full
-run). The one failure is in a shared component, not the port:
-
-- **calendar-32** (Drawer): vaul opens with `autoFocus: false`, so focus
-  stays on the trigger. qrp-shadcdn's modal layers mark the rest of the page
-  `inert` (stronger than Radix's `aria-hidden`), which blurs the trigger, and
-  its focus trap moves focus in. Matching it means a non-inert modal mode for
-  Drawer; left as is.
+`npm run compare`: **129/129** pass (`snapshots/report.json` after a full
+run). calendar-32 (Drawer, which vaul opens with `autoFocus: false`) used to
+fail on where focus lands once the drawer opens. It passes, open state
+included, since the 0.5.0 work moved to qrp 0.16.
 
 Fixed in shared components while porting (each with a unit test): Calendar
 draws react-day-picker's plain, unclickable day cells when it has no `mode`

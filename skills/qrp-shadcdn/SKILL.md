@@ -6,7 +6,7 @@ metadata:
   user-invocable: "false"
 ---
 
-> **qrp-shadcdn skill version `65ed59a714`.** If the qrp-shadcdn MCP's `get_agent_skill` reports a newer `version`, tell the user an update is available and show them `get_agent_skill` -> `install.recommended`. Do not run the installer yourself unless the user asks you to.
+> **qrp-shadcdn skill version `69cf7dc12f`.** If the qrp-shadcdn MCP's `get_agent_skill` reports a newer `version`, tell the user an update is available and show them `get_agent_skill` -> `install.recommended`. Do not run the installer yourself unless the user asks you to.
 
 # qrp-shadcdn
 

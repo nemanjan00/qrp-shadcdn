@@ -41,6 +41,27 @@ test("missing @source, look CSS, tw-animate, jsconfig and a second qrp copy are 
 	assert.equal(context.componentsJson.look, "lyra");
 }).finally(temp.cleanup)));
 
+test("ejected components need no @source; registry items' per-file lines count as one", () => helpers.tempDir().then((temp) => write(temp.dir, Object.assign({}, APP, {
+	"components.json": { style: "new-york", tsx: false, tailwind: { css: "src/style.css" }, registries: { "@qrp": "https://qrp-shadcdn.onrender.com/r/{style}/{name}.json" } },
+	"jsconfig.json": { compilerOptions: { paths: { "@/*": ["./src/*"] } } },
+	"src/main.js": "import { Button } from \"./components/ui/button.js\";\n",
+	"src/components/ui/button.js": "import { el } from \"@nemanjan00/qrp\";\n",
+	"src/style.css": "@import \"tailwindcss\";\n@import \"tw-animate-css\";\n@import \"@nemanjan00/qrp-shadcdn/theme.css\";\n"
+})).then(() => project.context({ cwd: temp.dir })).then((context) => {
+	assert.deepEqual(context.issues, []);
+	return write(temp.dir, {
+		"node_modules/@nemanjan00/qrp-shadcdn/components/card.js": "",
+		"src/components/examples/c-card-3.js": "import { Card } from \"@nemanjan00/qrp-shadcdn\";\n",
+		"src/style.css": "@import \"tailwindcss\";\n@import \"tw-animate-css\";\n@import \"@nemanjan00/qrp-shadcdn/theme.css\";\n@source not \"../node_modules/@nemanjan00/qrp-shadcdn\";\n@source \"../node_modules/@nemanjan00/qrp-shadcdn/components/card.js\";\n"
+	}).then(() => project.context({ cwd: temp.dir }));
+}).then((context) => {
+	assert.deepEqual(context.issues, []);
+	assert.equal(context.css.sources.length, 1);
+	return write(temp.dir, { "src/style.css": "@import \"tailwindcss\";\n@import \"tw-animate-css\";\n@import \"@nemanjan00/qrp-shadcdn/theme.css\";\n" }).then(() => project.context({ cwd: temp.dir }));
+}).then((context) => {
+	assert.ok(context.issues.some((issue) => issue.code === "missing-source"), "a package import without an @source is reported");
+}).finally(temp.cleanup)));
+
 test("no components.json: a suggested one comes back", () => helpers.tempDir().then((temp) => write(temp.dir, { "package.json": { name: "bare" } })
 	.then(() => project.context({ cwd: temp.dir }))
 	.then((context) => {

@@ -3,8 +3,45 @@
 All notable changes to `@nemanjan00/qrp-shadcdn`. Pre-1.0, so breaking changes
 can land in a minor — they're marked ⚠️ **BREAKING**. Newest first.
 
-## Unreleased
+## 0.5.0
 
+### ⚠️ BREAKING
+
+Upgrading from 0.4.x changes these four things. Each is described in full
+further down.
+
+- **qrp `^0.16.0` is required** (peer dependency, was `^0.15.1`). Update your
+  app's own `@nemanjan00/qrp` with it, or the app ends up with two qrp cores.
+- **Boolean `aria-*` props are written as `"false"`, not removed** (qrp 0.16's
+  `el()`). A bare `[aria-x]` selector or `hasAttribute("aria-x")` in your own
+  code now also matches false. Check the value instead.
+- **`controllable()`: a two-entry array of strings is a plain value**, not a
+  binding. To bind, pass a `[state, "key"]` tuple whose first entry is a state
+  object.
+- **Calendar without `mode`, `selected` or `onSelect` is read-only.** Pass
+  `mode: "single"` to keep a clickable single-day picker.
+
+Nothing was removed from the npm entry. Every 0.4.2 export still exists, and
+`registerShadcnInputs()` still registers every control.
+
+### Changes
+
+- **Registry: only what you use.** `qrp-setup` no longer adds
+  `@source "../node_modules/@nemanjan00/qrp-shadcdn"` (Tailwind then built
+  every component's classes: 63 KB of CSS, gzip, for a Button). An item that
+  imports the package (examples, blocks, templates) adds
+  `@source not "../node_modules/@nemanjan00/qrp-shadcdn"` and one `@source` per
+  package file it uses, plus `styles/data/<look>.js` in a look; ejected
+  components need none (a Button and a Form: about 6 KB). The package's own
+  installer keeps those lines in order, and the MCP server's
+  `get_project_context` asks for an `@source` only when the app imports the
+  package.
+- **`@qrp/form` installs Form, Input, Textarea and Label only**, not eleven
+  controls. `registerTextInputs()` (new) registers Input and Textarea; each
+  control brings its own adapter (`switchInput`, `selectInput`, …), and the new
+  opt-in `@qrp/form-inputs` item (components/form-inputs.js) adds every control
+  with `registerShadcnInputs()`. The npm package still exports
+  `registerShadcnInputs()`.
 - **Requires `@nemanjan00/qrp` `^0.16.0`.** qrp 0.16 takes over fixes this
   package used to work around, so these now come from qrp:
   - Popovers (and every anchored popup) are placed from their layout box, so

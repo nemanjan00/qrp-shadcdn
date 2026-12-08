@@ -91,6 +91,12 @@ const readCss = (root, cssPath) => readText(join(root, cssPath)).then((css) => {
 	};
 });
 
+// A quoted "@nemanjan00/qrp-shadcdn" specifier, or one of its subpaths.
+const PACKAGE_SPECIFIER = /["'](@nemanjan00\/qrp-shadcdn(?:\/[^"']*)?)["']/g;
+
+/** Whether a source names the package's JavaScript (its stylesheets do not count). */
+const importsPackageJs = (body) => Array.from(body.matchAll(PACKAGE_SPECIFIER)).some((match) => !match[1].endsWith(".css"));
+
 /** Look imports and CDN usage found in the app's own sources. */
 const scanSources = (root) => sourceFiles(root).then((files) => Promise.all(files.map((file) => readText(file).then((body) => ({ file: relative(root, file), body: body || "" })))))
 	.then((files) => ({
@@ -98,6 +104,8 @@ const scanSources = (root) => sourceFiles(root).then((files) => Promise.all(file
 		lookImports: Array.from(new Set(files.flatMap((file) => Array.from(file.body.matchAll(new RegExp(`${PACKAGE.replace("/", "\\/")}/styles/(\\w+)\\.js`, "g"))).map((match) => match[1])))),
 		cdn: files.filter((file) => /cdn\.jsdelivr\.net\/npm\/@nemanjan00\/qrp|esm\.sh\/@nemanjan00\/qrp|unpkg\.com\/@nemanjan00\/qrp/.test(file.body)).map((file) => file.file),
 		prebuiltCss: files.some((file) => file.body.includes(`${PACKAGE}/qrp-shadcdn.css`)),
+		// Files that import the package's JavaScript (ejected components import only qrp).
+		packageImports: files.filter((file) => importsPackageJs(file.body)).map((file) => file.file),
 		react: files.filter((file) => /from\s+["']react["']/.test(file.body)).map((file) => file.file).slice(0, 5)
 	}));
 
@@ -175,10 +183,11 @@ const context = (options) => {
 					add("warning", "css-no-tw-animate", `${css.file} does not import tw-animate-css: overlays will not animate.`, "@import \"tw-animate-css\"; (npm install tw-animate-css)");
 				}
 				const qrpSources = css.sources.filter((source) => source.qrpShadcdn);
-				if(!qrpSources.length) {
-					add("error", "missing-source", `${css.file} has no @source for ${PACKAGE}. Tailwind does not scan node_modules, so the components' classes are never generated.`, `@source "${relative(dirname(join(root, css.file)), join(root, "node_modules", PACKAGE)).split(sep).join("/")}";`);
+				// An app of ejected components only needs none: Tailwind scans its own files.
+				if(!qrpSources.length && scan.packageImports.length) {
+					add("error", "missing-source", `${css.file} has no @source for ${PACKAGE}, which ${scan.packageImports.slice(0, 3).join(", ")} import. Tailwind does not scan node_modules, so the components' classes are never generated.`, `@source "${relative(dirname(join(root, css.file)), join(root, "node_modules", PACKAGE)).split(sep).join("/")}";`);
 				}
-				qrpSources.filter((source) => !source.resolves).forEach((source) => add("error", "source-not-found", `${css.file}: ${source.line} points at a folder that does not exist (relative to the stylesheet).`, `@source "${relative(dirname(join(root, css.file)), join(root, "node_modules", PACKAGE)).split(sep).join("/")}";`));
+				qrpSources.filter((source) => !source.resolves).forEach((source) => add("error", "source-not-found", `${css.file}: ${source.line} points at a path that does not exist (relative to the stylesheet).`, `@source "${relative(dirname(join(root, css.file)), join(root, "node_modules", PACKAGE)).split(sep).join("/")}";`));
 			}
 			if(cssPath && css && !css.exists) {
 				add("warning", "css-missing", `components.json names ${cssPath}, which does not exist.`, "Fix tailwind.css in components.json.");

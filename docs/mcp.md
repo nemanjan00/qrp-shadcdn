@@ -129,7 +129,7 @@ shadcn's own server (`npx shadcn@latest mcp`) also works with the `@qrp` registr
 npx shadcn@latest mcp init --client claude   # or cursor, vscode, codex, opencode
 ```
 
-Tested with shadcn 4.24.1 against a local build of the registry: `get_project_registries` lists `@qrp`; `list_items_in_registries` and `search_items_in_registries` list and search all 1643 items; `view_items_in_registries` shows an item with its files and dependencies; `get_item_examples_from_registries` returns an item's code (give it an exact name such as `c-kanban-1`: a broad word makes it fetch every matching item, which is slow); `get_add_command_for_items` returns `npx shadcn@latest add @qrp/…`, and that command installed the item. Both servers can be configured side by side.
+Tested with shadcn 4.24.1 against a local build of the registry: `get_project_registries` lists `@qrp`; `list_items_in_registries` and `search_items_in_registries` list and search all 1644 items; `view_items_in_registries` shows an item with its files and dependencies; `get_item_examples_from_registries` returns an item's code (give it an exact name such as `c-kanban-1`: a broad word makes it fetch every matching item, which is slow); `get_add_command_for_items` returns `npx shadcn@latest add @qrp/…`, and that command installed the item. Both servers can be configured side by side.
 
 shadcn's server knows the registry, not qrp-shadcdn: it has no component APIs beyond the item descriptions, no usage checks and no project checks. Use it for browsing and installing; use qrp-shadcdn's server to write correct code.
 

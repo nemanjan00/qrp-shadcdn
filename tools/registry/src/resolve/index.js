@@ -6,6 +6,7 @@ import { readFile, readdir, access } from "node:fs/promises";
 import { join, posix } from "node:path";
 import source from "../source/index.js";
 import entriesOf from "../entries/index.js";
+import sources from "../sources/index.js";
 
 const PACKAGE = "@nemanjan00/qrp-shadcdn";
 // The package's JavaScript entries and the files they are; each ReUI
@@ -112,8 +113,8 @@ const typeForPulled = (path) => (path.endsWith(".js") ? "registry:component" : "
 
 /**
  * Resolves one item: reads and rewrites its files, follows relative imports.
- * @returns {Promise<object>} the item with `files[].content`, `dependencies`
- *   and `registryDependencies`
+ * @returns {Promise<object>} the item with `files[].content`, `dependencies`,
+ *   `registryDependencies` and `packageFiles`
  */
 const resolveItem = (root, item, owners, peers) => {
 	const files = item.files.map((one) => Object.assign({}, one));
@@ -172,8 +173,11 @@ const resolveItem = (root, item, owners, peers) => {
 
 	return drain(new Set()).then(() => {
 		registryDependencies.delete(item.name);
+		const packageFiles = files.filter((one) => one.source.endsWith(".js")).flatMap((one) => sources.filesOf(root, one.content));
 		return Object.assign({}, item, {
 			files,
+			// Package files its imports reach: the stylesheet scans these (src/emit).
+			packageFiles: Array.from(new Set(packageFiles)).sort(),
 			dependencies: Array.from(dependencies).sort(),
 			registryDependencies: Array.from(registryDependencies).sort()
 		});

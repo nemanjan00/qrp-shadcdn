@@ -60,9 +60,6 @@ const ICON_LIBS = [
 // stylesheet lines a qrp-shadcdn app needs, in each look.
 const SETUP = "qrp-setup";
 const SETUP_DEPENDENCIES = ["@nemanjan00/qrp", "@nemanjan00/qrp-shadcdn", "tw-animate-css"];
-// Relative to the app's stylesheet (components.json "tailwind.css"): the
-// usual src/style.css of Vite. docs/registry.md says when to change it.
-const SETUP_SOURCE = "../node_modules/@nemanjan00/qrp-shadcdn";
 // styles/<look>.css names the fonts it uses: "npm install @fontsource-variable/x …".
 const LOOK_FONTS = /npm install ((?:@fontsource-variable\/[\w-]+\s*)+)/;
 
@@ -163,8 +160,8 @@ const reuiItems = (root) => jsFiles(root, "reui").then((files) => {
 const setupFor = (look, fonts) => {
 	const lookCss = look === "new-york" ? [] : [`@nemanjan00/qrp-shadcdn/styles/${look}.css`];
 	const imports = ["tw-animate-css", "@nemanjan00/qrp-shadcdn/theme.css"].concat(lookCss, fonts);
+	// No @source: an item that imports the package adds the files it uses (src/sources).
 	const css = imports.reduce((all, one) => Object.assign(all, { [`@import "${one}"`]: {} }), {});
-	css[`@source "${SETUP_SOURCE}"`] = {};
 	return { css, dependencies: SETUP_DEPENDENCIES.concat(fonts) };
 };
 
@@ -177,7 +174,7 @@ const setupItem = (root) => Promise.all(LOOKS.map((look) => readFile(join(root, 
 		name: SETUP,
 		type: "registry:item",
 		title: "qrp-shadcdn setup",
-		description: "Installs @nemanjan00/qrp and @nemanjan00/qrp-shadcdn and adds the theme, the look's tokens and font, and the package's @source to your Tailwind stylesheet. Every item depends on it.",
+		description: "Installs @nemanjan00/qrp and @nemanjan00/qrp-shadcdn and adds the theme and the look's tokens and font to your Tailwind stylesheet. Every item depends on it; an item that imports the package adds an @source for each package file it uses.",
 		categories: ["setup"],
 		files: [],
 		perLook: Object.fromEntries([["new-york", setupFor("new-york", [])]].concat(fonts.map(([look, list]) => [look, setupFor(look, list)]))),

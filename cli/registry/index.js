@@ -83,7 +83,12 @@ const writeFiles = (items, options) => Promise.all(items.flatMap((item) => (item
 		.then(() => ({ path: shown, written: true }));
 })));
 
-/** Adds `@import …` / `@source …` lines the stylesheet lacks: imports after its last import. */
+/**
+ * Adds `@import …` / `@source …` lines the stylesheet lacks: imports after
+ * its last import, the others after its last `@source` (or with the
+ * imports), in the items' order. Tailwind applies `@source` lines in order,
+ * so an item's files stay after the `@source not` they come with.
+ */
 const updateCss = (items, options) => {
 	const lines = Array.from(new Set(items.flatMap((item) => Object.keys(item.css || {})).map((rule) => `${rule};`)));
 	if(!lines.length) {
@@ -95,10 +100,14 @@ const updateCss = (items, options) => {
 	return readFile(options.css, "utf8").catch(() => "@import \"tailwindcss\";\n").then((css) => {
 		const missing = lines.filter((line) => !css.includes(line.slice(0, -1)));
 		const rows = css.split("\n");
-		const lastImport = rows.reduce((last, row, index) => (row.trim().startsWith("@import") ? index : last), -1);
+		const lastOf = (prefix) => rows.reduce((last, row, index) => (row.trim().startsWith(prefix) ? index : last), -1);
+		const lastImport = lastOf("@import");
+		const lastSource = lastOf("@source");
 		const imports = missing.filter((line) => line.startsWith("@import"));
 		const others = missing.filter((line) => !line.startsWith("@import"));
-		const next = rows.slice(0, lastImport + 1).concat(imports, others, rows.slice(lastImport + 1)).join("\n");
+		const next = lastSource > lastImport
+			? rows.slice(0, lastImport + 1).concat(imports, rows.slice(lastImport + 1, lastSource + 1), others, rows.slice(lastSource + 1)).join("\n")
+			: rows.slice(0, lastImport + 1).concat(imports, others, rows.slice(lastImport + 1)).join("\n");
 		return writeFile(options.css, next).then(() => lines.map((line) => ({ line, added: missing.includes(line) })));
 	});
 };

@@ -160,6 +160,49 @@ const regionValues = (stats) => {
 	};
 };
 
+// A stats marker opening a markdown line right after a non-blank line: CommonMark
+// reads a line starting with `<!--` (up to 3 spaces in) as the start of an HTML
+// block, which ends the paragraph above — everything after it on that line and
+// below (badges, links, emphasis) then renders as raw text on GitHub and npm.
+const MARKER_AT_LINE_START = /^ {0,3}<!-- stats:[\w-]+ -->/;
+const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+
+/**
+ * 1-based numbers of the lines in a markdown text that start with a stats
+ * marker and follow a non-blank line (so they would interrupt a paragraph).
+ * Lines inside fenced code blocks are skipped.
+ *
+ * @param {string} text  markdown source
+ * @returns {number[]}
+ */
+export const markersInterruptingParagraphs = (text) => {
+	const lines = text.split(/\r?\n/);
+
+	return lines.reduce((acc, line, index) => {
+		const fence = FENCE.exec(line);
+
+		if(fence && (acc.fence === null || line.trim().startsWith(acc.fence))) {
+			return { fence: acc.fence === null ? fence[1] : null, found: acc.found };
+		}
+
+		const previous = index > 0 ? lines[index - 1] : "";
+		const interrupts = acc.fence === null && MARKER_AT_LINE_START.test(line) && previous.trim() !== "";
+
+		return { fence: acc.fence, found: interrupts ? acc.found.concat([index + 1]) : acc.found };
+	}, { fence: null, found: [] }).found;
+};
+
+const markerLayoutProblems = (file, text) => {
+	if(!file.endsWith(".md")) {
+		return [];
+	}
+
+	return markersInterruptingParagraphs(text).map((line) => `${file}:${line}: a stats marker starts this line, ` +
+		"right after a non-blank line — markdown then reads it as an HTML block that ends the paragraph, " +
+		"and the rest renders as raw text. Fix: move the marker after other text on the line " +
+		"(e.g. join it onto the previous line, or start the line with the words before it).");
+};
+
 const statsText = (stats) => JSON.stringify(stats, null, "\t") + "\n";
 
 // Rewrite one top-level string field in a JSON file in place, keeping the
@@ -188,6 +231,7 @@ const plan = (stats) => {
 		}
 
 		result.unknown.forEach((key) => problems.push(`${file}: unknown stats region "${key}"`));
+		markerLayoutProblems(file, before).forEach((problem) => problems.push(problem));
 
 		return { file, before, after: result.text };
 	});
@@ -215,7 +259,7 @@ const plan = (stats) => {
 const summary = (stats) => `${stats.components} components, ${stats.primitives} primitives, ${stats.patterns} patterns, ` +
 	`${stats.blocks} blocks, ${stats.templates} templates, ${stats.looks} looks, ${stats.mcpTools} MCP tools, qrp core ~${stats.qrpCoreKB} KB`;
 
-measure()
+const main = () => measure()
 	.then((stats) => {
 		const result = plan(stats);
 
@@ -245,3 +289,8 @@ measure()
 		console.error("stats: " + (error.stack || error.message));
 		process.exitCode = 1;
 	});
+
+// Run only as a script (`node bin/stats.js`); tests import the helpers above.
+if(process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main();
+}

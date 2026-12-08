@@ -4,8 +4,7 @@
 components, look and class strings, rendering real DOM. Like shadcn, **you own
 the code**. The shadcn CLI copies the components you pick into your project as
 plain JavaScript you edit, and only what you use lands in your app. The one
-dependency they share is [qrp](https://github.com/nemanjan00/qrp), a
-<!-- stats:qrp-core -->~6.2 KB<!-- /stats --> reactive core that stays an npm package.
+dependency they share is [qrp](https://github.com/nemanjan00/qrp), a <!-- stats:qrp-core -->~6.2 KB<!-- /stats --> reactive core that stays an npm package.
 
 **New here? Start with the [10-minute tutorial](docs/tutorial.md).** From an
 empty folder to a deployed app: a Vite project, `npx shadcn@latest add
@@ -348,7 +347,7 @@ qrp code and the components share state, events and data:
 
 | shadcn | qrp underneath |
 |---|---|
-| Form, Field | `forms` + `utils/validate`. `registerShadcnInputs()` puts the shadcn controls into qrp's input registry, so plain qrp `form({ settings, fields })` renders Select, Checkbox, Switch, Slider, RadioGroup, Combobox… Each control also exports its adapter (`checkboxInput`, `selectInput`, …) for `registerInput`. |
+| Form, Field | `forms` + `utils/validate`. `registerShadcnInputs()` puts the shadcn controls into qrp's input registry, so plain qrp `form({ settings, fields })` renders Select, Checkbox, Switch, Slider, RadioGroup, Combobox… Each control also exports its adapter (`checkboxInput`, `selectInput`, …) for `registerInput`, and `registerTextInputs()` registers just Input and Textarea. From the registry, `@qrp/form` brings only those (plus Label); `@qrp/form-inputs` adds every control. |
 | Sonner, Toast | `toasts` over the `events` bus — `notify.success("Saved")` from anywhere shows a sonner-styled toast. |
 | Pagination | `PaginationFor(grid)` renders a `datagrid` pager. |
 | Collapsible, Accordion | `behaviors/disclosure`. |
@@ -432,8 +431,7 @@ component with its API, live examples in every look, and its install command.
 
 ## ReUI primitives: `@nemanjan00/qrp-shadcdn/reui/<name>`
 
-Separate entries hold a port of [ReUI](https://reui.io) by Keenthemes (MIT):
-<!-- stats:primitives -->27<!-- /stats --> primitives the shadcn set does not have — Data Grid, Filters, Event
+Separate entries hold a port of [ReUI](https://reui.io) by Keenthemes (MIT): <!-- stats:primitives -->27<!-- /stats --> primitives the shadcn set does not have — Data Grid, Filters, Event
 Calendar, Gantt, Kanban, Sortable, Tree, Stepper, Timeline, Cascader, Color
 Picker, Date Selector, Time Picker, Phone Input, Number Field, Rating,
 Signature Pad, Emoji Picker, Code Block and more — on the same qrp
@@ -530,8 +528,7 @@ extension. Setup for every client: [docs/mcp.md](docs/mcp.md),
 ## Docs site
 
 [qrp-shadcdn.onrender.com/docs](https://qrp-shadcdn.onrender.com/docs/) is
-laid out like reui.io: Components (API + every example, live), Patterns (the
-<!-- stats:patterns -->1,265<!-- /stats --> ReUI examples by category), Blocks, Templates (live demo, `.zip`,
+laid out like reui.io: Components (API + every example, live), Patterns (the <!-- stats:patterns -->1,265<!-- /stats --> ReUI examples by category), Blocks, Templates (live demo, `.zip`,
 install), Docs (tutorial, get started, styling and looks, registry, MCP, llms.txt). A
 look switcher restyles every preview, the Code tab shows the source the
 registry installs in that look, and ⌘K searches everything. For agents, every

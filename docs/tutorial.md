@@ -12,8 +12,7 @@ yourself. Then you build it and deploy it as static files.
 The idea is the one shadcn/ui made popular, without React: **you add only the
 code you need, for the components you need, and edit it freely.** The shadcn
 CLI copies each component into your project as a plain JavaScript file. The
-only runtime dependency is [qrp](https://github.com/nemanjan00/qrp), a
-<!-- stats:qrp-core -->~6.2 KB<!-- /stats --> reactive core that stays an npm
+only runtime dependency is [qrp](https://github.com/nemanjan00/qrp), a <!-- stats:qrp-core -->~6.2 KB<!-- /stats --> reactive core that stays an npm
 package.
 
 You need Node.js 20 or newer. Every command below runs as written.
@@ -178,8 +177,22 @@ npx shadcn@latest add @qrp/c-card-3
 
 It lands in `src/components/examples/c-card-3.js`, a card with a header
 action, a bordered body and a footer. Patterns import components from the
-`@nemanjan00/qrp-shadcdn` package; you already own a Card and a Button, so
-point it at yours and turn its fixed text into slots. Replace the file with:
+`@nemanjan00/qrp-shadcdn` package, so the CLI also told Tailwind to scan the
+package files this one uses, and only those. It added these lines to
+`src/style.css`:
+
+```css
+@source not "../node_modules/@nemanjan00/qrp-shadcdn";
+@source "../node_modules/@nemanjan00/qrp-shadcdn/components/button.js";
+@source "../node_modules/@nemanjan00/qrp-shadcdn/components/card.js";
+@source "../node_modules/@nemanjan00/qrp-shadcdn/utils/index.js";
+@source "../node_modules/@nemanjan00/qrp-shadcdn/utils/merge.js";
+@source "../node_modules/@nemanjan00/qrp-shadcdn/utils/style-hook.js";
+```
+
+The first line keeps Tailwind out of the rest of the package; each later line
+lets one file back in. You already own a Card and a Button, so point the
+pattern at yours and turn its fixed text into slots. Replace the file with:
 
 ```js
 // Started as ReUI's c-card-3 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
@@ -199,15 +212,9 @@ export default function TaskCard({ title, action, body, footer }) {
 ```
 
 Now everything the app uses lives in `src/`, so Tailwind no longer has to
-scan the package for class names. Delete this line from `src/style.css`:
-
-```css
-@source "../node_modules/@nemanjan00/qrp-shadcdn";
-```
-
-The stylesheet now holds only the classes your own files use. (Keep that
-line if you install patterns or blocks and leave their package imports as they
-are.)
+scan the package for class names. Delete the `@source` lines the pattern added
+to `src/style.css`. The stylesheet then holds only the classes your own files
+use. (A pattern or block whose package imports you keep needs its lines.)
 
 ## 7. State and thunks (and the snapshot trap)
 
@@ -345,8 +352,12 @@ That is the whole app. For forms with several fields and validation messages,
 `npx shadcn@latest add @qrp/form` copies shadcn's Form: `useForm({ values,
 schema })` gives reactive `form.values` and `form.errors` (the schema is qrp's
 `validate`: `required`, `min`, `pattern`, …), and `FormField`, `FormItem` and
-`FormMessage` wire labels, `aria-*` and messages. It also copies the input
-controls it supports.
+`FormMessage` wire labels, `aria-*` and messages. It copies only Input,
+Textarea and Label with it; `registerTextInputs()` lets `FormField({ type:
+"email" })` render your Input. Each other control brings its own adapter when
+you add it (`registerInput("switch", switchInput)` with qrp's
+`registerInput`), and `npx shadcn@latest add @qrp/form-inputs` adds every
+control and `registerShadcnInputs()`, which registers them all.
 
 ## 10. Build and deploy
 
@@ -356,7 +367,8 @@ npx vite preview
 ```
 
 `npm run build` writes `dist/`: an `index.html`, one JavaScript file and one
-stylesheet. Vite prints their sizes. The JavaScript is your files plus qrp;
+stylesheet, plus the icons Vite's template keeps in `public/`. Vite prints
+their sizes. The JavaScript is your files plus qrp;
 the stylesheet is the classes your files use. `vite preview` serves the
 build so you can check it.
 

@@ -24,7 +24,7 @@ import {
 	Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, Pagination, PaginationLink, PaginationFor,
 	Empty, EmptyMedia, Item, ItemMedia, ButtonGroup, InputGroup, InputGroupAddon, InputGroupButton,
 	Field, FieldLabel, FieldError, useForm, Form, FormField, FormItem, FormLabel, FormControl, FormMessage,
-	registerShadcnInputs, Toaster, toast, notify, legacyToast, useToast, useIsMobile,
+	registerShadcnInputs, registerTextInputs, Toaster, toast, notify, legacyToast, useToast, useIsMobile,
 	Calendar, DatePicker, ChartContainer, BarChart, Bar, XAxis, CartesianGrid, ChartTooltip,
 	ChartTooltipContent, Carousel, CarouselContent, CarouselItem, ResizablePanelGroup, ResizablePanel,
 	ResizableHandle, ScrollArea, ScrollBar, InputOTP, InputOTPGroup, InputOTPSlot, REGEXP_ONLY_DIGITS,
@@ -171,6 +171,7 @@ Form({ form, onSubmit: (values) => values },
 		FormLabel("Username"), FormControl(Input({ ...field })), FormMessage(), String(api.error() || "")
 	) }));
 form.reset({ username: "x" });
+registerTextInputs();
 registerShadcnInputs();
 
 mount(document.body, () => Toaster({ position: "top-center", richColors: true }));

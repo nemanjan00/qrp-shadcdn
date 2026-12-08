@@ -38,9 +38,11 @@
  *   `registerInput()` types work here too.
  * - `FormFields({ form, fields })` — qrp's `{ key: { name, type, description,
  *   options, ...attrs } }` field map rendered as shadcn FormItems.
- * - `registerShadcnInputs()` puts the shadcn controls into qrp's input registry
- *   (text-like types, textarea, select, native-select, checkbox, radio, switch,
- *   slider, toggle, combobox), so plain qrp `form()` / `field()` render them.
+ * - `registerTextInputs()` puts shadcn's Input (text-like types) and Textarea
+ *   into qrp's input registry. Each other control brings its own adapter
+ *   (`registerInput("switch", switchInput)` from switch.js, `selectInput`,
+ *   `checkboxInput`, …), so Form needs none of them. `registerShadcnInputs()`
+ *   (form-inputs.js) registers every control at once.
  * https://ui.shadcn.com/docs/components/form
  */
 
@@ -51,14 +53,6 @@ import { part, parseArgs, pick, cn, uid, applyProps } from "../utils/index.js";
 import { Label } from "./label.js";
 import { Input } from "./input.js";
 import { Textarea } from "./textarea.js";
-import { checkboxInput } from "./checkbox.js";
-import { switchInput } from "./switch.js";
-import { radioGroupInput } from "./radio-group.js";
-import { sliderInput } from "./slider.js";
-import { toggleInput } from "./toggle.js";
-import { selectInput } from "./select.js";
-import { nativeSelectInput } from "./native-select.js";
-import { comboboxInput } from "./combobox.js";
 
 const snapshot = (values) => JSON.parse(JSON.stringify(values));
 
@@ -318,16 +312,17 @@ const INPUT_TYPES = ["text", "email", "password", "number", "url", "tel", "searc
 let registered = false;
 
 /**
- * Put the shadcn controls into qrp's input registry (once). Every factory keeps
- * qrp's contract — `(settings, key, spec) => Element`, two-way bound — so qrp
- * `form()` / `field()` and FormField render shadcn components: text-like types
- * and textarea, `select` (the Radix-style Select; `native-select` for the
- * native one), `checkbox`, `radio` (RadioGroup over `spec.options`), plus the
- * types qrp has no native control for: `switch`, `slider`, `toggle`, `combobox`.
+ * Put shadcn's Input (every text-like type: text, email, password, number,
+ * url, tel, search, date, time, …) and Textarea into qrp's input registry
+ * (once), so qrp `form()` / `field()` and FormField render them. Every factory
+ * keeps qrp's contract — `(settings, key, spec) => Element`, two-way bound.
+ * The other controls bring their own adapter: register the ones you use
+ * (`registerInput("switch", switchInput)`), or all of them with
+ * `registerShadcnInputs()`.
  *
  * @returns {void}
  */
-export const registerShadcnInputs = () => {
+export const registerTextInputs = () => {
 	if(registered) {
 		return;
 	}
@@ -339,17 +334,6 @@ export const registerShadcnInputs = () => {
 	});
 
 	registerInput("textarea", (settings, key, spec = {}) => Textarea(Object.assign({}, attrsOf(spec), { bind: [settings, key] })));
-
-	Object.entries({
-		select: selectInput,
-		"native-select": nativeSelectInput,
-		checkbox: checkboxInput,
-		radio: radioGroupInput,
-		switch: switchInput,
-		slider: sliderInput,
-		toggle: toggleInput,
-		combobox: comboboxInput
-	}).forEach(([type, factory]) => registerInput(type, factory));
 };
 
 export const FormItem = part("div", "form-item", "grid gap-2");

@@ -17,7 +17,7 @@ Vite + Tailwind v4 (`npm install -D tailwindcss @tailwindcss/vite`, `plugins: [t
 - `@source` is relative to the stylesheet: `src/style.css` → `../node_modules/...`. A stylesheet elsewhere needs its own relative path (`get_project_context` prints the right one).
 - `tw-animate-css` (npm) gives overlays their enter and exit animations.
 - `theme.css` holds shadcn's tokens plus ReUI's state tokens (`--success`, `--info`, `--warning`, `--invert`, `--destructive-foreground`) and the `dark` variant.
-- `npx shadcn@latest add @qrp/qrp-setup` (or any `@qrp/` item) adds exactly these lines and installs the packages.
+- `npx shadcn@latest add @qrp/qrp-setup` (or any `@qrp/` item) adds the `@import` lines and installs the packages, but no package-wide `@source`: ejected components live in `src/`. An example, block or template that imports the package adds `@source not "../node_modules/@nemanjan00/qrp-shadcdn";` and then one `@source` per package file it uses (and `styles/data/<look>.js` in a look), so the CSS holds only the classes in use. Lines are applied in order and a later one wins, so a package-wide `@source` of your own goes after them.
 - A look adds `@import "@nemanjan00/qrp-shadcdn/styles/<look>.css";` and its font (see [styles.md](./styles.md)). The `@source` above already covers the look's class data.
 - Your own files are found by Tailwind automatically; installed blocks and examples in `src/` need nothing extra.
 

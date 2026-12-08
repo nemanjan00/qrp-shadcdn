@@ -60,7 +60,7 @@ Callback names are consistent: `onValueChange`, `onCheckedChange`, `onOpenChange
 
 - `confirmDialog({ title, description, confirmText, destructive })` resolves `true`/`false`; `promptDialog({ title, fields, values, schema, onSubmit })` resolves the values or `null`. They use the modal machinery (layer stack, inert background, focus return); prefer them to `window.confirm`.
 - Toasts: mount `Toaster()` once (`mount(document.body, () => Toaster())`), then `toast("Saved")`, `toast.success(…)`, or qrp's `notify.success(…)` from anywhere.
-- Forms: `registerShadcnInputs()` once makes qrp's `form({ fields })` render shadcn controls; `FormFields({ form, fields })` renders a field map.
+- Forms: `registerShadcnInputs()` once makes qrp's `form({ fields })` render shadcn controls; `FormFields({ form, fields })` renders a field map. `registerTextInputs()` registers only Input and Textarea; each control exports its adapter (`registerInput("switch", switchInput)`). From the registry, `@qrp/form` installs Form with Input, Textarea and Label; `@qrp/form-inputs` adds every control and `registerShadcnInputs()`.
 
 ## Which entry
 

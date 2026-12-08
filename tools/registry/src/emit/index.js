@@ -11,6 +11,7 @@
 import { mkdir, rm, writeFile, link, copyFile } from "node:fs/promises";
 import { join } from "node:path";
 import looks from "../looks/index.js";
+import sources from "../sources/index.js";
 
 const ITEM_SCHEMA = "https://ui.shadcn.com/schema/registry-item.json";
 const REGISTRY_SCHEMA = "https://ui.shadcn.com/schema/registry.json";
@@ -44,8 +45,11 @@ const itemFor = (item, look, style) => {
 		swapped.push(...result.swapped);
 		return { path: file.target, type: file.type, target: file.target, content: result.code };
 	});
-	// The setup item's stylesheet lines and packages differ per look.
+	// The setup item's stylesheet lines and packages differ per look. Any other
+	// item scans the package files it imports, and the look's data when its
+	// files import the look's module.
 	const own = item.perLook ? item.perLook[look] : null;
+	const scanned = (item.packageFiles || []).concat(files.flatMap((file) => sources.lookFilesOf(file.content, look)));
 	const json = {
 		$schema: ITEM_SCHEMA,
 		name: item.name,
@@ -55,7 +59,7 @@ const itemFor = (item, look, style) => {
 		dependencies: own ? own.dependencies : item.dependencies,
 		registryDependencies: item.registryDependencies.map((name) => `${NAMESPACE}/${name}`),
 		files,
-		css: own ? own.css : undefined,
+		css: own ? own.css : sources.cssOf(scanned),
 		categories: item.categories,
 		meta: Object.assign({}, item.meta, { style, look })
 	};

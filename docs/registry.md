@@ -18,7 +18,7 @@ schemas. `bin/build-registry.js` builds it, and `npm run build:site` runs it.
 | Items | Type | Count | Lands in |
 |---|---|---|---|
 | ReUI examples `c-<family>-<n>` | `registry:block` | 1265 | `components/examples/<name>.js` |
-| Stock components, ejected (`button`, `dialog`, …) | `registry:ui` | 70 | `components/ui/<name>.js` |
+| Stock components, ejected (`button`, `dialog`, …) | `registry:ui` | 69 | `components/ui/<name>.js` |
 | ReUI primitives, ejected (`data-grid`, `filters`, …; `reui-alert`, `reui-badge`) | `registry:ui` | 27 | `components/reui/<name>.js` (+ `<name>.<part>.js`) |
 | Helpers the ejected sources import (`qrp-utils`, `qrp-menu`, `qrp-icons`, …) | `registry:lib` | 10 | `lib/qrp-shadcdn/…` |
 | Icon helpers (`lucide-icon`, `tabler-icon`, `remixicon-icon`) | `registry:lib` | 3 | `lib/<icons>.js` |
@@ -34,6 +34,14 @@ include only the optional peers the primitives it imports use, such as
 `@tanstack/table-core` for a Data Grid example or `date-fns` for a Gantt one. An **eject** item is the component's own
 source: its imports point to the ejected helpers (`registryDependencies`)
 instead of the package, so you own and edit it like a shadcn component.
+
+An item installs only what it imports. `form` brings Input, Textarea and Label
+(`registerTextInputs()` registers the first two for qrp's `form()` and
+`FormField({ type })`); each other control exports its own qrp forms adapter
+(`switchInput`, `selectInput`, `checkboxInput`, …) and comes when you add that
+control. `form-inputs` is the opt-in that adds every control and
+`registerShadcnInputs()`, which registers them all. The npm package exports
+both functions, as before.
 
 `categories` holds the item's group: `example` plus the family for examples,
 `ui`/`reui` plus `eject` for components, and the block category for blocks.
@@ -66,6 +74,8 @@ In a look:
   runtime. They also get ReUI's own per-look string swaps.
 - **`qrp-setup`** adds the look's stylesheet and font, for example
   `@import "@nemanjan00/qrp-shadcdn/styles/nova.css"` and `@fontsource-variable/geist`.
+- An item whose files import the look's module also scans that look's class
+  data: `@source "../node_modules/@nemanjan00/qrp-shadcdn/styles/data/nova.js"`.
 
 ## With the shadcn CLI
 
@@ -166,13 +176,36 @@ you skip the explicit step. Running it again is a no-op. It adds:
 @import "@nemanjan00/qrp-shadcdn/theme.css";
 @import "@nemanjan00/qrp-shadcdn/styles/nova.css";   /* a look only */
 @import "@fontsource-variable/geist";                 /* a look only */
-
-@source "../node_modules/@nemanjan00/qrp-shadcdn";
 ```
 
-The `@source` path is relative to the stylesheet. It is right for
-`src/style.css`; correct it if your stylesheet lives elsewhere. Tailwind
-finds the installed files in your project by itself.
+Tailwind finds the installed files in your project by itself, so ejected
+components need nothing more. An example, block or template that imports the
+package adds an `@source` line for each package file it uses (the module of
+each name it imports and the modules those import), after one line that keeps
+Tailwind out of the rest of the package. `c-card-3` adds:
+
+```css
+@source not "../node_modules/@nemanjan00/qrp-shadcdn";
+@source "../node_modules/@nemanjan00/qrp-shadcdn/components/button.js";
+@source "../node_modules/@nemanjan00/qrp-shadcdn/components/card.js";
+@source "../node_modules/@nemanjan00/qrp-shadcdn/utils/index.js";
+@source "../node_modules/@nemanjan00/qrp-shadcdn/utils/merge.js";
+@source "../node_modules/@nemanjan00/qrp-shadcdn/utils/style-hook.js";
+```
+
+So the stylesheet holds the classes of what you use: a Button and a Form
+build to about 6 KB of CSS (gzip), where scanning the whole package gives
+63 KB. The `not` line is needed because Tailwind 4, with automatic source
+detection on, scans the whole folder of a file an `@source` names inside
+`node_modules`. Tailwind applies `@source` lines in order and a later one
+wins, so each file listed after the `not` is still scanned. If you also
+import other components from the package yourself, put your own
+`@source "../node_modules/@nemanjan00/qrp-shadcdn";` after these lines, not
+before (before them, the `not` cancels it). When you repoint an item's
+imports at your own copies, delete its lines.
+
+The `@source` paths are relative to the stylesheet. They are right for
+`src/style.css`; correct them if your stylesheet lives elsewhere.
 
 To use a look in components.json: `"style": "base-nova"` (or
 `"radix-nova"`).

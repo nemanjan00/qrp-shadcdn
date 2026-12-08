@@ -1,6 +1,7 @@
 import "./setup.js";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { state, mount } from "@nemanjan00/qrp";
 
 import { form as qrpForm, getInput } from "@nemanjan00/qrp/forms";
@@ -16,7 +17,7 @@ import {
 	ButtonGroup, ButtonGroupText, ButtonGroupSeparator, Button,
 	InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, InputGroupTextarea,
 	Field, FieldLabel, FieldDescription, FieldError, FieldGroup, FieldSet, FieldLegend, FieldSeparator, FieldContent, FieldTitle, Input,
-	useForm, Form, FormField, FormFields, FormItem, FormLabel, FormControl, FormDescription, FormMessage, registerShadcnInputs,
+	useForm, Form, FormField, FormFields, FormItem, FormLabel, FormControl, FormDescription, FormMessage, registerShadcnInputs, registerTextInputs,
 	Toaster, sonner, notify, LegacyToaster, useToast, legacyToast, ToastAction, useIsMobile
 } from "../index.js";
 
@@ -264,6 +265,19 @@ test("FormFields + registerShadcnInputs: qrp field specs render shadcn controls,
 	assert.ok(plain.querySelector("input").className.includes("border-input"), "qrp form() now renders shadcn inputs");
 	assert.equal(typeof getInput("textarea"), "function");
 });
+
+test("Form brings only Input and Textarea: each control's adapter comes with the control", () => Promise.all([
+	readFile(new URL("../components/form.js", import.meta.url), "utf8"),
+	readFile(new URL("../components/form-inputs.js", import.meta.url), "utf8")
+]).then(([form, inputs]) => {
+	const relative = (code) => Array.from(code.matchAll(/^import [^;]* from "(\.[^"]+)";$/gm), (match) => match[1]).sort();
+
+	assert.deepEqual(relative(form), ["../utils/index.js", "./input.js", "./label.js", "./textarea.js"]);
+	assert.ok(relative(inputs).includes("./switch.js") && relative(inputs).includes("./combobox.js"));
+	assert.equal(typeof registerTextInputs, "function");
+	registerTextInputs();
+	assert.equal(typeof getInput("email"), "function");
+}));
 
 test("Sonner: toast() options, notify from qrp bus, promise updates in place, exit then removal", async () => {
 	const host = document.createElement("div");

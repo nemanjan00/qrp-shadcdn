@@ -47,6 +47,9 @@ const DOC_PAGES = [
 	{ file: "docs/credits.md", slug: "credits", title: "Credits" }
 ];
 
+// Stock items that are an opt-in part of another component: listed under it.
+const STOCK_PARTS = { "form-inputs": "form" };
+
 const MCP_PLACEHOLDER = [
 	"---",
 	"title: MCP Server",
@@ -380,9 +383,10 @@ export const load = (root) => Promise.all([
 		// Helper items that belong to a primitive (code-block-highlight, data-grid-cell-selection)
 		// keep their page but are listed under their primitive, not beside it.
 		components.forEach((component) => {
-			const parent = component.reui && !component.examples.length
+			const reuiParent = component.reui && !component.examples.length
 				? components.find((other) => other !== component && other.reui && component.slug.startsWith(`${other.slug}-`))
 				: null;
+			const parent = reuiParent || (!component.reui && STOCK_PARTS[component.name] ? byName.get(STOCK_PARTS[component.name]) : null);
 			if(parent) {
 				Object.assign(component, { partOf: parent.name });
 				parent.parts = (parent.parts || []).concat([component.name]);

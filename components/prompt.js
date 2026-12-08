@@ -26,7 +26,8 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "./dialog.js";
 import { Button } from "./button.js";
 import { Spinner } from "./spinner.js";
-import { useForm, Form, FormFields, registerShadcnInputs } from "./form.js";
+import { useForm, Form, FormFields } from "./form.js";
+import { registerShadcnInputs } from "./form-inputs.js";
 
 const CHECKABLE = ["checkbox", "switch", "toggle"];
 

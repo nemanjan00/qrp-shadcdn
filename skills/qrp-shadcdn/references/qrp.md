@@ -59,7 +59,7 @@ Reactivity lives in qrp's module state. Two copies of qrp do not see each other'
 
 | Need | qrp module | qrp-shadcdn surface |
 | --- | --- | --- |
-| Forms and validation | `@nemanjan00/qrp/forms` | `Form`, `Field`, `FormFields`, `registerShadcnInputs()`, `promptDialog()` |
+| Forms and validation | `@nemanjan00/qrp/forms` | `Form`, `Field`, `FormFields`, `registerShadcnInputs()` (or `registerTextInputs()` + each control's `*Input` adapter), `promptDialog()` |
 | Toasts | `@nemanjan00/qrp/toasts` + `events` | `Toaster()`, `toast()`, `notify.success()` |
 | Tables | `table`, `datagrid`, `collection` | `DataTable`, `PaginationFor(grid)`; ReUI's `DataGrid` |
 | Charts | `scale`, `timeseries`, `spark` | `Chart*`, `ChartSparkline` |

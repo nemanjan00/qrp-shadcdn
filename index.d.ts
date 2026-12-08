@@ -989,7 +989,9 @@ export const FormLabel: QsComponent<{}, HTMLLabelElement>;
 export const FormControl: QsComponent<{}, Element>;
 export const FormDescription: QsComponent<{}, HTMLParagraphElement>;
 export const FormMessage: QsComponent<{}, HTMLParagraphElement>;
-/** Put the shadcn-styled controls into qrp's input registry. */
+/** Put shadcn's Input (text-like types) and Textarea into qrp's input registry. Each other control exports its own adapter (`switchInput`, `selectInput`, …). */
+export function registerTextInputs(): void;
+/** Put every shadcn-styled control into qrp's input registry (components/form-inputs.js). */
 export function registerShadcnInputs(): void;
 
 /** Promise dialogs — styled, non-blocking `confirm()` / `prompt()`. */

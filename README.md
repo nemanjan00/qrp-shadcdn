@@ -231,6 +231,24 @@ utilities the components use — nothing else. Three ways to go from there:
 — any theme from [ui.shadcn.com/themes](https://ui.shadcn.com/themes) pastes
 straight in. **Dark mode:** add `class="dark"` to `<html>`.
 
+**Pointer cursor on buttons.** Tailwind v4's preflight no longer gives buttons
+`cursor: pointer`, and shadcn's classes don't add it. `theme.css` (so the
+prebuilt CSS, the theme script and the registry's `qrp-setup` too) carries the
+base-layer rule shadcn's docs recommend for v4:
+
+```css
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+```
+
+Disabled buttons keep the arrow, and a component's own `cursor-*` utility still
+wins (menu and select items keep shadcn's `cursor-default`). Drop or override
+it in your own `@layer base` if you prefer the arrow.
+
 ### Looks
 
 new-york is the default. The <!-- stats:extra-looks-word -->eight<!-- /stats --> looks of shadcn create and ReUI (vega,

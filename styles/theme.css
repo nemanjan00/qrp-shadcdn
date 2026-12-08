@@ -187,6 +187,14 @@
 		@apply bg-background text-foreground;
 	}
 
+	/* Tailwind v4's preflight dropped cursor: pointer on buttons, and shadcn's
+	   classes don't add it; this is the rule shadcn's docs give for v4. A
+	   component's own cursor-* utility (menu items' cursor-default) still wins. */
+	button:not(:disabled),
+	[role="button"]:not(:disabled) {
+		cursor: pointer;
+	}
+
 	/* Hold the last exit frame until the node is removed, so a closing overlay
 	   can never snap back to visible between animationend and removal. */
 	[data-state="closed"][class*="animate-out"] {

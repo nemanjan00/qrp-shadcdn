@@ -442,6 +442,52 @@ test("Legacy toast: useToast(), limit 1, destructive variant, action dismisses",
 	host.remove();
 });
 
+test("Legacy toast viewport: lets taps through (also its padding), toasts stay clickable, pinned left below sm", () => {
+	const host = document.createElement("div");
+
+	document.body.append(host);
+
+	const mounted = mount(host, () => LegacyToaster());
+	const viewport = host.querySelector("[data-slot=toast-viewport]");
+	const classes = () => viewport.getAttribute("class").split(/\s+/);
+
+	// Empty, its p-4 box spans the top of a phone screen: it must not take taps.
+	assert.ok(classes().includes("pointer-events-none"));
+	// Without a left, a fixed box sits where it was mounted (inside a card).
+	assert.ok(classes().includes("left-0"));
+	assert.ok(classes().includes("sm:left-auto"));
+	assert.ok(classes().includes("sm:right-0"));
+
+	legacyToast({ title: "Saved" });
+	const toast = host.querySelector("[data-slot=toast]");
+
+	assert.ok(toast.getAttribute("class").split(/\s+/).includes("pointer-events-auto"));
+	assert.ok(classes().includes("pointer-events-none"), "still none with a toast: only the toast takes pointer events");
+	useToast().dismiss();
+	mounted.dispose();
+	host.remove();
+});
+
+test("Sonner toaster: an empty stack has no box to catch taps", () => {
+	const host = document.createElement("div");
+
+	document.body.append(host);
+
+	const mounted = mount(host, () => Toaster({ position: "top-center" }));
+	const stack = host.querySelector("[data-slot=sonner-toaster]");
+	const classes = stack.getAttribute("class").split(/\s+/);
+
+	assert.ok(classes.includes("p-0"));
+	mounted.dispose();
+	host.remove();
+});
+
+test("theme.css gives enabled buttons a pointer cursor in the base layer (shadcn's v4 rule)", () => readFile(new URL("../styles/theme.css", import.meta.url), "utf8").then((css) => {
+	const base = css.slice(css.indexOf("@layer base {"));
+
+	assert.match(base, /button:not\(:disabled\),\s*\[role="button"\]:not\(:disabled\)\s*\{\s*cursor: pointer;\s*\}/);
+}));
+
 test("useIsMobile reads qrp media()", () => {
 	let read;
 	const mounted = mount(document.createElement("div"), () => {

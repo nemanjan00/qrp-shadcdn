@@ -3,6 +3,29 @@
 All notable changes to `@nemanjan00/qrp-shadcdn`. Pre-1.0, so breaking changes
 can land in a minor — they're marked ⚠️ **BREAKING**. Newest first.
 
+## Unreleased
+
+### Fixes
+
+- **Toast (legacy): the empty viewport no longer blocks taps on phones.**
+  Below `sm` the `ToastViewport` is a `fixed top-0` strip with `p-4`, so even
+  with no toasts it was a 32px, `z-[100]` box across the top of the screen that
+  swallowed taps (a header button under it could not be pressed). The viewport
+  is now `pointer-events-none`; each toast was already `pointer-events-auto`, so
+  toasts, their action and close buttons stay clickable, and the padding around
+  them lets taps through too. It also gets `left-0 sm:left-auto`: a fixed box
+  without a `left` sits where it was mounted, so a `LegacyToaster` inside a card
+  started at the card's x and overflowed the screen. From `sm` up it is placed
+  by `right-0`, as before. Sonner's empty stacks have no padding and were not
+  affected.
+- **Buttons show a pointer cursor.** Tailwind v4 dropped `cursor: pointer` from
+  buttons and shadcn's classes don't add it, so every button showed the arrow.
+  `theme.css` (and so `dist/qrp-shadcdn.css`, `dist/tailwind-theme.js`, the
+  registry's `qrp-setup`, the templates and the docs site) now has shadcn's v4
+  base-layer rule: `button:not(:disabled), [role="button"]:not(:disabled)
+  { cursor: pointer; }`. Disabled buttons keep the arrow; components' own
+  `cursor-*` utilities (menu and select items' `cursor-default`) still win.
+
 ## 0.5.0
 
 ### ⚠️ BREAKING

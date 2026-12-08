@@ -40,7 +40,16 @@ export const legacyToaster = toastLayer(createToasts({ timeout: 0, exitMs: EXIT_
 
 export const ToastProvider = (...args) => fragmentOf(parseArgs(args).children);
 
-export const ToastViewport = part("ol", "toast-viewport", "fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:top-auto sm:right-0 sm:bottom-0 sm:flex-col md:max-w-[420px]", {
+// shadcn's classes plus two for a viewport that isn't the last child of <body>:
+// - pointer-events-none: its p-4 box (32px tall even when empty, across the top
+//   of the screen below sm) must not swallow taps on the page under it; each
+//   Toast is pointer-events-auto (shadcn's toastVariants). Radix only drops
+//   pointer events while the list is empty; this also frees the padding around
+//   visible toasts.
+// - left-0 sm:left-auto: without a left, a fixed box sits at its static
+//   position, so a LegacyToaster mounted inside a card started at the card's x
+//   and overflowed the viewport. From sm up, right-0 places it, as in shadcn.
+export const ToastViewport = part("ol", "toast-viewport", "pointer-events-none fixed top-0 left-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:top-auto sm:right-0 sm:bottom-0 sm:left-auto sm:flex-col md:max-w-[420px]", {
 	// data-qs-keep: stays usable while a modal makes the page inert.
 	attrs: { tabindex: "-1", "data-qs-keep": "" }
 });

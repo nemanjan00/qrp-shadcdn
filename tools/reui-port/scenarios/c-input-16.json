@@ -1,0 +1,3 @@
+[
+	{ "do": "hover", "selector": "[data-slot=tooltip-trigger]" }
+]

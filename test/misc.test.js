@@ -43,6 +43,20 @@ test("Breadcrumb: nav landmark, current page, default chevron separator, ellipsi
 	assert.equal(nav.querySelector("[data-slot=breadcrumb-ellipsis] .sr-only").textContent, "More");
 });
 
+test("BreadcrumbLink: asChild makes the single element child the link", () => {
+	const button = Button({ variant: "outline" }, "Home");
+	const link = BreadcrumbLink({ asChild: true, class: "extra", title: "Go home" }, button);
+
+	assert.ok(link === button);
+	assert.equal(link.tagName, "BUTTON");
+	assert.equal(link.dataset.slot, "breadcrumb-link");
+	assert.ok(link.classList.contains("hover:text-foreground"));
+	assert.ok(link.classList.contains("extra"));
+	assert.equal(link.getAttribute("title"), "Go home");
+	assert.equal(BreadcrumbLink({ href: "/" }, "Home").tagName, "A", "no asChild: an anchor");
+	assert.equal(BreadcrumbLink({ asChild: true }, "text").tagName, "A", "asChild needs one element child");
+});
+
 test("Pagination: active link is outline + aria-current, reactive; prev/next labelled", () => {
 	const page = state({ n: 1 });
 	const one = PaginationLink({ href: "#", isActive: () => page.n === 1 }, "1");
@@ -116,6 +130,7 @@ test("ButtonGroup: role group, orientation, merged separator classes", () => {
 	assert.ok(separator.className.includes("bg-input"));
 	assert.equal(separator.className.includes("bg-border"), false);
 	assert.equal(separator.className.includes("h-full"), false);
+	assert.equal(ButtonGroupText("t").hasAttribute("data-slot"), false, "shadcn's ButtonGroupText has no slot");
 });
 
 test("InputGroup: addon click focuses the input; control slot; button sizes", () => {
@@ -348,6 +363,42 @@ test("Sonner: untitled toasts show no title; onAutoClose / onDismiss fire; limit
 	assert.deepEqual(events, ["auto", "dismiss"]);
 	await tick(20);
 	assert.equal(host.querySelectorAll("[data-sonner-toast]").length, 0);
+	mounted.dispose();
+	host.remove();
+});
+
+test("Sonner: a toast's position opens a stack at that corner; classNames reach its parts", async () => {
+	const layer = toastLayer(createToasts({ timeout: 0, exitMs: 5, bus: emitter() }));
+	const toast = toastApi(layer);
+	const host = document.createElement("div");
+
+	document.body.append(host);
+
+	const mounted = mount(host, () => Toaster({ toaster: layer, closeButton: true }));
+	const stacks = () => [...host.querySelectorAll("[data-sonner-toaster]")];
+
+	assert.equal(stacks().length, 1, "the Toaster's own corner is always there");
+	assert.equal(stacks()[0].dataset.yPosition, "bottom");
+
+	toast("Here");
+	toast.success("There", { position: "top-left", classNames: { toast: "ring-2", icon: "text-green-500", title: "tracking-wide", closeButton: "left-auto!" } });
+
+	assert.equal(stacks().length, 2);
+
+	const top = stacks().find((stack) => stack.dataset.yPosition === "top");
+	const item = top.querySelector("[data-sonner-toast]");
+
+	assert.equal(top.dataset.xPosition, "left");
+	assert.equal(top.querySelectorAll("[data-sonner-toast]").length, 1, "each toast sits in its own corner");
+	assert.equal(item.dataset.front, "true", "indexed within its own stack");
+	assert.ok(item.classList.contains("ring-2"));
+	assert.ok(item.querySelector("[data-icon]").classList.contains("text-green-500"));
+	assert.ok(item.querySelector("[data-title]").classList.contains("tracking-wide"));
+	assert.ok(item.querySelector("[data-close-button]").classList.contains("left-auto!"));
+
+	toast.dismiss();
+	await tick(30);
+	assert.equal(stacks().length, 1, "a corner with no toasts left closes");
 	mounted.dispose();
 	host.remove();
 });

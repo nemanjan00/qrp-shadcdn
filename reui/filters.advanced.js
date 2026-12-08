@@ -718,6 +718,8 @@ const RowHandle = (ctx, kit, nodeId, active, onFocus) => Button(Object.assign({
 	}
 }, gateProps(ctx), cellProps("drag", active)), GripVerticalIcon());
 
+const HOLD_FOCUS = "qs-filters-hold-focus";
+
 /** A kebab: ghost icon button + dropdown, built fresh on each open. */
 const RowMenu = (ctx, label, active, onFocus, items) => {
 	const trigger = Button(Object.assign({
@@ -733,6 +735,13 @@ const RowMenu = (ctx, label, active, onFocus, items) => {
 
 	return filterDropdown(ctx, {
 		open: { get: () => s.open, set: (next) => {
+			// The menu takes focus without its trigger ever holding it (a
+			// press keeps focus off a Radix menu trigger), and it lives in a
+			// portal: tell the panel its own menu holds focus now.
+			if(next) {
+				trigger.dispatchEvent(new CustomEvent(HOLD_FOCUS, { bubbles: true }));
+			}
+
 			s.open = next;
 		} },
 		trigger,
@@ -1224,9 +1233,9 @@ const panelKeyDown = (ctx, kit, body) => (event) => {
 		return;
 	}
 
-	// A menu trigger opens its menu on the vertical arrows (Base UI stops them
-	// there), so they never walk the rows from a kebab.
-	if((event.key === "ArrowDown" || event.key === "ArrowUp") && !event.altKey && cell.getAttribute("data-slot") === "dropdown-menu-trigger") {
+	// A menu trigger opens its menu on ArrowDown (Radix), so that one never
+	// walks the rows from a kebab; ArrowUp does (see kebabArrowUp).
+	if(event.key === "ArrowDown" && !event.altKey && cell.getAttribute("data-slot") === "dropdown-menu-trigger") {
 		return;
 	}
 
@@ -1471,7 +1480,20 @@ export const FiltersAdvancedPanel = (ctx, options = {}) => {
 			combinator: () => ctx.query().combinator,
 			depth: 1
 		})));
-		body.addEventListener("keydown", panelKeyDown(ctx, kit, body));
+		const onKeyDown = panelKeyDown(ctx, kit, body);
+
+		body.addEventListener("keydown", onKeyDown);
+		// Radix's DropdownMenuTrigger opens on ArrowDown only; the stock menu
+		// trigger also opens on ArrowUp. Caught before it, ArrowUp on a kebab
+		// walks the rows like on any other cell.
+		body.addEventListener("keydown", (event) => {
+			const target = event.target;
+
+			if(event.key === "ArrowUp" && !event.altKey && target.getAttribute && target.getAttribute("data-slot") === "dropdown-menu-trigger" && target.hasAttribute(CELL_ATTRIBUTE)) {
+				event.stopPropagation();
+				onKeyDown(event);
+			}
+		}, true);
 
 		return body;
 	};
@@ -1515,6 +1537,9 @@ export const FiltersAdvancedPanel = (ctx, options = {}) => {
 		style: `${PANEL_PAD_VAR}: ${mode === "inline" ? "0px" : "0.75rem"}`,
 		class: cn(PANEL_CLASS, options.className),
 		onfocusin: () => {
+			heldFocus = true;
+		},
+		[`on${HOLD_FOCUS}`]: () => {
 			heldFocus = true;
 		},
 		onfocusout: (event) => {

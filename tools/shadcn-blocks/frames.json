@@ -1,0 +1,17 @@
+[
+	{
+		"match": "^chart-.*-interactive$",
+		"outer": "flex min-h-svh items-center justify-center p-10",
+		"inner": "w-full max-w-4xl"
+	},
+	{
+		"match": "^chart-",
+		"outer": "flex min-h-svh items-center justify-center p-10",
+		"inner": "w-full max-w-md"
+	},
+	{
+		"match": "^calendar-",
+		"outer": "flex min-h-svh w-full min-w-0 items-start justify-center px-4 py-12 md:py-20",
+		"inner": ""
+	}
+]

@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "button#perm-delete" },
+	{ "do": "click", "selector": "button#perm-read" },
+	{ "do": "focus", "selector": "button#perm-write" },
+	{ "do": "press", "key": "Space" }
+]

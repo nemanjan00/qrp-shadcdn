@@ -643,15 +643,14 @@ function PropControl({
 		class: "text-muted-foreground text-xs font-medium"
 	}, prop), ToggleGroup({
 		"aria-labelledby": id,
-		// Base UI's group is a set of toggles (aria-pressed) holding one value:
-		// a multiple group kept to its newest press is the same control.
-		type: "multiple",
+		// Single-select: Radix publishes a radiogroup over radio items.
+		type: "single",
 		variant: "outline",
 		size: "sm",
 		spacing: 0,
-		value: () => [value()],
+		value: () => value(),
 		// A pressed segment cannot be released into "nothing selected".
-		onValueChange: next => onValueChange(next.find(entry => entry !== value()) ?? value())
+		onValueChange: next => onValueChange(next || value())
 	}, options.map(option => ToggleGroupItem({
 		value: option.value
 	}, option.label))));

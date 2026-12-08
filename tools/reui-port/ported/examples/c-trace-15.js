@@ -64,10 +64,8 @@ export default function Pattern() {
 	}, error.problem))))))), Button({
 		variant: "link",
 		size: "xs",
-		// Base UI's Button rendered as a link (nativeButton=false) adds role=button.
 		as: "a",
 		href: "#",
-		role: "button",
 		class: "self-start"
 	}, "Download all 14 rows as CSV")))), TraceLine({
 		status: () => done() ? undefined : "running"

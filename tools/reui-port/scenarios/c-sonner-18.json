@@ -1,0 +1,4 @@
+[
+	{ "do": "click", "selector": "button:text-is('Toast with Close Button')" },
+	{ "do": "click", "selector": "[data-sonner-toast] [data-close-button]" }
+]

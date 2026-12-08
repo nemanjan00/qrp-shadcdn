@@ -1,13 +1,10 @@
 // Ported from ReUI's c-stepper-28 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
-import { el, state } from "@nemanjan00/qrp";
-import { Button, cn } from "@nemanjan00/qrp-shadcdn";
+import { el, state, when } from "@nemanjan00/qrp";
+import { Button, cn, uid } from "@nemanjan00/qrp-shadcdn";
 import { Stepper, StepperContent, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
 import { ChevronRight } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 
-// React's useId: an id unique to each rendered instance.
-let ids = 0;
-const useId = () => `c-stepper-28-${++ids}`;
 const steps = [{
 	title: "Registration",
 	summary: "Create your employee login and confirm your contact details."
@@ -28,18 +25,28 @@ export default function Pattern() {
 	const s = state({
 		current: 4
 	});
-	const labelId = useId();
-	const prevRef = { current: null };
-	const nextRef = { current: null };
+	const labelId = uid("c-stepper-28");
 	// One past the last step marks every step complete. No tab is selected
 	// then, so the last one keeps the tablist's tab stop.
 	const allDone = () => s.current > steps.length;
 	function goTo(step) {
 		s.current = step;
 		// The pressed button disables itself at either end, so focus moves to its partner.
-		if (step === 1) nextRef.current?.focus();
-		if (step > steps.length) prevRef.current?.focus();
+		if (step === 1) nextButton.focus();
+		if (step > steps.length) prevButton.focus();
 	}
+	const prevButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => s.current === 1,
+		onclick: () => goTo(s.current - 1)
+	}, "Previous");
+	const nextButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: allDone,
+		onclick: () => goTo(s.current + 1)
+	}, "Next");
 	return Stepper({
 		value: () => s.current,
 		onValueChange: value => {
@@ -66,9 +73,9 @@ export default function Pattern() {
 			class: "-mx-1.5 -my-1.25 px-1.5 py-1.25"
 		}, StepperTitle({
 			class: "text-muted-foreground data-[state=active]:text-foreground whitespace-nowrap"
-		}, item.title), () => step < s.current && el("span", {
+		}, item.title), when(() => step < s.current, () => el("span", {
 			class: "sr-only"
-		}, ", completed")), step < steps.length && lucideIcon("chevron-right", ChevronRight, {
+		}, ", completed"))), step < steps.length && lucideIcon("chevron-right", ChevronRight, {
 			class: "text-ring/50 group-data-[state=completed]/step:text-ring mx-1.5 size-3.5 rtl:rotate-180",
 			"aria-hidden": "true"
 		}));
@@ -101,15 +108,5 @@ export default function Pattern() {
 		class: "text-muted-foreground text-sm"
 	}, "All ", steps.length, " steps are done, welcome to the team.")), el("div", {
 		class: "mt-3 flex justify-center gap-2"
-	}, prevRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => s.current === 1,
-		onclick: () => goTo(s.current - 1)
-	}, "Previous"), nextRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: allDone,
-		onclick: () => goTo(s.current + 1)
-	}, "Next"))));
+	}, prevButton, nextButton)));
 }

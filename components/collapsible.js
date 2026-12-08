@@ -7,13 +7,14 @@
  *
  * `open` (bool, thunk, or `[state, "key"]`) or qrp's `bind: [state, "key"]`,
  * `defaultOpen`, `onOpenChange`, `disabled`. The open state is qrp's
- * `disclosure()` behavior. The trigger wraps a single element child (shadcn's asChild).
+ * `disclosure()` behavior. The trigger adopts a single element child (shadcn's
+ * asChild); `CollapsibleTrigger({ as: "button" }, child)` wraps it instead.
  * The content exposes `--radix-collapsible-content-height` for animations.
  * https://ui.shadcn.com/docs/components/collapsible
  */
 
 import { el, effect, untracked, onDispose } from "@nemanjan00/qrp";
-import { parseArgs, pick, cn, watchTree, withRole, roleMarker, uid } from "../utils/index.js";
+import { parseArgs, pick, cn, watchTree, withRole, roleMarker, uid, applyProps } from "../utils/index.js";
 import { ownerOf, showPanel, disclosed, bound } from "../utils/roving.js";
 
 /**
@@ -25,15 +26,20 @@ import { ownerOf, showPanel, disclosed, bound } from "../utils/roving.js";
  * @param {boolean} [props.defaultOpen]
  * @param {Function} [props.onOpenChange] (open) => void
  * @param {boolean} [props.disabled]
+ * @param {boolean} [props.asChild] a single element child becomes the root (Radix's Slot)
  */
 export const Collapsible = (...args) => {
 	const { props, children } = parseArgs(args);
-	const [own, rest] = pick(props, ["class", "open", "bind", "defaultOpen", "onOpenChange", "disabled"]);
+	const [own, rest] = pick(props, ["class", "open", "bind", "defaultOpen", "onOpenChange", "disabled", "asChild"]);
 	const open = disclosed(bound(own, "open"), own.defaultOpen, own.onOpenChange);
-
-	const root = el("div", Object.assign({ "data-slot": "collapsible", "data-disabled": own.disabled ? true : null }, rest, {
-		class: cn(own.class)
-	}), ...children);
+	const attrs = Object.assign({ "data-slot": "collapsible", "data-disabled": own.disabled ? true : null }, rest);
+	// `asChild`: Radix's Slot — a single element child becomes the root and
+	// takes its props (`Collapsible({ asChild: true }, SidebarMenuItem(…))`
+	// renders the menu item's <li> as the collapsible).
+	const adopt = own.asChild && children.length === 1 && children[0] instanceof Element;
+	const root = adopt
+		? applyProps(children[0], own.class ? Object.assign(attrs, { class: own.class }) : attrs)
+		: el("div", Object.assign(attrs, { class: cn(own.class) }), ...children);
 
 	const mine = (nodes) => nodes.filter((node) => ownerOf(node, "collapsible") === root);
 
@@ -81,7 +87,35 @@ export const Collapsible = (...args) => {
 	return root;
 };
 
-export const CollapsibleTrigger = roleMarker("collapsible-trigger");
+const markTrigger = roleMarker("collapsible-trigger");
+
+/**
+ * The part that toggles the collapsible. A single element child becomes the
+ * trigger itself (shadcn's asChild); several children, or an explicit `as`
+ * tag, are wrapped in a button (or that tag) instead:
+ * `CollapsibleTrigger({ as: "button" }, FrameHeader(…))`.
+ *
+ * `asChild: true` adds Radix's prop merge: the adopted child also takes the
+ * trigger's `data-slot`.
+ *
+ * @param {object} [props]
+ * @param {string} [props.as] wrapper tag; forces wrapping a single element child
+ * @param {boolean} [props.asChild] the adopted child takes `data-slot="collapsible-trigger"`
+ */
+export const CollapsibleTrigger = (...args) => {
+	const { props, children } = parseArgs(args);
+
+	if(!props.as) {
+		return markTrigger(props, ...children);
+	}
+
+	const [own, rest] = pick(props, ["as", "asChild", "class"]);
+
+	return el(own.as, Object.assign(own.as === "button" ? { type: "button" } : {}, {
+		"data-slot": "collapsible-trigger",
+		"data-qs-role": "collapsible-trigger"
+	}, rest, { class: cn(own.class) }), ...children);
+};
 
 export const CollapsibleContent = (...args) => {
 	const { props, children } = parseArgs(args);

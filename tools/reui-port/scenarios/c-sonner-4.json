@@ -1,0 +1,8 @@
+[
+	{ "do": "click", "selector": "button:text-is('Default')" },
+	{ "do": "click", "selector": "button:text-is('Success')" },
+	{ "do": "click", "selector": "button:text-is('Error')" },
+	{ "do": "click", "selector": "button:text-is('Warning')" },
+	{ "do": "click", "selector": "button:text-is('Info')" },
+	{ "do": "click", "selector": "button:text-is('Loading')" }
+]

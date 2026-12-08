@@ -3,6 +3,7 @@ import { join } from "node:path";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 import store from "../store/index.js";
+import look from "../look/index.js";
 
 // Share of differing pixels: above SOFT is reported, above HARD fails. Stock
 // shadcn parts keep new-york v4 styling, so small drift is expected.
@@ -11,11 +12,13 @@ const PIXEL_HARD = 0.03;
 const PIXEL_THRESHOLD = 0.15;
 // Attributes that carry meaning on both sides. Other data-* are framework detail.
 const STRICT_DATA = ["data-slot", "data-state", "data-orientation", "data-disabled", "data-variant", "data-size", "data-side", "data-align", "data-invalid"];
-// Base UI state attributes, folded into Radix-style data-state, which qrp-shadcdn uses.
+// Base UI state attributes, folded into Radix-style data-state, which qrp-shadcdn
+// uses. The reference is radix-vega, but a few ReUI parts are still built on
+// Base UI there (Autocomplete, Cascader, Combobox, NumberField, the data grid's
+// scroll area, Questionnaire's choices): only the markers those write are listed.
 const STATE_ATTRIBUTES = {
 	"data-open": "open",
 	"data-popup-open": "open",
-	"data-closed": "closed",
 	"data-checked": "checked",
 	"data-unchecked": "unchecked",
 	// A Base UI Checkbox in the mixed state writes only data-indeterminate
@@ -30,7 +33,7 @@ const STATE_ATTRIBUTES = {
  * shadcn slots keep qrp-shadcdn's own (new-york v4) classes.
  */
 const loadReuiSlots = () => {
-	const dir = join(store.paths.ROOT, "reference/src/components/reui");
+	const dir = join(look.reference, "src/components/reui");
 	return Promise.all([readdir(dir, { recursive: true }), loadStockClasses()])
 		.then(([files]) => Promise.all(files.filter((file) => file.endsWith(".tsx")).map((file) => readFile(join(dir, file), "utf8"))))
 		.then((sources) => new Set(sources.flatMap((source) => Array.from(source.matchAll(/data-slot="([^"]+)"/g), (match) => match[1]))));
@@ -38,72 +41,212 @@ const loadReuiSlots = () => {
 
 // A ReUI part can be a stock shadcn Button or InputGroup wearing a ReUI slot
 // (color-picker-trigger, color-picker-fields…). Its ReUI classes stay strict,
-// but the classes the stock base brings (base-vega in the reference,
+// but the classes the stock base brings (radix-vega in the reference,
 // new-york in qrp-shadcdn) drift like any stock slot's. Such a node is
 // recognised by the stock root's group marker in the reference classes.
 // A stock PopoverContent wearing a ReUI slot (event-calendar-more-popover) is
-// recognised the same way, by base-vega's popup origin class.
+// recognised the same way, by radix-vega PopoverContent's own origin variable
+// (`--radix-popover-content-transform-origin`, which no other popup uses; the
+// Base UI `origin-(--transform-origin)` is shared by every Base UI popup, so
+// it would excuse a Cascader's or Combobox's own classes).
 // Each marker maps to the sources whose classes it may bring, so a popup's
 // stock popover classes are not excused on a ReUI button and vice versa.
+//
+// The same recognition covers stock parts whose slot ReUI reuses or that have
+// no slot at all, which would otherwise be compared as the example's own
+// classes. `markers` must all be on the reference node (and `parentSlot`, when
+// given, is the slot of its parent); only names from the listed sources are
+// excused, so the example's own classes on such a node stay strict:
+// - A stock Badge: ReUI's own reui/badge.tsx also writes data-slot="badge",
+//   so the slot alone looks like ReUI's (c-checkbox-22, c-emoji-picker-4).
+//   Only the stock Badge carries `group/badge`.
+// - A stock Checkbox in a ReUI slot (gantt-row-checkbox, c-gantt-2), by
+//   radix-vega Checkbox's own `group-has-disabled/field:opacity-50`.
+// - ButtonGroupText, which has no data-slot in shadcn (c-button-group-29,
+//   c-signature-pad-5): its base signature inside a ButtonGroup, minus the
+//   colors an example may override (c-button-group-5 passes bg-transparent).
+// - input-otp's container div (no slot; InputOTP passes the stock classes
+//   as containerClassName): radix-vega's `cn-input-otp` marker (c-input-otp-1).
+// - A ResizableHandle's grip (an unslotted div the handle draws itself,
+//   c-resizable-4): its base signature inside resizable-handle.
 const STOCK_BASES = [
-	{ marker: "group/button", sources: ["reference/src/components/ui/button.tsx", "reference/src/components/ui/input-group.tsx", "../../components/button.js", "../../components/input-group.js"] },
-	{ marker: "group/input-group", sources: ["reference/src/components/ui/button.tsx", "reference/src/components/ui/input-group.tsx", "../../components/button.js", "../../components/input-group.js"] },
-	{ marker: "origin-(--transform-origin)", sources: ["reference/src/components/ui/popover.tsx", "../../components/popover.js"] }
+	{ markers: ["group/button"], sources: ["reference/src/components/ui/button.tsx", "reference/src/components/ui/input-group.tsx", "../../components/button.js", "../../components/input-group.js"] },
+	{ markers: ["group/input-group"], sources: ["reference/src/components/ui/button.tsx", "reference/src/components/ui/input-group.tsx", "../../components/button.js", "../../components/input-group.js"] },
+	{ markers: ["origin-(--radix-popover-content-transform-origin)"], sources: ["reference/src/components/ui/popover.tsx", "../../components/popover.js"] },
+	{ markers: ["group/badge"], sources: ["reference/src/components/ui/badge.tsx", "../../components/badge.js"] },
+	{ markers: ["group-has-disabled/field:opacity-50"], sources: ["reference/src/components/ui/checkbox.tsx", "../../components/checkbox.js"] },
+	{ markers: ["border", "rounded-md", "shadow-xs", "font-medium", "[&_svg]:pointer-events-none", "[&_svg:not([class*='size-'])]:size-4"], parentSlot: "button-group", sources: ["reference/src/components/ui/button-group.tsx", "../../components/button-group.js"] },
+	{ markers: ["cn-input-otp"], sources: ["reference/src/components/ui/input-otp.tsx", "../../components/input-otp.js"] },
+	// A stock Alert shares ReUI Alert's slots (alert, alert-description), so
+	// it is known by its stock base classes (c-autocomplete-12's toast).
+	{ markers: ["group/alert"], sources: ["reference/src/components/ui/alert.tsx", "../../components/alert.js"] },
+	{ markers: ["[&_p:not(:last-child)]:mb-4"], sources: ["reference/src/components/ui/alert.tsx", "../../components/alert.js"] },
+	{ markers: ["z-10", "h-6", "w-1", "rounded-lg", "bg-border"], parentSlot: "resizable-handle", sources: ["reference/src/components/ui/resizable.tsx", "../../components/resizable.js"] }
 ];
 const stockClasses = new Map();
-const classesOf = (file) => readFile(join(store.paths.ROOT, file), "utf8").catch(() => "")
+// "reference/…" sources are read from the look's reference app (src/look).
+const sourcePath = (file) => (file.startsWith("reference/") ? join(look.reference, file.slice("reference/".length)) : join(store.paths.ROOT, file));
+const classesOf = (file) => readFile(sourcePath(file), "utf8").catch(() => "")
 	.then((source) => Array.from(source.matchAll(/"([^"\n]*)"/g), (match) => match[1])
 		.flatMap((literal) => literal.split(/\s+/).filter(Boolean)));
+// The app-level Toaster (see isEmptyToaster) is drawn by sonner in the
+// reference, styled by sonner's own stylesheet through data attributes, with
+// no classes but the `toaster group` shadcn passes; qrp-shadcdn's draws the
+// same look with Tailwind classes. Inside it, only names from those two
+// sources are excused: a class an example passes to toast() stays strict.
+const TOASTER_SOURCES = ["reference/src/App.tsx", "../../components/sonner.js", "../../utils/toaster.js"];
+const toasterClasses = new Set();
 const loadStockClasses = () => Promise.all(STOCK_BASES.map((base) => Promise.all(base.sources.map(classesOf))
-	.then((lists) => stockClasses.set(base.marker, new Set(lists.flat())))));
-const fromStockBase = (expected, name) => STOCK_BASES.some((base) => expected.classes.includes(base.marker) && (stockClasses.get(base.marker) || new Set()).has(name));
+	.then((lists) => stockClasses.set(base, new Set(lists.flat())))))
+	.then(() => Promise.all(TOASTER_SOURCES.map(classesOf)))
+	.then((lists) => lists.flat().forEach((name) => toasterClasses.add(name)));
+const isStockBase = (base, expected, parentSlot) => base.markers.every((marker) => expected.classes.includes(marker)) &&
+	(!base.parentSlot || base.parentSlot === parentSlot);
+const fromStockBase = (expected, name, parentSlot) => STOCK_BASES.some((base) => isStockBase(base, expected, parentSlot) && (stockClasses.get(base) || new Set()).has(name));
 
 // Elements focusable without a tabindex: an explicit tabindex="0" on them is a no-op.
 const NATIVELY_FOCUSABLE = ["button", "input", "select", "textarea", "a"];
-const MENU_ITEM_ROLES = ["menuitem", "menuitemradio", "menuitemcheckbox"];
 // Present on one side only is fine (qrp-shadcdn always writes them); compared when both have them.
 const IF_BOTH = ["data-variant", "data-size"];
+// ARIA states whose "false" is the spec default, so writing it says nothing an
+// absent attribute doesn't (Radix writes aria-disabled="false" on roving items,
+// react-day-picker aria-multiselectable="false", qrp-shadcdn aria-required="false"
+// …). "true" and every other value still compare. aria-expanded/-pressed/
+// -checked/-selected are not listed: their "false" means "is expandable /
+// a toggle / checkable / selectable", which absent does not.
+const ARIA_FALSE_DEFAULTS = ["aria-disabled", "aria-required", "aria-invalid", "aria-readonly", "aria-busy", "aria-multiselectable", "aria-hidden", "aria-haspopup", "aria-atomic", "aria-modal", "aria-multiline"];
+// Roles of a plain div/span that change nothing: a generic element already
+// has no semantics, so role="presentation"/"none" on it is a no-op (Radix's
+// ScrollArea content wrapper, Base UI's positioners/roots).
+const GENERIC_TAGS = ["div", "span"];
+const NO_OP_ROLES = ["presentation", "none"];
+// Implicit ARIA values per role (WAI-ARIA 1.2), spelled out on one side only:
+// a combobox pops up a listbox unless it says otherwise (qrp-shadcdn's
+// SelectTrigger writes aria-haspopup="listbox", Radix's not), and a menu is
+// vertical (Radix's MenuContent writes aria-orientation="vertical"). Any
+// other value still compares.
+const IMPLICIT_ARIA = {
+	"aria-haspopup": { combobox: "listbox" },
+	"aria-orientation": { menu: "vertical", listbox: "vertical", tree: "vertical", scrollbar: "vertical", menubar: "horizontal", tablist: "horizontal", toolbar: "horizontal", slider: "horizontal", separator: "horizontal" }
+};
+// Roles of a Radix button-based check control (see `value` below).
+const CHECK_ROLES = ["checkbox", "switch", "radio"];
+// Menu items: Radix roves a tabindex over them (the highlighted item 0, the
+// rest -1) where qrp-shadcdn keeps every item at -1 and moves real focus.
+// Tab never moves within an open menu, so it is bookkeeping; which item holds
+// focus is compared on its own. A menubar's triggers are role=menuitem too,
+// but their roving tab stop is the menubar's one entry in the page's tab
+// order, so it still compares.
+const MENU_ITEM_ROLES = ["menuitem", "menuitemradio", "menuitemcheckbox"];
+// Radix's RovingFocusGroup stamps data-orientation on every menu part; no
+// menu style in radix-vega or new-york reads it.
+const MENU_SLOT = /^(dropdown-menu|context-menu|menubar)(-|$)/;
 
-const canonicalAttributes = (tag, attributes) => {
-	// Base UI's Menu roves a tabindex (the highlighted item 0, the rest -1)
-	// where qrp's menus keep every item at -1 and move real focus; which item
-	// holds focus is compared on its own, so a menu item's tabindex is noise.
-	const menuItem = attributes.some(([name, value]) => name === "role" && MENU_ITEM_ROLES.includes(value));
-	// A Radix-style tooltip trigger writes data-state="closed|delayed-open|
-	// instant-open"; Base UI's writes nothing closed and data-popup-open when
-	// open. Fold the Radix values to Base UI's (other state, such as a
-	// Toggle's aria-pressed, then reads as on either side).
-	const tooltipTrigger = attributes.some(([name, value]) => name === "data-slot" && value === "tooltip-trigger");
-	const toggleGroupItem = attributes.some(([name, value]) => name === "data-slot" && value === "toggle-group-item");
+/**
+ * One node's attributes, reduced to what carries meaning.
+ * @param {string} tag
+ * @param {Array<[string, string]>} attributes
+ * @param {object} context
+ * @param {boolean} context.inForm  inside a <form>
+ * @param {string} context.dir  the direction inherited from the ancestors
+ */
+const canonicalAttributes = (tag, attributes, context) => {
+	const role = (attributes.find(([name]) => name === "role") || [])[1];
+	const slot = (attributes.find(([name]) => name === "data-slot") || [])[1] || "";
+	const has = (key) => attributes.some(([name]) => name === key);
 	const map = Object.fromEntries(attributes.filter(([name, value]) => {
-		return !(name === "tabindex" && value === "0" && NATIVELY_FOCUSABLE.includes(tag)) &&
-			!(name === "tabindex" && menuItem) &&
-			!(name === "data-state" && tooltipTrigger && value === "closed");
-	}).map(([name, value]) => (name === "data-state" && tooltipTrigger && /-open$/.test(value) ? ["data-popup-open", ""] : [name, value]))
-		// A single-choice ToggleGroup item is Radix-style role=radio +
-		// aria-checked in qrp-shadcdn and a plain toggle with aria-pressed in
-		// Base UI: the same pressed state, so fold the radio form to Base UI's.
-		.filter(([name, value]) => !(name === "role" && value === "radio" && toggleGroupItem))
-		.map(([name, value]) => (name === "aria-checked" && toggleGroupItem ? ["aria-pressed", value] : [name, value])));
+		if (name === "tabindex" && value === "0" && NATIVELY_FOCUSABLE.includes(tag)) {
+			return false;
+		}
+		// While a modal Radix layer is open (Dialog, Sheet, a modal
+		// DropdownMenu or Popover) hideOthers from the `aria-hidden` package
+		// marks everything outside it aria-hidden="true", walking down around
+		// [aria-live] regions, and tags each node it marked data-aria-hidden.
+		// qrp-shadcdn keeps the outside out of reach with `inert` on <body>'s
+		// children instead. Only an aria-hidden carrying that marker is
+		// dropped; an example's own aria-hidden still compares.
+		if (name === "aria-hidden" && value === "true" && attributes.some(([key, marker]) => key === "data-aria-hidden" && marker === "true")) {
+			return false;
+		}
+		// radix-vega's Button writes no type (React default), qrp-shadcdn's
+		// writes type="button". With no form owner a button's type does
+		// nothing; inside a form (or with a `form` attribute) "submit" vs
+		// "button" is real behavior and still compares.
+		if (name === "type" && value === "button" && tag === "button" && !context.inForm && !has("form")) {
+			return false;
+		}
+		// An input's missing type is "text": type="text" spells out the
+		// default (qrp-shadcdn's InputGroupInput writes it, React's not).
+		if (name === "type" && value === "text" && tag === "input") {
+			return false;
+		}
+		// Radix Checkbox/Switch/RadioGroupItem mirror their `value` prop
+		// (Checkbox/Switch default "on") onto their type=button button, which
+		// never submits it: the form value goes through the hidden input Radix
+		// adds beside the button inside a form, and that input compares.
+		if (name === "value" && tag === "button" && CHECK_ROLES.includes(role)) {
+			return false;
+		}
+		// Radix's DirectionProvider stamps dir="ltr" on Select triggers,
+		// ScrollArea, Tabs, RadioGroup, ToggleGroup… roots. The same
+		// direction as the inherited one changes nothing; a flip compares.
+		if (name === "dir" && value === context.dir) {
+			return false;
+		}
+		if (value === "false" && ARIA_FALSE_DEFAULTS.includes(name)) {
+			return false;
+		}
+		if (name === "role" && NO_OP_ROLES.includes(value) && GENERIC_TAGS.includes(tag)) {
+			return false;
+		}
+		if (name === "tabindex" && MENU_ITEM_ROLES.includes(role) && slot !== "menubar-trigger") {
+			return false;
+		}
+		if (name === "data-orientation" && MENU_SLOT.test(slot)) {
+			return false;
+		}
+		return !(IMPLICIT_ARIA[name] && IMPLICIT_ARIA[name][role] === value);
+	}));
 	const state = Object.keys(STATE_ATTRIBUTES).find((name) => name in map);
-	// A disclosure trigger (Base UI's CollapsibleTrigger, AccordionTrigger)
-	// marks open only with `data-panel-open` and nothing when closed, where
-	// Radix-style triggers write data-state="open|closed". Its aria-expanded
-	// says the same thing, so a trigger with no state reads it from there.
-	const expanded = map["aria-expanded"] === "true" ? "open" : "closed";
-	// Likewise a Base UI Toggle marks only `data-pressed`, nothing when off,
-	// where Radix-style writes data-state="on|off"; aria-pressed says which.
-	const pressed = map["aria-pressed"] === "true" ? "on" : "off";
-	const withState = state && !map["data-state"]
-		? { ...map, "data-state": STATE_ATTRIBUTES[state] }
-		: !map["data-state"] && "aria-expanded" in map
-			? { ...map, "data-state": expanded }
-			: !map["data-state"] && "aria-pressed" in map
-				? { ...map, "data-state": pressed }
-				: map;
+	const withState = state && !map["data-state"] ? { ...map, "data-state": STATE_ATTRIBUTES[state] } : map;
 	return Object.fromEntries(Object.entries(withState).filter(([name]) => {
 		return !name.startsWith("data-") || STRICT_DATA.includes(name);
 	}));
+};
+
+// Two spellings of "this node is outside the open modal": Radix's hideOthers
+// marks it aria-hidden + data-aria-hidden (dropped in canonicalAttributes),
+// qrp-shadcdn's modal makes it `inert`. Where the counterpart node carries
+// the hideOthers marking, an `inert=""` on this side is the same marker
+// (c-alert-dialog-6: the first dialog's overlay and content behind a nested
+// alert dialog). An inert with no such counterpart still compares.
+const hiddenByHideOthers = (node) => (node.attributes || []).some(([name, value]) => name === "aria-hidden" && value === "true") &&
+	(node.attributes || []).some(([name, value]) => name === "data-aria-hidden" && value === "true");
+const withoutModalityMarker = (attributes, counterpart) => {
+	if (attributes.inert !== "" || !counterpart || counterpart.text !== undefined || !hiddenByHideOthers(counterpart)) {
+		return attributes;
+	}
+	return Object.fromEntries(Object.entries(attributes).filter(([name]) => name !== "inert"));
+};
+
+// The app-level Toaster region (sonner's and qrp-shadcdn's both label it
+// "Notifications alt+T").
+const isToaster = (node) => node.tag === "section" && /^Notifications\b/.test(((node.attributes || []).find(([name]) => name === "aria-label") || [])[1] || "");
+// qrp-shadcdn names its Toaster's parts (data-slot sonner, sonner-toaster,
+// sonner-toast…), sonner's have no slot. Inside the Toaster such a slot with
+// no counterpart is dropped; every other attribute still compares.
+const toasterSlot = (attributes, expectedAttributes, inToaster) => {
+	if (!inToaster || expectedAttributes["data-slot"] || !/^sonner(-|$)/.test(attributes["data-slot"] || "")) {
+		return attributes;
+	}
+	return Object.fromEntries(Object.entries(attributes).filter(([name]) => name !== "data-slot"));
+};
+
+// The direction a node's children inherit (dir="auto" is left to the browser
+// and treated as unchanged).
+const directionOf = (node, inherited) => {
+	const dir = (node.attributes || []).find(([name]) => name === "dir");
+	return dir && (dir[1] === "ltr" || dir[1] === "rtl") ? dir[1] : inherited;
 };
 
 const label = (node) => {
@@ -114,17 +257,15 @@ const label = (node) => {
 	return slot ? `${node.tag}[${slot}]` : node.tag;
 };
 
-// react-day-picker defaults with no counterpart in qrp-shadcdn's Calendar,
-// which is stock-component drift like its classes: the grid's
-// aria-multiselectable="false" (the default; "true" is still compared) and
-// ordinal day labels ("September 27th, 2026" vs "September 27, 2026") and
-// the ", selected" label suffix (the cell's aria-selected still carries it).
+// react-day-picker label wording with no counterpart in qrp-shadcdn's
+// Calendar, which is stock-component drift like its classes: ordinal day
+// labels ("September 27th, 2026" vs "September 27, 2026") and the ", selected"
+// label suffix (the cell's aria-selected still carries it).
 const calendarAttributes = (attributes, inCalendar) => {
 	if (!inCalendar) {
 		return attributes;
 	}
 	return Object.fromEntries(Object.entries(attributes)
-		.filter(([name, value]) => !(name === "aria-multiselectable" && value === "false"))
 		.map(([name, value]) => (name === "aria-label" ? [name, value.replace(/(\d+)(?:st|nd|rd|th)\b/g, "$1").replace(/, selected$/, "")] : [name, value])));
 };
 
@@ -149,8 +290,10 @@ const diffNodes = (expected, actual, path, options) => {
 	// Inside a stock Calendar (react-day-picker in the reference, qrp-shadcdn's
 	// own Calendar here) every node is drawn by the component, not the example.
 	const inCalendar = options.inCalendar || (expected.attributes || []).some(([name, value]) => name === "data-slot" && value === "calendar");
-	const expectedAttributes = calendarAttributes(canonicalAttributes(expected.tag, expected.attributes), inCalendar);
-	const actualAttributes = calendarAttributes(canonicalAttributes(actual.tag, actual.attributes), inCalendar);
+	const dir = options.dir || { expected: "ltr", actual: "ltr" };
+	const inToaster = options.inToaster || isToaster(expected);
+	const expectedAttributes = withoutModalityMarker(calendarAttributes(canonicalAttributes(expected.tag, expected.attributes, { inForm: Boolean(options.inForm), dir: dir.expected }), inCalendar), actual);
+	const actualAttributes = toasterSlot(withoutModalityMarker(calendarAttributes(canonicalAttributes(actual.tag, actual.attributes, { inForm: Boolean(options.inForm), dir: dir.actual }), inCalendar), expected), expectedAttributes, inToaster);
 	const attributeDiffs = Array.from(new Set([...Object.keys(expectedAttributes), ...Object.keys(actualAttributes)]))
 		.filter((name) => expectedAttributes[name] !== actualAttributes[name])
 		.filter((name) => !IF_BOTH.includes(name) || (name in expectedAttributes && name in actualAttributes))
@@ -162,18 +305,18 @@ const diffNodes = (expected, actual, path, options) => {
 	const strictClasses = (!slot && !inCalendar) || options.reuiSlots.has(slot);
 	const missing = expected.classes.filter((name) => !actual.classes.includes(name));
 	const extra = actual.classes.filter((name) => !expected.classes.includes(name));
-	const ownDrift = missing.concat(extra).some((name) => !fromStockBase(expected, name));
+	const ownDrift = missing.concat(extra).some((name) => !fromStockBase(expected, name, options.parentSlot) && !(inToaster && toasterClasses.has(name)));
 	const classDiffs = (missing.length || extra.length) && expected.tag !== "svg"
 		? [{ kind: strictClasses && ownDrift ? "class" : "shadcn-class", path: here, missing, extra }]
 		: [];
 	// An icon a stock part draws itself (NativeSelect's chevron, slot
-	// native-select-icon) carries that part's base-vega classes, which drift
+	// native-select-icon) carries that part's radix-vega classes, which drift
 	// like any stock slot's: only a ReUI or example icon's classes are strict.
 	// The chevron a stock SelectTrigger draws itself (no slot of its own)
-	// carries base-vega vs new-york classes like the trigger does.
+	// carries radix-vega vs new-york classes like the trigger does.
 	const stockIcon = !strictClasses || options.parentSlot === "select-trigger";
 	// The glyph inside a stock Checkbox's indicator is the stock part's own
-	// drawing: base-vega shows its check for the mixed state too, new-york
+	// drawing: radix-vega shows its check for the mixed state too, new-york
 	// qrp-shadcdn a minus. Drift like the part's classes, not an example icon.
 	const stockGlyph = options.parentSlot === "checkbox-indicator";
 	const iconDiffs = expected.tag === "svg"
@@ -191,7 +334,14 @@ const diffNodes = (expected, actual, path, options) => {
 	const expectedChildren = expected.children || [];
 	const actualChildren = actual.children || [];
 	const childDiffs = Array.from({ length: Math.max(expectedChildren.length, actualChildren.length) }, (_, index) => {
-		return diffNodes(expectedChildren[index], actualChildren[index], here, { ...options, parentSlot: slot, inCalendar });
+		return diffNodes(expectedChildren[index], actualChildren[index], here, {
+			...options,
+			parentSlot: slot,
+			inCalendar,
+			inToaster,
+			inForm: Boolean(options.inForm) || expected.tag === "form" || actual.tag === "form",
+			dir: { expected: directionOf(expected, dir.expected), actual: directionOf(actual, dir.actual) }
+		});
 	}).flat();
 	return [...attributeDiffs, ...classDiffs, ...iconDiffs, ...focusDiffs, ...childDiffs];
 };
@@ -228,42 +378,56 @@ const pixelDiff = (expectedPng, actualPng) => {
 // Kinds that fail a comparison. "shadcn-class" and "visual-drift" are reported only.
 const FAILING = ["structure", "text", "attribute", "class", "icon", "focus", "errors", "states", "visual"];
 
-// Base UI / Floating UI portal scaffolding that carries no meaning for a port:
-// the FloatingPortal container (an unstyled `<div id>` at the top of <body>),
-// its focus guards (`<span data-type="inside|outside" aria-hidden tabindex=0>`)
-// and the `<span aria-owns>` it leaves next to the trigger. qrp's layers
-// portal the content node itself and trap focus without guard spans. Ids are
-// renumbered afterwards (both sides, same walk) so a dropped node does not
-// shift every later `#idN` reference.
+// Portal scaffolding that carries no meaning for a port. qrp's layers portal
+// the content node itself and trap focus without guard spans.
+// - Radix (every stock overlay): the FocusGuards pair at the edges of <body>
+//   (`<span data-radix-focus-guard tabindex=0>`) and the Popper's positioning
+//   wrapper (`<div data-radix-popper-content-wrapper>`, unwrapped below).
+// - Floating UI, for the ReUI parts still on Base UI (Autocomplete, Cascader,
+//   Combobox): the FloatingPortal container (an unstyled `<div id>` at the top
+//   of <body>), its focus guards (`<span data-type="inside|outside"
+//   aria-hidden tabindex=0>`), the `<span aria-owns>` it leaves next to the
+//   trigger, and the Positioner (unwrapped below).
+// Ids are renumbered afterwards (both sides, same walk) so a dropped node
+// does not shift every later `#idN` reference.
 const ID_REF_ATTRIBUTES = ["id", "for", "aria-labelledby", "aria-describedby", "aria-controls", "aria-owns", "aria-activedescendant", "list"];
 const attributeKeys = (node) => (node.attributes || []).map(([name]) => name).sort().join(",");
 const isBare = (node, tag) => node.tag === tag && !(node.children || []).length && !node.classes.length;
-const isFocusGuard = (node) => isBare(node, "span") && ((attributeKeys(node) === "aria-hidden,data-type,tabindex" &&
+// (A Radix guard opened by a modal layer also carries hideOthers' marking,
+// or only aria-hidden when a Base UI popup marked it: Base UI's own marker,
+// data-base-ui-inert, is dropped by normalize, c-combobox-17.)
+const isFocusGuard = (node) => isBare(node, "span") && (/^(aria-hidden,)?(data-aria-hidden,)?data-radix-focus-guard,tabindex$/.test(attributeKeys(node)) ||
+	(attributeKeys(node) === "aria-hidden,data-type,tabindex" &&
 	node.attributes.some(([name, value]) => name === "data-type" && (value === "inside" || value === "outside"))) ||
 	// The pair FloatingFocusManager puts around an open popover's trigger.
 	(attributeKeys(node) === "aria-hidden,tabindex" && node.attributes.some(([name, value]) => name === "tabindex" && value === "0")));
 const isOwnsMarker = (node) => isBare(node, "span") && attributeKeys(node) === "aria-owns";
-const isPortalContainer = (node) => node.tag === "div" && !node.classes.length && (attributeKeys(node) === "id" ||
-	// base-vega's DialogPortal (and the AlertDialog/Sheet ones built on it)
-	// is the same container with a data-slot of its own; qrp-shadcdn
-	// portals the overlay and content nodes themselves.
-	// (Its id is dropped by normalize when nothing references it.)
-	((attributeKeys(node) === "data-slot,id" || attributeKeys(node) === "data-slot") && /^(dialog|alert-dialog|sheet)-portal$/.test(attributeOf(node, "data-slot"))));
-// The Positioner around a Base UI popup (role=presentation plus placement
-// data, `isolate z-50`): qrp anchors the content node itself.
+// Base UI's visually hidden dismiss control (`<span role="button"
+// aria-label="Dismiss">`, styled inline, empty) that its Combobox and popups
+// put before the input and inside the popup for screen readers to close
+// with. qrp's layers close on Escape / outside press instead (c-combobox-1,
+// c-combobox-17).
+const isDismissControl = (node) => isBare(node, "span") && attributeKeys(node) === "aria-label,role" &&
+	node.attributes.some(([name, value]) => name === "aria-label" && value === "Dismiss") &&
+	node.attributes.some(([name, value]) => name === "role" && value === "button");
+// A FloatingPortal container: its id is dropped by normalize when nothing
+// references it, which leaves an unstyled div with no attributes at all
+// (c-combobox-1). That bare form only counts at the top of <body>, where
+// qrp never portals a wrapper of its own.
+const isPortalContainer = (node, top) => node.tag === "div" && !node.classes.length &&
+	(attributeKeys(node) === "id" || (top && attributeKeys(node) === "" && (node.children || []).length > 0));
+// The element that positions a popup, around its content: Radix's Popper
+// wrapper (styled inline, so only its marker and the dir it copies from the
+// content survive normalize) and Base UI's Positioner (role=presentation plus
+// placement data, `isolate z-50`). qrp anchors the content node itself.
 const isPositioner = (node) => node.tag === "div" && (node.children || []).length > 0 &&
-	node.attributes.some(([name, value]) => name === "role" && value === "presentation") &&
-	node.attributes.some(([name]) => name === "data-side");
-// Base UI Menu's internal backdrop: an empty `<div role="presentation">`
-// portaled beside the menu's Positioner. qrp's menus dismiss on outside press
-// without one.
-const isMenuBackdrop = (node) => isBare(node, "div") && (attributeKeys(node) === "role" ||
-	// A modal Dialog's internal backdrop is the same, plus aria-hidden (the
-	// styled DialogOverlay beside it is compared as usual).
-	(attributeKeys(node) === "aria-hidden,role" && attributeOf(node, "aria-hidden") === "true")) &&
-	node.attributes.some(([name, value]) => name === "role" && value === "presentation");
+	(/^data-radix-popper-content-wrapper(,dir)?$/.test(attributeKeys(node)) || (
+		node.attributes.some(([name, value]) => name === "role" && value === "presentation") &&
+		node.attributes.some(([name]) => name === "data-side")));
+// A <noscript> never renders with scripting on; React's input-otp leaves one
+// (fallback styles) beside its container.
 const stripScaffolding = (nodes) => nodes
-	.filter((node) => node.text !== undefined || !(isFocusGuard(node) || isOwnsMarker(node)))
+	.filter((node) => node.text !== undefined || !(isFocusGuard(node) || isOwnsMarker(node) || isDismissControl(node) || node.tag === "noscript"))
 	.map((node) => (node.children ? { ...node, children: stripScaffolding(node.children) } : node));
 const renumberIds = (trees) => {
 	const ids = new Map();
@@ -285,172 +449,152 @@ const renumberIds = (trees) => {
 	return trees.map((nodes) => nodes.map(walk));
 };
 // The stock ScrollArea (`div[data-slot=scroll-area]`) differs by framework,
-// not by port: Radix-style qrp-shadcdn wraps the viewport's content in a bare
-// `display: table` div and always renders its scrollbars (data-state=hidden),
-// while Base UI renders none of that wrapper, mounts a scrollbar only on
-// overflow (one composed as a child even inside the viewport) plus an empty
-// Corner div, adds role=presentation to the root and hides the native bar with
-// `base-ui-disable-scrollbar` where qrp-shadcdn uses `no-scrollbar`. Only
-// those exact parts are folded; everything inside the viewport still compares.
+// not by port. Radix (radix-vega) mounts a scrollbar only while hovered or
+// scrolling (type="hover"), plus a Corner when both bars show, wraps the
+// viewport's content in a `div role=presentation` (display: table), and hides
+// the native bar with an injected stylesheet keyed on the viewport's
+// `data-radix-scroll-area-viewport` marker. qrp-shadcdn always renders its
+// scrollbars (data-state=hidden), wraps the content in a bare div and hides the
+// native bar with `no-scrollbar`. Ports written against Base UI also put
+// role=presentation on the root (a no-op on a div, see canonicalAttributes)
+// and toggle the viewport's tabindex with overflow. Only those exact parts are
+// folded; everything inside the viewport still compares, and which element
+// takes focus on Tab is compared on its own (Chrome makes an overflowing
+// scroller keyboard-focusable either way).
 const slotOf = (node) => (node.attributes || []).find(([name]) => name === "data-slot")?.[1];
 const isScrollbar = (node) => node.text === undefined && slotOf(node) === "scroll-area-scrollbar";
-// Base UI's Corner: an empty, unstyled div (at most aria-hidden) next to the scrollbars.
+// The Corner: an empty, unstyled div (at most aria-hidden) next to the scrollbars.
 const isCorner = (node) => node.text === undefined && node.tag === "div" && !node.classes.length && !(node.children || []).length &&
 	node.attributes.every(([name]) => name === "aria-hidden");
+// The content wrapper: a sole unstyled div, bare or role=presentation.
+const isContentWrapper = (children) => children.length === 1 && children[0].text === undefined && children[0].tag === "div" &&
+	!children[0].classes.length && children[0].attributes.every(([name, value]) => name === "role" && value === "presentation");
 const normalizeScrollViewport = (node) => {
-	// A ScrollBar composed as a child lands inside Base UI's viewport.
+	// A ScrollBar composed as a child lands inside the viewport; in Radix,
+	// inside the viewport's content wrapper (c-code-block-2, c-gantt-*), so
+	// it is filtered again once the wrapper is unwrapped.
 	const children = (node.children || []).filter((child) => !isScrollbar(child));
-	const sole = children.length === 1 && children[0].text === undefined && children[0].tag === "div" &&
-		!children[0].classes.length && !children[0].attributes.length ? children[0].children || [] : children;
+	const radix = node.attributes.some(([name]) => name === "data-radix-scroll-area-viewport");
 	return {
 		...node,
-		// Base UI drops the viewport out of the tab order (-1) while nothing
-		// overflows; qrp-shadcdn keeps it at 0.
 		attributes: node.attributes.filter(([name]) => name !== "tabindex"),
-		classes: node.classes.map((name) => (name === "base-ui-disable-scrollbar" ? "no-scrollbar" : name)),
-		children: sole
+		classes: radix && !node.classes.includes("no-scrollbar") ? node.classes.concat("no-scrollbar").sort() : node.classes,
+		children: isContentWrapper(children) ? (children[0].children || []).filter((child) => !isScrollbar(child)) : children
 	};
 };
-// Stock-component attributes that differ by framework default, not by port:
-// - Separator: Radix (qrp-shadcdn) defaults to decorative (role="none", no
-//   aria-orientation); Base UI always writes role="separator" + orientation.
-// - Button: Base UI mirrors `disabled` as data-disabled; the native attribute
-//   is still compared.
-// - Input: Base UI's Field gives every input a generated id; dropped only
-//   when nothing on the page references it.
-// - Tabs: Base UI writes data-orientation on the list and aria-disabled on
-//   triggers and marks the active tab with data-active, Radix writes
-//   aria-orientation and data-state=active|inactive. aria-selected and
-//   hidden panels still carry the selection.
-const SEPARATOR_A11Y = ["role", "aria-orientation"];
-const TABS_SLOTS = ["tabs-list", "tabs-trigger", "tabs-content"];
-const TABS_ATTRIBUTES = ["data-state", "data-orientation", "aria-orientation"];
-const ID_REFERENCES = ["for", "aria-labelledby", "aria-describedby", "aria-controls", "aria-owns", "aria-activedescendant", "list"];
-const referencedIds = (nodes) => nodes.flatMap((node) => (node.text !== undefined ? [] : [
-	...node.attributes.filter(([name]) => ID_REFERENCES.includes(name)).flatMap(([, value]) => value.split(" ")),
-	...referencedIds(node.children || [])
-]));
-const stockAttributes = (node, referenced) => {
+// The stock AspectRatio: Radix sizes it with a padding-bottom wrapper
+// (`div[data-radix-aspect-ratio-wrapper]`, styled inline) around the slotted
+// node; qrp-shadcdn's slotted node uses CSS aspect-ratio. The slotted node and
+// everything in it still compare.
+const isAspectRatioWrapper = (node) => node.text === undefined && node.tag === "div" && !node.classes.length &&
+	attributeKeys(node) === "data-radix-aspect-ratio-wrapper" && (node.children || []).length === 1 && slotOf(node.children[0]) === "aspect-ratio";
+// Radix's NavigationMenuList renders its <ul> inside a bare `div
+// style="position: relative"` (the viewport's positioning context); qrp-shadcdn
+// renders the list directly. The list and its items still compare.
+const isNavigationListWrapper = (node) => node.text === undefined && node.tag === "div" && !node.classes.length && !node.attributes.length &&
+	(node.children || []).length === 1 && slotOf(node.children[0]) === "navigation-menu-list";
+// Radix's RovingFocusGroup (TabsList, RadioGroup, ToggleGroup, Toolbar,
+// Menubar) makes the GROUP the tab stop (tabindex=0) with every item at -1
+// until one has been focused, and on focus hands it to the active item
+// (selected tab, checked radio, pressed toggle), else the last focused one,
+// else the first enabled one. qrp-shadcdn uses the classic roving tabindex:
+// that same item is 0, the rest -1. One tab stop, landing on the same item:
+// the Radix form is rewritten to the classic one. Only a Radix group is
+// touched (its items carry data-radix-collection-item); a port with no roving
+// at all (every item a tab stop) still differs.
+const ROVING_ITEM = "data-radix-collection-item";
+const withAttribute = (node, name, value) => ({
+	...node,
+	attributes: node.attributes.filter(([key]) => key !== name).concat(value === null ? [] : [[name, value]])
+});
+const ROVING_GROUP_ROLES = ["tablist", "radiogroup", "toolbar", "menubar", "group"];
+const isRovingGroup = (node) => node.text === undefined && attributeOf(node, "tabindex") === "0" && ROVING_GROUP_ROLES.includes(attributeOf(node, "role")) &&
+	(node.children || []).some(function hasItem(child) {
+		return child.text === undefined && (child.attributes.some(([name]) => name === ROVING_ITEM) || (child.children || []).some(hasItem));
+	});
+const unrollRovingGroup = (node) => {
+	const items = [];
+	const collect = (list) => list.forEach((child) => {
+		if (child.text !== undefined) {
+			return;
+		}
+		if (child.attributes.some(([name]) => name === ROVING_ITEM)) {
+			items.push(child);
+		}
+		collect(child.children || []);
+	});
+	collect(node.children || []);
+	const enabled = items.filter((item) => attributeOf(item, "disabled") === undefined && attributeOf(item, "data-disabled") === undefined);
+	const active = enabled.find((item) => attributeOf(item, "aria-selected") === "true" || attributeOf(item, "aria-checked") === "true" ||
+		attributeOf(item, "aria-pressed") === "true" || ["active", "checked", "on"].includes(attributeOf(item, "data-state")));
+	const target = active || enabled.find((item) => attributeOf(item, "tabindex") === "0") || enabled[0];
+	const rewrite = (list) => list.map((child) => {
+		if (child.text !== undefined) {
+			return child;
+		}
+		const own = items.includes(child) ? withAttribute(child, "tabindex", child === target ? "0" : "-1") : child;
+		return own.children ? { ...own, children: rewrite(own.children) } : own;
+	});
+	return { ...withAttribute(node, "tabindex", null), children: rewrite(node.children || []) };
+};
+// Stock-component attributes that differ by framework or stock style, not by port.
+const stockAttributes = (node) => {
 	const slot = slotOf(node);
 	const has = (name) => node.attributes.some(([key]) => key === name);
 	return node.attributes.filter(([name, value]) => {
-		if (slot === "separator") {
-			return !SEPARATOR_A11Y.includes(name);
-		}
-		// Base UI's Backdrop (DialogOverlay) is aria-hidden role=presentation;
-		// qrp-shadcdn's overlay is a plain div. Base UI's modal Popup leaves
-		// aria-modal off (it makes the outside inert); qrp-shadcdn's sets it.
-		if (/^(dialog|alert-dialog|sheet)-overlay$/.test(slot) && ((name === "role" && value === "presentation") || (name === "aria-hidden" && value === "true"))) {
+		// Modality said the other way round (see hideOthers in
+		// canonicalAttributes): Radix's DialogContent writes no aria-modal (it
+		// hides the outside with aria-hidden instead), qrp-shadcdn's sets
+		// aria-modal="true" and makes the outside inert. vaul's Drawer is a
+		// Radix Dialog underneath, so its content is the same case (c-drawer-1).
+		if (/^(dialog|alert-dialog|sheet|drawer)-content$/.test(slot) && name === "aria-modal" && value === "true") {
 			return false;
 		}
-		if (/^(dialog|alert-dialog|sheet)-content$/.test(slot) && name === "aria-modal" && value === "true") {
-			return false;
-		}
-		// (Base UI's Input mirrors it the same way.)
+		// qrp-shadcdn's Button/Input mirror a native `disabled` as
+		// data-disabled; radix-vega's do not. The native attribute compares.
 		if ((slot === "button" || slot === "input") && name === "data-disabled") {
 			return !has("disabled");
 		}
-		// base-vega's ItemGroup is role="list" over role-less Items (invalid
+		// radix-vega's ItemGroup is role="list" over role-less Items (invalid
 		// ARIA ownership); qrp-shadcdn's Item adds role="listitem".
 		if (slot === "item" && name === "role" && value === "listitem") {
 			return false;
 		}
-		// Base UI marks a disabled Checkbox's indicator data-disabled; the root
-		// carries the disabled state on both sides (folded below).
+		// Radix marks a disabled Checkbox's indicator data-disabled; the root
+		// carries the disabled state on both sides.
 		if (slot === "checkbox-indicator" && name === "data-disabled") {
 			return false;
 		}
-		if (slot === "input" && name === "id") {
-			return referenced.has(value);
-		}
-		// Select: qrp-shadcdn's trigger (Radix-style) writes
-		// aria-autocomplete="none"; Base UI's does not.
-		if (slot === "select-trigger" && name === "aria-autocomplete") {
-			return false;
-		}
-		// Base UI's DialogTrigger always gets a generated id (useBaseUiId);
-		// qrp-shadcdn's marks the child without one. Same rule as an input's.
-		// (Base UI's Sheet is its Dialog, so sheet-trigger too.)
-		// Base UI's PopoverTrigger gets one the same way (gantt-1's Settings).
-		if ((slot === "dialog-trigger" || slot === "sheet-trigger" || slot === "popover-trigger") && name === "id") {
-			return referenced.has(value);
-		}
-		// InputGroupInput/Textarea are the stock Input/Textarea under another
-		// slot, so Base UI's generated id comes along; same rule as above.
-		if (slot === "input-group-control" && name === "id") {
-			return referenced.has(value);
-		}
-		// base-vega's InputGroupText is a bare span; qrp-shadcdn's carries
+		// radix-vega's InputGroupText is a bare span; qrp-shadcdn's carries
 		// data-slot="input-group-text". Its classes are identical.
-		if (slot === "input-group-text" && name === "data-slot") {
-			return false;
-		}
-		// Base UI's Checkbox root gets a generated id too (folded from the
-		// span+input pair above); qrp-shadcdn's has one only when asked.
-		// Dropped only when nothing references it, like an input's.
-		if ((slot === "checkbox" || slot === "switch" || slot === "radio-group-item") && name === "id") {
-			return referenced.has(value);
-		}
-		if (TABS_SLOTS.includes(slot)) {
-			return !TABS_ATTRIBUTES.includes(name) && !(name === "aria-disabled" && value === "false");
-		}
-		// ToggleGroup: Base UI writes data-orientation on the group and
-		// aria-disabled="false" on every item, and roves the tab stop from the
-		// last FOCUSED item where Radix-style qrp-shadcdn roves from the pressed
-		// one. aria-pressed (the state) still compares.
-		if (slot === "toggle-group") {
-			return name !== "data-orientation";
-		}
-		if (slot === "toggle-group-item") {
-			return name !== "tabindex" && !(name === "aria-disabled" && value === "false");
-		}
-		// Base UI's Popover popup is tabindex=-1 so its focus manager can
-		// focus the popup itself; qrp-shadcdn's content is not. Which element
-		// holds focus is compared on its own (gantt-1's Settings popover).
-		if (slot === "popover-content" && name === "tabindex" && value === "-1") {
-			return false;
-		}
-		return true;
+		return !(slot === "input-group-text" && name === "data-slot");
 	});
 };
-// The stock Progress differs by framework, not by port: Base UI wraps the
-// indicator in a `progress-track` div, appends a presentational `<span
-// role=presentation>` and writes aria-valuetext; Radix-style qrp-shadcdn
-// puts the indicator straight in the root and marks root and indicator with
-// data-state=loading|complete. role and aria-value{now,min,max} still compare.
-const PROGRESS_FRAMEWORK_ATTRIBUTES = ["aria-valuetext", "data-state"];
-const withoutProgressAttributes = (node) => ({
-	...node,
-	attributes: node.attributes.filter(([name]) => !PROGRESS_FRAMEWORK_ATTRIBUTES.includes(name))
-});
-const normalizeProgress = (node) => ({
-	...withoutProgressAttributes(node),
-	children: (node.children || [])
-		.filter((child) => !(child.text === undefined && child.tag === "span" && child.attributes.some(([name, value]) => name === "role" && value === "presentation")))
-		.flatMap((child) => (slotOf(child) === "progress-track" ? child.children || [] : [child]))
-		.map((child) => (slotOf(child) === "progress-indicator" ? withoutProgressAttributes(child) : child))
-});
-// Base UI's Select renders a shadow `<input aria-hidden tabindex=-1>` (the
-// form value) right after its trigger; qrp-shadcdn's Select has none.
-const isSelectShadowInput = (node, previous) => Boolean(previous) && previous.text === undefined && slotOf(previous) === "select-trigger" &&
-	node.text === undefined && node.tag === "input" && attributeOf(node, "aria-hidden") === "true" && attributeOf(node, "tabindex") === "-1";
-const normalizeStock = (nodes, referenced) => nodes.filter((node, index) => !isSelectShadowInput(node, nodes[index - 1])).map((node) => {
+const normalizeStockNode = (node) => {
 	if (node.text !== undefined) {
 		return node;
 	}
-	const children = node.children ? normalizeStock(node.children, referenced) : node.children;
-	const attributes = stockAttributes(node, referenced);
-	// The stock RadioGroup's indicator dot: base-vega draws a `span`,
+	const children = node.children ? normalizeStock(node.children) : node.children;
+	const attributes = stockAttributes(node);
+	// The stock RadioGroup's indicator dot: radix-vega draws a `span`,
 	// new-york a lucide Circle `svg`. The indicator slot itself (and its
 	// data-state) still compares; only its drawing is dropped (c-filters-8).
 	if (slotOf(node) === "radio-group-indicator") {
 		return { ...node, attributes, children: [] };
 	}
-	// A stock menu checkbox item's indicator: base-vega's slotted span wraps
-	// Base UI's CheckboxItemIndicator (a span, mounted only while checked)
-	// around the check; new-york qrp-shadcdn's unslotted span always holds a
-	// check and a minus icon and shows one by `display`. Folded to the
-	// slotted span holding the check while the item is checked (c-data-grid-20).
+	// The stock ResizableHandle's grip: new-york draws a GripVertical icon in
+	// it, radix-vega a plain bar. The grip itself (an unslotted div) still
+	// compares; only an icon-only drawing inside it is dropped (c-resizable-4).
+	if (slotOf(node) === "resizable-handle" && children) {
+		const grip = (child) => child.text === undefined && child.tag === "div" && !slotOf(child) &&
+			(child.children || []).every((inner) => inner.text === undefined && inner.tag === "svg");
+		return { ...node, attributes, children: children.map((child) => (grip(child) ? { ...child, children: undefined } : child)) };
+	}
+	// A stock menu checkbox item's indicator: radix-vega's slotted span wraps
+	// Radix's ItemIndicator (a span, mounted only while checked) around the
+	// check; new-york qrp-shadcdn's unslotted span always holds a check and a
+	// minus icon and shows one by `display`. Folded to the slotted span
+	// holding the check while the item is checked (c-data-grid-20).
 	if (attributeOf(node, "role") === "menuitemcheckbox" && children) {
 		const checked = attributeOf(node, "aria-checked") === "true";
 		const firstSvg = (list) => list.reduce((found, child) => found || (child.text !== undefined ? null : child.tag === "svg" ? child : firstSvg(child.children || [])), null);
@@ -463,95 +607,36 @@ const normalizeStock = (nodes, referenced) => nodes.filter((node, index) => !isS
 		} : child));
 		return { ...node, attributes, children: folded };
 	}
-	if (slotOf(node) === "progress") {
-		return normalizeProgress({ ...node, attributes, ...(children ? { children } : {}) });
-	}
 	if (slotOf(node) !== "scroll-area") {
 		return { ...node, attributes, ...(children ? { children } : {}) };
 	}
 	return {
 		...node,
-		attributes: attributes.filter(([name, value]) => !(name === "role" && value === "presentation")),
+		attributes,
 		children: (children || []).filter((child) => !isScrollbar(child) && !isCorner(child))
 			.map((child) => (slotOf(child) === "scroll-area-viewport" ? normalizeScrollViewport(child) : child))
 	};
-});
-const normalizeScrollAreas = (nodes, all) => normalizeStock(nodes, new Set(referencedIds(all)));
-
-// Base UI's Checkbox is a `span[role=checkbox]` followed by a hidden native
-// `input[type=checkbox]` that its label points at (`for`), and it names itself
-// with aria-labelledby to the label's generated id. Radix-style qrp-shadcdn's
-// is a `button[type=button][role=checkbox]` the label points at directly.
-// Folded to one shape: same role, state, checked-ness and label association.
-const attributeOf = (node, name) => (node.attributes.find(([key]) => key === name) || [])[1];
-// Base UI's Switch has the same span + shadow input shape (role=switch), and
-// so does its Radio (span[role=radio] + input[type=radio]; c-filters-8).
-const CHECK_ROOT_SLOTS = ["checkbox", "switch", "radio-group-item"];
-const isCheckboxRoot = (node) => Boolean(node) && node.text === undefined && CHECK_ROOT_SLOTS.includes(slotOf(node));
-const isShadowCheckbox = (node) => Boolean(node) && node.text === undefined && node.tag === "input" &&
-	["checkbox", "radio"].includes(attributeOf(node, "type")) && attributeOf(node, "aria-hidden") === "true" && attributeOf(node, "tabindex") === "-1";
-const foldCheckboxes = (nodes) => {
-	const relabel = new Map();
-	const labelIds = new Set();
-	// A root with no id of its own (a Base UI Switch given `id`, which lands on
-	// the shadow input: c-event-calendar-3) takes over the input's id, so a
-	// label's `for` keeps pointing at the control.
-	const adoptedIds = new Map();
-	const collect = (list) => list.forEach((node, index) => {
-		if (node.text !== undefined) {
-			return;
-		}
-		if (isCheckboxRoot(node) && node.tag === "span" && isShadowCheckbox(list[index + 1])) {
-			const inputId = attributeOf(list[index + 1], "id");
-			if (inputId && !attributeOf(node, "id")) {
-				adoptedIds.set(node, inputId);
-			}
-			relabel.set(inputId, attributeOf(node, "id") || inputId);
-			(attributeOf(node, "aria-labelledby") || "").split(" ").filter(Boolean).forEach((id) => labelIds.add(id));
-		}
-		collect(node.children || []);
-	});
-	collect(nodes);
-	const fold = (list) => list
-		.filter((node, index) => !(isShadowCheckbox(node) && isCheckboxRoot(list[index - 1]) && list[index - 1].tag === "span"))
-		.map((node, index, kept) => {
-			if (node.text !== undefined) {
-				return node;
-			}
-			const root = isCheckboxRoot(node);
-			// A shadow input kept beside a ReUI-slotted span[role=checkbox]
-			// (gantt-row-checkbox): its `checked` attribute is React's mount-time
-			// mirror (set only when the input mounts checked, never updated), so
-			// it says when React last remounted the row, not whether it is
-			// checked. The span's aria-checked carries the state.
-			const shadowBesideSpan = isShadowCheckbox(node) && index > 0 && kept[index - 1].tag === "span" &&
-				attributeOf(kept[index - 1], "role") === "checkbox";
-			// A disabled Base UI root is aria-disabled="true" + tabindex="-1" on
-			// the span; the Radix-style button is natively `disabled`.
-			const spanDisabled = root && node.tag === "span" && attributeOf(node, "aria-disabled") === "true";
-			const attributes = node.attributes
-				.filter(([name]) => !(shadowBesideSpan && name === "checked"))
-				.filter(([name, value]) => !(root && (name === "type" || (name === "aria-labelledby" && node.tag === "span"))) &&
-					!(!root && name === "id" && labelIds.has(value)) &&
-					!(spanDisabled && (name === "aria-disabled" || (name === "tabindex" && value === "-1"))))
-				.concat(spanDisabled ? [["disabled", ""]] : [])
-				.concat(adoptedIds.has(node) ? [["id", adoptedIds.get(node)]] : [])
-				.map(([name, value]) => (name === "for" && relabel.has(value) ? [name, relabel.get(value)] : [name, value]));
-			return { ...node, tag: root ? "button" : node.tag, attributes, ...(node.children ? { children: fold(node.children) } : {}) };
-		});
-	return fold(nodes);
 };
+const normalizeStock = (nodes) => nodes
+	.flatMap((node) => (isAspectRatioWrapper(node) || isNavigationListWrapper(node) ? node.children : [node]))
+	.map((node) => (isRovingGroup(node) ? unrollRovingGroup(node) : node))
+	.map(normalizeStockNode);
+const attributeOf = (node, name) => (node.attributes.find(([key]) => key === name) || [])[1];
+
+// The app-level Toaster both harness pages mount into <body> (sonner's in
+// reference/src/App.tsx, qrp-shadcdn's in host/main.js): with no toast in it
+// it is an empty live region on one side and empty per-corner lists on the
+// other, and older cached runs have none. Only a region that holds a toast
+// (an <li>) is compared.
+const holdsToast = (node) => node.text === undefined && (node.tag === "li" || (node.children || []).some(holdsToast));
+const isEmptyToaster = (node) => node.text === undefined && isToaster(node) && !holdsToast(node);
 
 const withoutScaffolding = (dom) => {
-	const tree = foldCheckboxes(stripScaffolding(dom.tree));
-	const stripped = foldCheckboxes(stripScaffolding(dom.portals));
-	const all = tree.concat(stripped);
 	// Recursive: Floating UI portals a popup opened from inside another (a
 	// menu in a popover) into the parent's container, so containers nest.
-	const unwrap = (node) => (isPortalContainer(node) || isPositioner(node) ? (node.children || []).flatMap(unwrap) : [node]);
-	const portals = normalizeScrollAreas(stripped, all).flatMap(unwrap)
-		.filter((node) => !isMenuBackdrop(node));
-	const [renumberedTree, renumbered] = renumberIds([normalizeScrollAreas(tree, all), portals]);
+	const unwrap = (node, top) => (isPortalContainer(node, top) || isPositioner(node) ? (node.children || []).flatMap((child) => unwrap(child, false)) : [node]);
+	const portals = normalizeStock(stripScaffolding(dom.portals.filter((node) => !isEmptyToaster(node)))).flatMap((node) => unwrap(node, true));
+	const [renumberedTree, renumbered] = renumberIds([normalizeStock(stripScaffolding(dom.tree)), portals]);
 	return { tree: renumberedTree, portals: renumbered };
 };
 

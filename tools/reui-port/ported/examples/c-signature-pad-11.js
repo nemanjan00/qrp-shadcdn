@@ -1,5 +1,5 @@
 // Ported from ReUI's c-signature-pad-11 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
-import { el, state } from "@nemanjan00/qrp";
+import { el, state, when } from "@nemanjan00/qrp";
 import { uid, Button, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Field, FieldLabel, Input } from "@nemanjan00/qrp-shadcdn";
 import { Badge, SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadControls, SignaturePadGuide, SignaturePadPlaceholder, SignaturePadUndo } from "@nemanjan00/qrp-shadcdn/reui";
 export default function Pattern() {
@@ -21,9 +21,9 @@ export default function Pattern() {
 	}, "Order #48213", el("span", {
 		"aria-hidden": "true",
 		class: "bg-muted-foreground/40 size-1 shrink-0 rounded-full"
-	}), "3 parcels")), () => s.confirmed && CardAction(Badge({
+	}), "3 parcels")), when(() => s.confirmed, () => CardAction(Badge({
 		variant: "success-light"
-	}, "Delivered"))), CardContent(el("div", {
+	}, "Delivered")))), CardContent(el("div", {
 		class: "flex flex-col gap-4"
 	}, Field(FieldLabel({
 		for: `${id}-recipient`
@@ -45,13 +45,13 @@ export default function Pattern() {
 	}, SignaturePadArea({
 		"aria-labelledby": `${id}-signature`,
 		class: "h-44"
-	}, SignaturePadGuide(), SignaturePadPlaceholder("Hand the device to the recipient"), () => !s.confirmed && SignaturePadControls({
+	}, SignaturePadGuide(), SignaturePadPlaceholder("Hand the device to the recipient"), when(() => !s.confirmed, () => SignaturePadControls({
 		position: "top-end"
 	}, SignaturePadUndo({
 		variant: "ghost"
 	}), SignaturePadClear({
 		variant: "ghost"
-	}))))))), CardFooter(() => s.confirmed ? focusOnMount(el("p", {
+	})))))))), CardFooter(() => s.confirmed ? focusOnMount(el("p", {
 		tabindex: -1,
 		role: "status",
 		class: "w-full text-center text-sm font-medium outline-none"

@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "[aria-haspopup=dialog]" },
+	{ "do": "press", "key": "Tab" },
+	{ "do": "type", "selector": "[data-slot=popover-content] input >> nth=0", "text": "120" },
+	{ "do": "press", "key": "Escape" }
+]

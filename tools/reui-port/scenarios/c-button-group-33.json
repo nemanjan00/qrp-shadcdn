@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[role=combobox] >> nth=0" },
+	{ "do": "press", "key": "ArrowUp" },
+	{ "do": "press", "key": "Enter" }
+]

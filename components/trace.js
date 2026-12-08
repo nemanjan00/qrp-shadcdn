@@ -14,7 +14,9 @@
  * is qrp's `disclosure()`. The trigger is a button that appends a chevron,
  * the content an indented, bordered panel (hidden while closed).
  *
- * Port of shadcn/ui's Trace (base-vega styles, as ReUI ships it).
+ * Port of shadcn/ui's Trace (radix-vega styles, as ReUI ships it). As with
+ * Radix, folding a step resets the uncontrolled steps nested in it to their
+ * `defaultOpen`.
  * https://ui.shadcn.com
  */
 
@@ -24,6 +26,7 @@ import { disclosed, bound, showPanel } from "../utils/roving.js";
 import { ChevronRightIcon } from "../icons/index.js";
 
 const ROLE = "data-qs-role";
+const RESET = "qs-trace-reset";
 
 export const Trace = part("div", "trace", "flex w-full min-w-0 flex-col gap-2 *:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:rounded-md *:has-[>[data-slot=trace-line]]:text-left *:has-[>[data-slot=trace-line]]:outline-none *:has-[>[data-slot=trace-line]]:focus-visible:ring-3 *:has-[>[data-slot=trace-line]]:focus-visible:ring-ring/50");
 
@@ -71,6 +74,17 @@ export const TraceCollapsible = (...args) => {
 
 	const mine = (role) => [...root.querySelectorAll(`[${ROLE}="${role}"]`)].filter((node) => ownerOf(node) === root);
 
+	// Radix unmounts a closed panel, so a step nested in it comes back at its
+	// defaultOpen. An uncontrolled step does the same here when an outer one
+	// folds; a controlled one keeps the state its owner holds.
+	if(own.open === undefined && own.bind === undefined) {
+		root.addEventListener(RESET, (event) => {
+			if(event.target === root) {
+				open.set(Boolean(own.defaultOpen));
+			}
+		});
+	}
+
 	const sync = (isOpen) => {
 		const stateName = isOpen ? "open" : "closed";
 		const contents = mine("trace-collapsible-content");
@@ -78,7 +92,13 @@ export const TraceCollapsible = (...args) => {
 		root.setAttribute("data-state", stateName);
 		contents.forEach((content) => {
 			content.id = content.id || uid("trace-collapsible-content");
-			showPanel(content, isOpen, "--qrp-collapsible-content-height");
+			showPanel(content, isOpen, "--radix-collapsible-content-height");
+
+			if(!isOpen && !content.hasAttribute("data-qs-mounted")) {
+				content.querySelectorAll(`[${ROLE}="trace-collapsible"]`).forEach((nested) => {
+					nested.dispatchEvent(new CustomEvent(RESET, { bubbles: false }));
+				});
+			}
 		});
 
 		mine("trace-collapsible-trigger").forEach((trigger) => {
@@ -129,17 +149,19 @@ export const TraceCollapsibleTrigger = (...args) => {
 
 /**
  * The details under a step: hidden while closed. `class` styles the inner,
- * indented panel (as in shadcn). `keepMounted` is accepted for parity — the
- * panel always stays in the DOM here.
+ * indented panel (as in shadcn). The panel always stays in the DOM here;
+ * `forceMount` (or Base UI's `keepMounted`) also keeps the open state of the
+ * steps nested in it when this one folds.
  */
 export const TraceCollapsibleContent = (...args) => {
 	const { props, children } = parseArgs(args);
-	const [own, rest] = pick(props, ["class", "keepMounted"]);
+	const [own, rest] = pick(props, ["class", "keepMounted", "forceMount"]);
 
 	return el("div", Object.assign({ hidden: true }, rest, {
+		"data-qs-mounted": own.forceMount || own.keepMounted ? "" : null,
 		"data-slot": "trace-collapsible-content",
 		[ROLE]: "trace-collapsible-content",
-		class: "h-(--collapsible-panel-height) min-w-0 overflow-hidden transition-[height] duration-200 data-ending-style:h-0 data-starting-style:h-0"
+		class: "min-w-0 overflow-hidden duration-200 [--radix-accordion-content-height:var(--radix-collapsible-content-height)] data-open:animate-accordion-down data-closed:animate-accordion-up"
 	}), el("div", {
 		"data-slot": "trace-collapsible-content-inner",
 		class: cn("mt-2 mb-1 ml-[calc(--spacing(2)-1px)] min-w-0 border-l pr-1 pl-4 leading-relaxed wrap-break-word text-muted-foreground", own.class)

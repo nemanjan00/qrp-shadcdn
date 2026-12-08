@@ -6,11 +6,11 @@ export default function Pattern() {
 	return el("div", {
 		class: "flex items-center justify-center"
 	}, DropdownMenu(DropdownMenuTrigger({
-		render: Button({
-			variant: "outline",
-			class: "w-fit"
-		})
-	}, "Shortcuts"), DropdownMenuContent({
+		asChild: true
+	}, Button({
+		variant: "outline",
+		class: "w-fit"
+	}, "Shortcuts")), DropdownMenuContent({
 		align: "start",
 		class: "w-40"
 	}, DropdownMenuGroup(DropdownMenuLabel("My Account"), DropdownMenuItem("Profile", DropdownMenuShortcut("⇧⌘P")), DropdownMenuItem("Billing", DropdownMenuShortcut("⌘B")), DropdownMenuItem("Settings", DropdownMenuShortcut("⌘S"))), DropdownMenuSeparator(), DropdownMenuItem("Log out", DropdownMenuShortcut("⇧⌘Q")))));

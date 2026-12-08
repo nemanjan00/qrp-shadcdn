@@ -23,10 +23,13 @@
 import { el, effect, state, untracked } from "@nemanjan00/qrp";
 import { part, parseArgs, pick, cn, controllable, watchTree, uid, read } from "../utils/index.js";
 import { navigableItems, navTarget, reveal, defaultFilter } from "../utils/listbox.js";
-import { SearchIcon } from "../icons/index.js";
+import { SearchIcon, CheckIcon } from "../icons/index.js";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "./dialog.js";
 
 const ITEM = "[data-slot=command-item]";
+
+// cmdk's inline visually-hidden style for its label.
+const SR_ONLY = "position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0;";
 
 const items = new WeakMap();
 
@@ -59,9 +62,12 @@ export const Command = (...args) => {
 	const highlight = controllable(own.value, own.defaultValue, own.onValueChange);
 	const search = state({ text: "" });
 
+	// cmdk's visually hidden label, the input's accessible name.
+	const label = el("label", { "cmdk-label": "", id: uid("command-label"), style: SR_ONLY }, own.label || "");
+
 	const root = el("div", Object.assign({ "data-slot": "command", "cmdk-root": "", tabindex: "-1" }, rest, {
 		class: cn("flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground", own.class)
-	}), ...children);
+	}), label, ...children);
 
 	const mine = ownedBy(root);
 	const all = () => [...root.querySelectorAll(ITEM)].filter(mine);
@@ -79,15 +85,14 @@ export const Command = (...args) => {
 			item.setAttribute("aria-selected", String(on));
 		});
 
-		const field = input();
-
-		if(field) {
+		// cmdk points both the input and the listbox at the highlighted item.
+		[input(), list()].filter(Boolean).forEach((node) => {
 			if(target) {
-				field.setAttribute("aria-activedescendant", target.id);
+				node.setAttribute("aria-activedescendant", target.id);
 			} else {
-				field.removeAttribute("aria-activedescendant");
+				node.removeAttribute("aria-activedescendant");
 			}
-		}
+		});
 	};
 
 	const moveTo = (target) => {
@@ -134,6 +139,15 @@ export const Command = (...args) => {
 	};
 
 	const refresh = () => {
+		// cmdk writes each item's resolved value (its text unless given).
+		all().forEach((item) => {
+			const value = valueOf(item);
+
+			if(item.getAttribute("data-value") !== value) {
+				item.setAttribute("data-value", value);
+			}
+		});
+
 		applyFilter();
 
 		const options = visible();
@@ -232,6 +246,12 @@ export const Command = (...args) => {
 		field.setAttribute("aria-controls", listNode.id);
 	}
 
+	if(field) {
+		field.id = field.id || uid("command-input");
+		label.setAttribute("for", field.id);
+		field.setAttribute("aria-labelledby", label.id);
+	}
+
 	if(field && own.label) {
 		field.setAttribute("aria-label", own.label);
 	}
@@ -288,8 +308,13 @@ export const CommandInput = (...args) => {
 		}
 	});
 
-	return el("div", { "data-slot": "command-input-wrapper", "cmdk-input-wrapper": "", class: "flex h-9 items-center gap-2 border-b px-3" },
-		SearchIcon({ class: "size-4 shrink-0 opacity-50" }), input);
+	// cmdk/shadcn's wrapper > group > input + leading icon addon (shown first
+	// with order-first), styled as new-york's single bordered row.
+	return el("div", { "data-slot": "command-input-wrapper", "cmdk-input-wrapper": "", class: "flex h-9 items-center border-b px-3" },
+		el("div", { "data-slot": "input-group", role: "group", class: "flex h-full w-full min-w-0 items-center gap-2" },
+			input,
+			el("div", { "data-slot": "input-group-addon", "data-align": "inline-start", role: "group", class: "order-first flex items-center" },
+				SearchIcon({ class: "size-4 shrink-0 opacity-50" }))));
 };
 
 export const CommandList = (...args) => {
@@ -300,11 +325,12 @@ export const CommandList = (...args) => {
 		"data-slot": "command-list",
 		"cmdk-list": "",
 		role: "listbox",
+		tabindex: "-1",
 		id: uid("command-list"),
 		"aria-label": own.label || "Suggestions"
 	}, rest, {
 		class: cn("max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto", own.class)
-	}), ...children);
+	}), el("div", { "cmdk-list-sizer": "" }, ...children));
 };
 
 export const CommandEmpty = part("div", "command-empty", "py-6 text-center text-sm", {
@@ -319,7 +345,7 @@ export const CommandGroup = (...args) => {
 	const [own, rest] = pick(props, ["class", "heading", "value"]);
 	const headingId = uid("command-group-heading");
 
-	return el("div", Object.assign({ "data-slot": "command-group", "cmdk-group": "", role: "presentation", "data-value": own.value || null }, rest, {
+	return el("div", Object.assign({ "data-slot": "command-group", "cmdk-group": "", role: "presentation", "data-value": own.value || (typeof own.heading === "string" ? own.heading : null) }, rest, {
 		class: cn("overflow-hidden p-1 text-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground", own.class)
 	}),
 	own.heading ? el("div", { "cmdk-group-heading": "", "aria-hidden": "true", id: headingId }, own.heading) : null,
@@ -336,19 +362,21 @@ export const CommandSeparator = (...args) => {
 	return el("div", Object.assign({
 		"data-slot": "command-separator",
 		"cmdk-separator": "",
-		// Decorative: a listbox may only own options and groups.
+		// Decorative: a listbox may only own options and groups (cmdk writes
+		// role="separator", which ARIA does not allow inside a listbox).
 		role: "none",
 		"data-always-render": own.alwaysRender ? "" : null
 	}, rest, { class: cn("-mx-1 h-px bg-border", own.class) }));
 };
 
 /**
- * `CommandItem({ value, keywords, onSelect, disabled }, …children)` — `value`
- * defaults to the item's text; `onSelect(value)` runs on click or Enter.
+ * `CommandItem({ value, keywords, onSelect, disabled, checked }, …children)` —
+ * `value` defaults to the item's text; `onSelect(value)` runs on click or
+ * Enter; `checked` (boolean or thunk) shows the trailing check mark.
  */
 export const CommandItem = (...args) => {
 	const { props, children } = parseArgs(args);
-	const [own, rest] = pick(props, ["class", "value", "keywords", "onSelect", "disabled", "forceMount"]);
+	const [own, rest] = pick(props, ["class", "value", "keywords", "onSelect", "disabled", "forceMount", "checked"]);
 
 	const item = el("div", Object.assign({
 		"data-slot": "command-item",
@@ -358,10 +386,13 @@ export const CommandItem = (...args) => {
 		"data-selected": "false",
 		"aria-selected": "false",
 		"data-disabled": () => String(Boolean(read(own.disabled))),
-		"aria-disabled": () => String(Boolean(read(own.disabled)))
+		"aria-disabled": () => String(Boolean(read(own.disabled))),
+		"data-checked": own.checked === undefined ? null : () => String(Boolean(read(own.checked)))
 	}, rest, {
-		class: cn("relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground", own.class)
-	}), ...children);
+		class: cn("group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground", own.class)
+	}), ...children,
+	// Shown while the item is `checked` (data-checked); hidden next to a shortcut.
+	CheckIcon({ class: "ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100" }));
 
 	items.set(item, { value: own.value, keywords: own.keywords, onSelect: own.onSelect });
 
@@ -378,18 +409,26 @@ export const CommandShortcut = part("span", "command-shortcut", "ml-auto text-xs
  * `CommandDialog({ open, title, description, showCloseButton }, …command parts)`
  * — a Command palette in a Dialog. Drive `open` with `[state, "key"]` (e.g.
  * from a ⌘K listener). Other Dialog props (defaultOpen, onOpenChange) pass through.
+ * Give it the parts (wrapped in a Command for you) or your own `Command(…)`.
+ * As in shadcn, the sr-only title and description sit outside the content,
+ * in place, and label the dialog by id.
  */
 export const CommandDialog = (...args) => {
 	const { props, children } = parseArgs(args);
 	const [own, rest] = pick(props, ["class", "title", "description", "showCloseButton", "commandProps"]);
+	const ownCommand = children.length === 1 && children[0] instanceof Element && children[0].getAttribute("data-slot") === "command";
+	const title = DialogTitle({ id: uid("dialog-title") }, own.title || "Command Palette");
+	const description = DialogDescription({ id: uid("dialog-description") }, own.description || "Search for a command to run...");
 
-	return Dialog(rest,
-		DialogContent({ class: cn("overflow-hidden p-0", own.class), showCloseButton: own.showCloseButton !== false },
-			DialogHeader({ class: "sr-only" },
-				DialogTitle(own.title || "Command Palette"),
-				DialogDescription(own.description || "Search for a command to run...")),
-			Command(Object.assign({}, own.commandProps, {
-				class: "**:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5"
-			}), ...children))
-	);
+	const content = DialogContent({ class: cn("overflow-hidden p-0", own.class), showCloseButton: own.showCloseButton !== false },
+		ownCommand ? children[0] : Command(Object.assign({}, own.commandProps, {
+			class: "**:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5"
+		}), ...children));
+
+	const fragment = Dialog(rest, DialogHeader({ class: "sr-only" }, title, description), content);
+
+	content.setAttribute("aria-labelledby", title.id);
+	content.setAttribute("aria-describedby", description.id);
+
+	return fragment;
 };

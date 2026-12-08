@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "[data-slot=combobox-chip-input]" },
+	{ "do": "type", "selector": "[data-slot=combobox-chip-input]", "text": "a" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "press", "key": "Escape" }
+]

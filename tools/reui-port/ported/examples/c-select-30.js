@@ -28,19 +28,15 @@ export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
 	}, Select({
-		defaultValue: priorities[0].value,
-		items: priorities
+		defaultValue: priorities[0].value
 	}, SelectTrigger({
 		class: "w-[200px]"
-	}, SelectValue(item => el("span", {
-		class: "flex items-center gap-2"
-	}, item ? Badge({
-		variant: item.variant,
-		size: "sm"
-	}, item.label) : null))), SelectContent({
-		alignItemWithTrigger: false
+	}, SelectValue({
+		placeholder: "Select priority"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(priorities.map(priority => SelectItem({
-		value: priority
+		value: priority.value
 	}, el("span", {
 		class: "flex items-center gap-2"
 	}, Badge({

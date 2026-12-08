@@ -15,20 +15,15 @@ export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
 	}, Select({
-		items: plans.map(plan => ({
-			label: plan.name,
-			value: plan
-		})),
-		defaultValue: plans[0],
-		itemToStringValue: plan => plan.name
+		defaultValue: "Starter"
 	}, SelectTrigger({
 		class: "h-auto! w-full"
-	}, SelectValue(value => SelectPlanItem({
-		plan: value
-	}))), SelectContent({
-		alignItemWithTrigger: false
+	}, SelectValue({
+		placeholder: "Select plan"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(plans.map(plan => SelectItem({
-		value: plan
+		value: plan.name
 	}, SelectPlanItem({
 		plan: plan
 	})))))));

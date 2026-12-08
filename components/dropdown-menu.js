@@ -18,7 +18,7 @@
  * https://ui.shadcn.com/docs/components/dropdown-menu
  */
 
-import { roleMarker } from "../utils/index.js";
+import { roleMarker, parseArgs, pick, uid } from "../utils/index.js";
 import { popupRoot } from "../utils/popup.js";
 import { menuParts, registerRoot, triggerKeys } from "../utils/menu.js";
 
@@ -32,7 +32,9 @@ const parts = menuParts("dropdown-menu", {
 	radioItem: CHECK_ITEM,
 	indicator: "pointer-events-none absolute left-2 flex size-3.5 items-center justify-center",
 	checkIcon: "size-4",
-	radioIcon: "size-2 fill-current",
+	radioIcon: "size-4",
+	radioGlyph: "check",
+	radioIndicatorSlot: true,
 	label: "px-2 py-1.5 text-sm font-medium data-[inset]:pl-8",
 	separator: "-mx-1 my-1 h-px bg-border",
 	shortcut: "ml-auto text-xs tracking-widest text-muted-foreground",
@@ -45,12 +47,75 @@ export const DropdownMenu = popupRoot("dropdown-menu", {
 	role: "menu",
 	haspopup: "menu",
 	setup: ({ content, triggers, open }) => {
+		// Radix labels the menu by its trigger.
+		if(triggers[0]) {
+			triggers[0].id = triggers[0].id || uid("dropdown-menu-trigger");
+			content.setAttribute("aria-labelledby", triggers[0].id);
+		}
+
+		content.setAttribute("tabindex", "-1");
 		registerRoot(content, { close: () => open.set(false), open, trigger: triggers[0] });
 		triggers.forEach((trigger) => triggerKeys(trigger, open, content));
+	},
+	// Radix focuses the menu itself on open, not the first tabbable control in
+	// it (a button in a label); the keys then highlight items.
+	onOpen: ({ content }) => {
+		const active = document.activeElement;
+
+		if(active && active !== content && content.contains(active) && !active.hasAttribute("data-qs-menu-item")) {
+			content.focus({ preventScroll: true });
+		}
 	}
 });
 
-export const DropdownMenuTrigger = roleMarker("dropdown-menu-trigger");
+const markTrigger = roleMarker("dropdown-menu-trigger");
+
+/**
+ * An Avatar merged into the trigger loses its `data-slot=avatar`, which
+ * AvatarImage looks up to swap the fallback out on load. Load and error don't
+ * bubble, but they do pass ancestors in the capture phase.
+ * TODO(qrp-shadcdn): AvatarImage should find its root without the slot.
+ */
+const keepAvatarFallback = (root) => {
+	const sync = (event) => {
+		const fallback = event.target instanceof HTMLImageElement && event.target.getAttribute("data-slot") === "avatar-image"
+			? root.querySelector("[data-slot=avatar-fallback]")
+			: null;
+
+		if(fallback) {
+			fallback.hidden = event.type === "load";
+		}
+	};
+
+	root.addEventListener("load", sync, true);
+	root.addEventListener("error", sync, true);
+};
+
+/**
+ * Marks its single element child as the trigger (the child keeps its own
+ * `data-slot`), or wraps other children in a button. `asChild: true` is
+ * Radix's Slot merge: the child takes the trigger's `data-slot` and
+ * `type="button"`, as shadcn's `<DropdownMenuTrigger asChild>` renders.
+ */
+export const DropdownMenuTrigger = (...args) => {
+	const { props, children } = parseArgs(args);
+	const [own, rest] = pick(props, ["asChild"]);
+	const node = markTrigger(rest, ...children);
+
+	if(own.asChild && children.length === 1 && node === children[0]) {
+		if(node.getAttribute("data-slot") === "avatar") {
+			keepAvatarFallback(node);
+		}
+
+		node.setAttribute("data-slot", "dropdown-menu-trigger");
+
+		if(!node.hasAttribute("type")) {
+			node.setAttribute("type", "button");
+		}
+	}
+
+	return node;
+};
 export const DropdownMenuPortal = parts.Portal;
 export const DropdownMenuContent = parts.Content;
 export const DropdownMenuGroup = parts.Group;
@@ -61,6 +126,27 @@ export const DropdownMenuRadioGroup = parts.RadioGroup;
 export const DropdownMenuRadioItem = parts.RadioItem;
 export const DropdownMenuSeparator = parts.Separator;
 export const DropdownMenuShortcut = parts.Shortcut;
-export const DropdownMenuSub = parts.Sub;
+/**
+ * `DropdownMenuSub({ open, defaultOpen, onOpenChange }, SubTrigger(…), SubContent(…))`.
+ * The trigger and the submenu point at each other (aria-controls /
+ * aria-labelledby), as Radix wires them.
+ */
+export const DropdownMenuSub = (...args) => {
+	const { children } = parseArgs(args);
+	// SubContent may come wrapped in DropdownMenuPortal (a fragment).
+	const nodes = children.flatMap((child) => (child instanceof DocumentFragment ? [...child.children] : [child]));
+	const bySlot = (slot) => nodes.find((child) => child instanceof Element && child.getAttribute("data-slot") === slot);
+	const trigger = bySlot("dropdown-menu-sub-trigger");
+	const content = bySlot("dropdown-menu-sub-content");
+
+	if(trigger && content) {
+		trigger.id = trigger.id || uid("dropdown-menu-sub-trigger");
+		content.id = content.id || uid("dropdown-menu-sub-content");
+		trigger.setAttribute("aria-controls", content.id);
+		content.setAttribute("aria-labelledby", trigger.id);
+	}
+
+	return parts.Sub(...args);
+};
 export const DropdownMenuSubTrigger = parts.SubTrigger;
 export const DropdownMenuSubContent = parts.SubContent;

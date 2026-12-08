@@ -1,0 +1,6 @@
+[
+	{ "do": "hover", "selector": "img[alt='Product view 2']" },
+	{ "do": "click", "selector": "[data-slot=sortable-item]:has(img[alt='Product view 2']) > div > [data-slot=button]" },
+	{ "do": "hover", "selector": "img[alt='Product view 1']" },
+	{ "do": "drag", "selector": "[data-slot=sortable-item-handle] >> nth=0", "to": "[data-slot=sortable-item] >> nth=2", "steps": 10 }
+]

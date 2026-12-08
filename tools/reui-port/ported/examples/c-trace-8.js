@@ -3,7 +3,7 @@
 import { el } from "@nemanjan00/qrp";
 import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from "@nemanjan00/qrp-shadcdn";
 import { CodeBlock } from "@nemanjan00/qrp-shadcdn/reui";
-import { Boxes, FileCode, Package, Palette, Terminal } from "lucide";
+import { Boxes as LucideBoxes, FileCode as LucideFileCode, Package as LucidePackage, Palette as LucidePalette, Terminal as LucideTerminal } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const ITEMS = [{
 	name: "@reui/c-data-grid-1",
@@ -38,11 +38,11 @@ export default function Pattern() {
 	const skipped = FILES.filter(file => !file.created);
 	return el("div", {
 		class: "flex w-full max-w-md flex-col gap-4 text-sm"
-	}, Trace(TraceLine(TraceIcon(lucideIcon("terminal", Terminal, {})), TraceTitle("Ran shadcn add @reui/c-data-grid-1"), TraceDescription("9.4s")), TraceCollapsible(TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("boxes", Boxes, {})), TraceTitle("Resolved ", ITEMS.length, " registry items"))), TraceCollapsibleContent(Trace(ITEMS.map(item => TraceLine(TraceTitle(el("code", {}, item.name)), TraceDescription(item.kind)))))), TraceLine(TraceIcon(lucideIcon("package", Package, {})), TraceTitle("Installed @tanstack/react-table"), TraceDescription("6.1s")), TraceCollapsible({
+	}, Trace(TraceLine(TraceIcon(lucideIcon("terminal", LucideTerminal, {})), TraceTitle("Ran shadcn add @reui/c-data-grid-1"), TraceDescription("9.4s")), TraceCollapsible(TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("boxes", LucideBoxes, {})), TraceTitle("Resolved ", ITEMS.length, " registry items"))), TraceCollapsibleContent(Trace(ITEMS.map(item => TraceLine(TraceTitle(el("code", {}, item.name)), TraceDescription(item.kind)))))), TraceLine(TraceIcon(lucideIcon("package", LucidePackage, {})), TraceTitle("Installed @tanstack/react-table"), TraceDescription("6.1s")), TraceCollapsible({
 		defaultOpen: true
-	}, TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("file-code", FileCode, {})), TraceTitle("Wrote ", created.length, " files, kept ", skipped.length))), TraceCollapsibleContent(Trace(FILES.map(file => file.created ? el("a", {
+	}, TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("file-code", LucideFileCode, {})), TraceTitle("Wrote ", created.length, " files, kept ", skipped.length))), TraceCollapsibleContent(Trace(FILES.map(file => file.created ? el("a", {
 		href: "#"
-	}, TraceLine(TraceTitle("Created ", file.path))) : TraceLine(TraceTitle("Kept ", file.path, ", it already exists")))))), TraceCollapsible(TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("palette", Palette, {})), TraceTitle("Updated app/globals.css"), TraceDescription("+3"))), TraceCollapsibleContent(CodeBlock({
+	}, TraceLine(TraceTitle("Created ", file.path))) : TraceLine(TraceTitle("Kept ", file.path, ", it already exists")))))), TraceCollapsible(TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("palette", LucidePalette, {})), TraceTitle("Updated app/globals.css"), TraceDescription("+3"))), TraceCollapsibleContent(CodeBlock({
 		code: css,
 		language: "css",
 		diff: {

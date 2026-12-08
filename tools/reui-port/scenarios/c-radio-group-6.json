@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[role=radio] >> nth=1" },
+	{ "do": "focus", "selector": "[role=radio] >> nth=0" },
+	{ "do": "press", "key": "Space" }
+]

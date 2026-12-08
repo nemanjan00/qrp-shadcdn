@@ -58,7 +58,20 @@ export const Toggle = (...args) => {
 		const on = Boolean(pressed.get());
 
 		node.setAttribute("aria-pressed", String(on));
-		node.setAttribute("data-state", on ? "on" : "off");
+
+		// As another part's trigger (`TooltipTrigger({ asChild: true }, Toggle())`)
+		// that part owns data-state, as Radix's Slot merge gives it; the
+		// pressed state stays on aria-pressed.
+		if(!node.hasAttribute("data-qs-role")) {
+			node.setAttribute("data-state", on ? "on" : "off");
+		}
+	});
+
+	// Radix marks a disabled toggle with data-disabled too (styling hook).
+	effect(() => {
+		const disabled = typeof rest.disabled === "function" ? rest.disabled() : rest.disabled;
+
+		node.toggleAttribute("data-disabled", Boolean(disabled));
 	});
 
 	return node;

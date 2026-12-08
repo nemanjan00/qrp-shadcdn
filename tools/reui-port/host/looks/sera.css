@@ -1,0 +1,9 @@
+/* The qrp side under the sera look (REUI_STYLE=sera): the default host
+   stylesheet, then qrp-shadcdn's sera theme, its classes and its fonts. */
+
+@import "../host.css";
+@import "../../../../styles/sera.css";
+@import "@fontsource-variable/noto-sans";
+@import "@fontsource-variable/playfair-display";
+
+@source "../../../../styles/data/sera.js";

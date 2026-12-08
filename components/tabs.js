@@ -113,6 +113,7 @@ export const TabsList = (...args) => {
 	}), ...children), (tabs, node) => {
 		if(tabs) {
 			node.setAttribute("aria-orientation", tabs.orientation);
+			node.setAttribute("data-orientation", tabs.orientation);
 		}
 	});
 };

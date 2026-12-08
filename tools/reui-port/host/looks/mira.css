@@ -1,0 +1,7 @@
+/* The qrp side under the mira look (REUI_STYLE=mira): the default host
+   stylesheet, then qrp-shadcdn's mira theme, its classes and its fonts. */
+
+@import "../host.css";
+@import "../../../../styles/mira.css";
+
+@source "../../../../styles/data/mira.js";

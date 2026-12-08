@@ -20,14 +20,12 @@ const sizes = [{
 export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
-	}, Select({
-		items: sizes
-	}, SelectTrigger({
+	}, Select(SelectTrigger({
 		size: "sm"
 	}, SelectValue({
 		placeholder: "Select a size"
 	})), SelectContent({
-		alignItemWithTrigger: false
+		position: "popper"
 	}, SelectGroup(sizes.map(size => SelectItem({
 		value: size.value
 	}, size.label))))));

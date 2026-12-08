@@ -1,0 +1,7 @@
+{
+	"name": "auth-flow",
+	"title": "Auth flow",
+	"description": "Sign in, sign up with validation, password reset and one-time-code verification as hash routes, ending in a welcome tour.",
+	"screenshot": "templates/auth-flow/screenshot.png",
+	"categories": ["auth", "onboarding"]
+}

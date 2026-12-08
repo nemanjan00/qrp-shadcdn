@@ -1,0 +1,4 @@
+[
+	{ "do": "click", "selector": "[data-slot=select-trigger]" },
+	{ "do": "click", "selector": "[role=option] >> nth=2" }
+]

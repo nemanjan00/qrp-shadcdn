@@ -3,7 +3,7 @@
 import { el } from "@nemanjan00/qrp";
 import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@nemanjan00/qrp-shadcdn";
 import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
-import { Code, Database, Webhook } from "lucide";
+import { Code as LucideCode, Database as LucideDatabase, Webhook as LucideWebhook } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {
 	return el("div", {
@@ -13,7 +13,7 @@ export default function Pattern() {
 		size: "xs"
 	}, ItemMedia({
 		variant: "icon"
-	}, lucideIcon("database", Database, {})), ItemContent(ItemTitle("Database"), ItemDescription("Sync records from your data warehouse")), ItemActions(Badge({
+	}, lucideIcon("database", LucideDatabase, {})), ItemContent(ItemTitle("Database"), ItemDescription("Sync records from your data warehouse")), ItemActions(Badge({
 		variant: "success-light",
 		size: "sm"
 	}, "Connected"))), Item({
@@ -21,7 +21,7 @@ export default function Pattern() {
 		size: "xs"
 	}, ItemMedia({
 		variant: "icon"
-	}, lucideIcon("webhook", Webhook, {})), ItemContent(ItemTitle("Webhooks"), ItemDescription("Push realtime events to your endpoints")), ItemActions(Badge({
+	}, lucideIcon("webhook", LucideWebhook, {})), ItemContent(ItemTitle("Webhooks"), ItemDescription("Push realtime events to your endpoints")), ItemActions(Badge({
 		variant: "success-light",
 		size: "sm"
 	}, "Connected"))), Item({
@@ -29,7 +29,7 @@ export default function Pattern() {
 		size: "xs"
 	}, ItemMedia({
 		variant: "icon"
-	}, lucideIcon("code", Code, {})), ItemContent(ItemTitle("API access"), ItemDescription("Build custom integrations with the REST API")), ItemActions(Button({
+	}, lucideIcon("code", LucideCode, {})), ItemContent(ItemTitle("API access"), ItemDescription("Build custom integrations with the REST API")), ItemActions(Button({
 		variant: "outline",
 		size: "sm"
 	}, "Connect")))));

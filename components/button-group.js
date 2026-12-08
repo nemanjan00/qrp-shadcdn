@@ -24,7 +24,8 @@ export const ButtonGroup = part("div", "button-group", buttonGroupVariants, {
 	data: (own) => (own.orientation ? { "data-orientation": own.orientation } : {})
 });
 
-export const ButtonGroupText = part("div", "button-group-text", "flex items-center gap-2 rounded-md border bg-muted px-4 text-sm font-medium shadow-xs [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4");
+// shadcn's ButtonGroupText carries no data-slot (new-york v4 and radix-vega alike).
+export const ButtonGroupText = part("div", null, "flex items-center gap-2 rounded-md border bg-muted px-4 text-sm font-medium shadow-xs [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4", { name: "ButtonGroupText" });
 
 /**
  * The Separator's classes with shadcn's overrides already merged (there is

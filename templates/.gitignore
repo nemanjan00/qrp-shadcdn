@@ -1,0 +1,7 @@
+node_modules/
+*/node_modules/
+*/dist/
+# Vendored by `npm run templates -- pack` for the downloadable zips only.
+*/src/blocks/
+# `npm run templates -- pack` default output (tools/shadcn-blocks).
+.dist/

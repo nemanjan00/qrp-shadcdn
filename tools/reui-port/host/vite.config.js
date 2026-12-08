@@ -5,6 +5,10 @@ import { defineConfig } from "vite";
 // The host imports qrp-shadcdn from source, so a port is tested the moment it is written.
 export default defineConfig({
 	plugins: [tailwindcss()],
+	// The look the ports render in (REUI_STYLE, see src/look); "" is new-york.
+	define: {
+		__REUI_STYLE__: JSON.stringify(process.env.REUI_STYLE || "")
+	},
 	resolve: {
 		alias: [
 			{ find: /^@nemanjan00\/qrp-shadcdn\/reui$/, replacement: fileURLToPath(new URL("../../../reui/index.js", import.meta.url)) },

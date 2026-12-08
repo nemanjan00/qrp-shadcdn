@@ -1,7 +1,7 @@
 // Ported from ReUI's c-event-calendar-3 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
-import { Button, buttonVariants, Card, CardContent, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, FieldGroup, FieldLabel, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, cn } from "@nemanjan00/qrp-shadcdn";
-import { EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui";
+import { Button, Card, CardContent, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, FieldGroup, FieldLabel, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, cn } from "@nemanjan00/qrp-shadcdn";
+import { createEventCalendar, EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui";
 import { Plus } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 import { addDays, addMinutes, differenceInMinutes, format, setHours, startOfDay, startOfWeek } from "date-fns";
@@ -86,8 +86,7 @@ function buildEvents(anchor) {
 }
 export default function Pattern() {
 	const events = buildEvents(new Date());
-	const apiRef = { current: null };
-	const counter = { current: 0 };
+	const ids = { next: 0 };
 	const s = state({
 		open: false,
 		draft: null
@@ -126,8 +125,7 @@ export default function Pattern() {
 		s.open = true;
 	};
 	const save = () => {
-		const api = apiRef.current;
-		if (!api || !s.draft || !s.draft.title.trim()) return;
+		if (!s.draft || !s.draft.title.trim()) return;
 		const start = s.draft.allDay ? s.draft.date : setHours(s.draft.date, s.draft.startHour);
 		const end = s.draft.allDay ? addDays(s.draft.date, 1) : addMinutes(start, s.draft.duration);
 		const patch = {
@@ -138,21 +136,38 @@ export default function Pattern() {
 			color: s.draft.color
 		};
 		if (s.draft.id === null) {
-			api.addEvent({
-				id: `evt-${counter.current++}`,
+			calendar.api.addEvent({
+				id: `evt-${ids.next++}`,
 				...patch
 			});
 		} else {
-			api.updateEvent(s.draft.id, patch);
+			calendar.api.updateEvent(s.draft.id, patch);
 		}
 		s.open = false;
 	};
 	const remove = () => {
-		const api = apiRef.current;
-		if (!api || !s.draft?.id) return;
-		api.removeEvent(s.draft.id);
+		if (!s.draft?.id) return;
+		calendar.api.removeEvent(s.draft.id);
 		s.open = false;
 	};
+	// The calendar instance up front: its `api` saves and deletes events.
+	const calendar = createEventCalendar({
+		defaultEvents: events,
+		defaultView: "month",
+		onSlotClick: openCreate,
+		onEventClick: (occurrence, e) => {
+			// open the editor instead of the built-in selection tint
+			e.preventDefault();
+			// blur: see the "Add event" button below
+			e.currentTarget.blur();
+			openEdit(occurrence);
+		},
+		interactions: {
+			drag: true,
+			resize: true,
+			selectSlot: false
+		}
+	});
 	// The dialog's content is built once (a qrp Dialog moves its content node in
 	// and out on open), so it reads the draft through thunks; BLANK stands in
 	// before the first click seeds one.
@@ -169,22 +184,7 @@ export default function Pattern() {
 	}, CardContent({
 		class: "p-0"
 	}, EventCalendar({
-		defaultEvents: events,
-		defaultView: "month",
-		apiRef: apiRef,
-		onSlotClick: openCreate,
-		onEventClick: (occurrence, e) => {
-			// open the editor instead of the built-in selection tint
-			e.preventDefault();
-			// blur: see the "Add event" button below
-			e.currentTarget.blur();
-			openEdit(occurrence);
-		},
-		interactions: {
-			drag: true,
-			resize: true,
-			selectSlot: false
-		},
+		calendar,
 		class: "h-[640px] w-full"
 	}, el("div", {
 		class: "flex flex-wrap items-center gap-2 pe-2"
@@ -192,7 +192,7 @@ export default function Pattern() {
 		class: "min-w-0 flex-1"
 	}), EventCalendarToolbar(Button({
 		size: "sm",
-		// Base UI's Dialog hands focus back only to its own DialogTrigger, and
+		// Radix's Dialog hands focus back only to its own DialogTrigger, and
 		// this one opens without one; qrp-shadcdn's returns it to whatever was
 		// focused before. Blur first so closing leaves focus where ReUI does.
 		// TODO(qrp-shadcdn): Dialog option to skip focus return when opened without a trigger.
@@ -230,11 +230,7 @@ export default function Pattern() {
 		},
 		class: () => cn("ring-offset-background size-6 rounded-full transition", draft().color === color.value && "ring-ring ring-2 ring-offset-2")
 	})))),
-	// Built on open, not with the (still detached) content: SelectTrigger names
-	// itself by its value unless a <label for> points at it, and it can only
-	// see that label once it is in the page.
-	// TODO(qrp-shadcdn): SelectTrigger's nameByValue checks too early inside closed overlay content.
-	when(() => s.open && !draft().allDay, () => el("div", {
+	when(() => !draft().allDay, () => el("div", {
 		class: "grid grid-cols-2 gap-3"
 	}, Field(FieldLabel({
 		for: "ec-crud-start"
@@ -274,14 +270,12 @@ export default function Pattern() {
 		onclick: remove
 	}, "Delete"), () => el("span", {})), el("div", {
 		class: "flex gap-2"
-	// Base UI's `render={<Button …/>}` styles the close as a Button while it
-	// keeps the dialog-close slot; buttonVariants does the same here.
 	}, DialogClose({
-		class: buttonVariants({
-			variant: "outline",
-			size: "sm"
-		})
-	}, "Cancel"), Button({
+		asChild: true
+	}, Button({
+		variant: "outline",
+		size: "sm"
+	}, "Cancel")), Button({
 		size: "sm",
 		onclick: save,
 		disabled: () => !draft().title.trim()

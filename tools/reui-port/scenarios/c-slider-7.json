@@ -1,0 +1,9 @@
+[
+	{ "do": "focus", "selector": "[role=slider]" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "PageDown" },
+	{ "do": "click", "selector": "input#slider-input" },
+	{ "do": "press", "key": "Control+a" },
+	{ "do": "type", "selector": "input#slider-input", "text": "25" },
+	{ "do": "click", "selector": "[data-slot=slider-track]" }
+]

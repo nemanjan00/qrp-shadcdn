@@ -1,0 +1,15 @@
+[
+	{
+		"do": "click",
+		"selector": "[data-slot=collapsible-trigger] >> nth=1"
+	},
+	{
+		"do": "type",
+		"selector": "[data-slot=sidebar-input]",
+		"text": "rout"
+	},
+	{
+		"do": "click",
+		"selector": "[data-slot=sidebar-trigger]"
+	}
+]

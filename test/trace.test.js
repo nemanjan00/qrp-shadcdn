@@ -63,3 +63,24 @@ test("a controlled TraceCollapsible follows [state, key] and reports changes", (
 	s.open = true;
 	assert.equal(trigger.getAttribute("aria-expanded"), "true");
 });
+
+test("folding a step resets the uncontrolled steps nested in it, unless forceMount", () => {
+	const build = (contentProps) => host(() => TraceCollapsible({ defaultOpen: true },
+		TraceCollapsibleTrigger(TraceLine(TraceTitle("Outer"))),
+		TraceCollapsibleContent(contentProps, TraceCollapsible(
+			TraceCollapsibleTrigger(TraceLine(TraceTitle("Inner"))),
+			TraceCollapsibleContent("detail")))));
+	const check = (contentProps, expected) => {
+		const node = build(contentProps);
+		const [outer, inner] = node.querySelectorAll("[data-slot=trace-collapsible-trigger]");
+
+		inner.click();
+		assert.equal(inner.getAttribute("aria-expanded"), "true");
+		outer.click();
+		outer.click();
+		assert.equal(inner.getAttribute("aria-expanded"), expected);
+	};
+
+	check({}, "false");
+	check({ forceMount: true }, "true");
+});

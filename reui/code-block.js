@@ -1135,6 +1135,18 @@ export const CodeBlockCopyButton = (...args) => {
 		clearTimeout(timers.failed);
 	});
 
+	const fail = (error) => {
+		status.failed = true;
+		clearTimeout(timers.failed);
+		timers.failed = setTimeout(() => {
+			status.failed = false;
+		}, 2000);
+
+		if(own.onCopyError) {
+			own.onCopyError(error);
+		}
+	};
+
 	const node = el("button", Object.assign({
 		type: "button",
 		"data-slot": "code-block-copy",
@@ -1144,7 +1156,14 @@ export const CodeBlockCopyButton = (...args) => {
 		onclick: () => {
 			const payload = payloadOf(node, own.value);
 
-			if(!payload || typeof navigator === "undefined" || !navigator.clipboard || !navigator.clipboard.writeText) {
+			if(!payload) {
+				return;
+			}
+
+			// No Clipboard API (insecure context, old browser): a failure like a rejected write.
+			if(typeof navigator === "undefined" || !navigator.clipboard || !navigator.clipboard.writeText) {
+				fail(new Error("Clipboard API unavailable"));
+
 				return;
 			}
 
@@ -1161,17 +1180,7 @@ export const CodeBlockCopyButton = (...args) => {
 				if(own.onCopy) {
 					own.onCopy(payload);
 				}
-			}, (error) => {
-				status.failed = true;
-				clearTimeout(timers.failed);
-				timers.failed = setTimeout(() => {
-					status.failed = false;
-				}, 2000);
-
-				if(own.onCopyError) {
-					own.onCopyError(error);
-				}
-			});
+			}, fail);
 		}
 	}, rest), ...(children.length ? children : [() => (status.copied ? CHECK_ICON() : COPY_ICON())]));
 

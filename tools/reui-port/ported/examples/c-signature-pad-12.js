@@ -3,14 +3,14 @@ import { el, state } from "@nemanjan00/qrp";
 import { Button } from "@nemanjan00/qrp-shadcdn";
 import { SignaturePad, SignaturePadArea, SignaturePadGuide, SignaturePadPlaceholder } from "@nemanjan00/qrp-shadcdn/reui";
 export default function Pattern() {
-	/* `apiRef` reaches the pad from code outside its tree, such as a form
+	/* `setApi` reaches the pad from code outside its tree, such as a form
      library's submit handler. */
-	const padRef = { current: null };
+	const pad = { api: null };
 	const s = state({
 		upload: null,
 		empty: true
 	});
-	const prepareUpload = () => (padRef.current ? padRef.current.toBlob({
+	const prepareUpload = () => (pad.api ? pad.api.toBlob({
 		scale: 3
 	}) : Promise.resolve(null)).then((blob) => {
 		if (!blob) return;
@@ -26,7 +26,9 @@ export default function Pattern() {
 	return el("div", {
 		class: "mx-auto flex w-full max-w-lg flex-col gap-3"
 	}, SignaturePad({
-		apiRef: padRef,
+		setApi: api => {
+			pad.api = api;
+		},
 		onValueChange: strokes => {
 			s.empty = strokes.length === 0;
 			s.upload = null;
@@ -42,9 +44,9 @@ export default function Pattern() {
 		variant: "ghost",
 		disabled: () => s.empty,
 		onclick: () => {
-			padRef.current?.clear();
+			pad.api?.clear();
 			/* This button disables itself, so focus moves to the pad. */
-			padRef.current?.focus();
+			pad.api?.focus();
 		}
 	}, "Clear"), el("p", {
 		role: "status",

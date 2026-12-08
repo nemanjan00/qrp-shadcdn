@@ -27,18 +27,15 @@ export default function Pattern() {
 	return ButtonGroup({
 		class: "max-w-xs"
 	}, Select({
-		defaultValue: statuses[1],
-		items: statuses
+		defaultValue: "2"
 	}, SelectTrigger({
 		class: "min-w-36"
-	}, SelectValue(item => el("span", {
-		class: "flex items-center gap-2"
-	}, el("span", {
-		class: cn("size-1.5 rounded-full", item?.color)
-	}), el("span", {}, item?.label)))), SelectContent({
-		alignItemWithTrigger: false
+	}, SelectValue({
+		placeholder: "Select status"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(statuses.map(status => SelectItem({
-		value: status
+		value: status.value
 	}, el("span", {
 		class: "flex items-center gap-2"
 	}, el("span", {

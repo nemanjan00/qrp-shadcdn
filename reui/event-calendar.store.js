@@ -6,7 +6,7 @@
  * Ported from ReUI (https://reui.io/docs/components/event-calendar, MIT, Keenthemes).
  */
 
-import { state, batch } from "@nemanjan00/qrp";
+import { state, batch, untracked } from "@nemanjan00/qrp";
 import {
 	buildEventIndex,
 	defaultEventOrder,
@@ -120,47 +120,61 @@ const resolveSettings = (raw, options) => {
 };
 
 /**
- * One controllable state field: uncontrolled (internal, seeded from
- * `default<Key>`), a thunk (read-only, writes go to the callback) or a
- * `[state, key]` tuple (two-way).
+ * One state field with controllable() semantics (utils/index.js): a plain
+ * value or `default<Key>` seeds internal state, a thunk is read-only (writes
+ * go to the callback), a `[state, key]` tuple is two-way, and a write that
+ * changes nothing is skipped. Unlike controllable(), internal state is a plain
+ * box plus a revision counter instead of a qrp state(), so Dates and event
+ * arrays are never wrapped in reactive proxies.
  */
 const makeField = (options, key, fallback, callbackKey) => {
+	const source = options[key];
+	const notify = (value) => {
+		if(options[callbackKey]) {
+			options[callbackKey](value);
+		}
+	};
+
+	if(isTuple(source)) {
+		const [obj, prop] = source;
+
+		return {
+			get: () => obj[prop],
+			set: (value) => {
+				if(obj[prop] !== value) {
+					obj[prop] = value;
+					notify(value);
+				}
+			}
+		};
+	}
+
+	if(typeof source === "function") {
+		return {
+			get: source,
+			set: (value) => {
+				if(untracked(source) !== value) {
+					notify(value);
+				}
+			}
+		};
+	}
+
 	const rev = state({ n: 0 });
 	const seed = options[`default${capitalize(key)}`];
-	let local = seed === undefined ? fallback : seed;
+	const box = { value: source !== undefined ? source : (seed !== undefined ? seed : fallback) };
 
 	return {
 		get: () => {
-			const source = options[key];
-
-			if(isTuple(source)) {
-				return source[0][source[1]];
-			}
-
-			if(typeof source === "function") {
-				return source();
-			}
-
-			if(source !== undefined) {
-				return source;
-			}
-
 			touch(rev.n);
 
-			return local;
+			return box.value;
 		},
 		set: (value) => {
-			const source = options[key];
-
-			if(isTuple(source)) {
-				source[0][source[1]] = value;
-			} else if(source === undefined) {
-				local = value;
+			if(box.value !== value) {
+				box.value = value;
 				rev.n += 1;
-			}
-
-			if(options[callbackKey]) {
-				options[callbackKey](value);
+				notify(value);
 			}
 		}
 	};

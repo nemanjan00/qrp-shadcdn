@@ -1,0 +1,7 @@
+[
+	{ "do": "upload", "selector": "input[type=file]", "files": [{ "name": "notes.txt", "mimeType": "text/plain", "size": 1200 }], "capture": false },
+	{ "do": "wait", "selector": "div.text-4xl >> nth=2" },
+	{ "do": "hover", "selector": "p:text-is('intro.zip')" },
+	{ "do": "click", "selector": "div.relative:has(> div p:text-is('intro.zip')) > [data-slot=button]" },
+	{ "do": "click", "selector": "button:has-text('Remove all')" }
+]

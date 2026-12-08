@@ -1,13 +1,10 @@
 // Ported from ReUI's c-stepper-44 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, effect, untracked } from "@nemanjan00/qrp";
-import { Button, Collapsible, CollapsibleContent, Separator, cn } from "@nemanjan00/qrp-shadcdn";
+import { Button, Collapsible, CollapsibleContent, Separator, cn, uid } from "@nemanjan00/qrp-shadcdn";
 import { Stepper, StepperContent, StepperDescription, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger, useStepItem } from "@nemanjan00/qrp-shadcdn/reui";
 import { Check, CircleDashed } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 
-// React's useId: an id unique to each rendered instance.
-let ids = 0;
-const useId = () => `c-stepper-44-${++ids}`;
 const phases = [{
 	title: "Resolution Planning",
 	tasks: ["Review Ticket", "Find Root Cause", "Draft Plan"]
@@ -141,13 +138,11 @@ function StepStatus() {
 	return anchor;
 }
 export default function Pattern() {
-	const id = useId();
+	const id = uid("c-stepper-44");
 	const s = state({
 		current: 3,
 		task: 3
 	});
-	const prevRef = { current: null };
-	const nextRef = { current: null };
 	const panelId = `${id}-panel`;
 	const position = () => sequence.findIndex(stop => stop.phase === s.current && stop.task === s.task);
 	const last = sequence.length - 1;
@@ -169,13 +164,25 @@ export default function Pattern() {
 		s.task = sequence[next].task;
 		// The pressed button disables itself at either end, so focus moves to
 		// its partner.
-		if (next === 0) nextRef.current?.focus();
-		if (next === last) prevRef.current?.focus();
+		if (next === 0) nextButton.focus();
+		if (next === last) prevButton.focus();
 	}
 
 	// Side by side from 28rem, which leaves 11rem beside the 15rem stepper for
 	// the text and the Previous and Next row. Below that the content stacks
 	// under the stepper, end-aligned with its phase titles.
+	const prevButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => position() === 0,
+		onclick: () => goTo(position() - 1)
+	}, "Previous");
+	const nextButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => position() === last,
+		onclick: () => goTo(position() + 1)
+	}, "Next");
 	return Stepper({
 		value: () => s.current,
 		onValueChange: selectPhase,
@@ -290,15 +297,5 @@ export default function Pattern() {
 		class: "text-muted-foreground text-sm"
 	}, "Every task is complete.")))), el("div", {
 		class: "flex justify-end gap-2 @md:justify-start"
-	}, prevRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => position() === 0,
-		onclick: () => goTo(position() - 1)
-	}, "Previous"), nextRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => position() === last,
-		onclick: () => goTo(position() + 1)
-	}, "Next")))));
+	}, prevButton, nextButton))));
 }

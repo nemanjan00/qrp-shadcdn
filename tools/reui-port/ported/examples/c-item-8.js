@@ -3,26 +3,26 @@
 import { el } from "@nemanjan00/qrp";
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@nemanjan00/qrp-shadcdn";
 import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
-import { Archive, File, Inbox, Send, Trash2 } from "lucide";
+import { Archive as LucideArchive, File as LucideFile, Inbox as LucideInbox, Send as LucideSend, Trash2 as LucideTrash2 } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const menuItems = [{
-	icon: lucideIcon("inbox", Inbox, {}),
+	icon: lucideIcon("inbox", LucideInbox, {}),
 	label: "Inbox",
 	count: 12
 }, {
-	icon: lucideIcon("send", Send, {}),
+	icon: lucideIcon("send", LucideSend, {}),
 	label: "Sent",
 	count: 0
 }, {
-	icon: lucideIcon("file", File, {}),
+	icon: lucideIcon("file", LucideFile, {}),
 	label: "Drafts",
 	count: 3
 }, {
-	icon: lucideIcon("archive", Archive, {}),
+	icon: lucideIcon("archive", LucideArchive, {}),
 	label: "Archive",
 	count: 0
 }, {
-	icon: lucideIcon("trash-2", Trash2, {}),
+	icon: lucideIcon("trash-2", LucideTrash2, {}),
 	label: "Trash",
 	count: 0
 }];
@@ -31,14 +31,14 @@ export default function Pattern() {
 		class: "mx-auto flex w-full max-w-64 flex-col gap-0.5"
 	}, menuItems.map(item => Item({
 		size: "xs",
-		render: el("a", {
-			href: "#"
-		})
+		asChild: true
+	}, el("a", {
+		href: "#"
 	}, ItemMedia({
 		variant: "icon"
 	}, item.icon), ItemContent(ItemTitle(item.label)), item.count > 1 && ItemActions(Badge({
 		variant: "success-light",
 		class: "rounded-full",
 		size: "xs"
-	}, item.count)))));
+	}, item.count))))));
 }

@@ -154,35 +154,35 @@ function AccountTile({
 const tiles = {
 	travel: AccountTile({
 		account: "travel",
-		class: TILE_SELECTED_CLASS
+		className: TILE_SELECTED_CLASS
 	}),
 	software: AccountTile({
 		account: "software",
-		class: TILE_SELECTED_CLASS
+		className: TILE_SELECTED_CLASS
 	}),
 	marketing: AccountTile({
 		account: "marketing",
-		class: TILE_SELECTED_CLASS
+		className: TILE_SELECTED_CLASS
 	}),
 	people: AccountTile({
 		account: "people",
-		class: TILE_SELECTED_CLASS
+		className: TILE_SELECTED_CLASS
 	}),
 	workplace: AccountTile({
 		account: "workplace",
-		class: TILE_SELECTED_CLASS
+		className: TILE_SELECTED_CLASS
 	}),
 	hardware: AccountTile({
 		account: "hardware",
-		class: TILE_SELECTED_CLASS
+		className: TILE_SELECTED_CLASS
 	}),
 	services: AccountTile({
 		account: "services",
-		class: TILE_SELECTED_CLASS
+		className: TILE_SELECTED_CLASS
 	}),
 	logistics: AccountTile({
 		account: "logistics",
-		class: TILE_SELECTED_CLASS
+		className: TILE_SELECTED_CLASS
 	})
 };
 

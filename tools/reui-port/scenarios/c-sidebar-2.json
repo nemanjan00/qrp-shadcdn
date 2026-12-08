@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[data-slot=sidebar-trigger]" },
+	{ "do": "click", "selector": "[data-slot=sidebar-trigger]" },
+	{ "do": "click", "selector": "[data-slot=sidebar-rail]" }
+]

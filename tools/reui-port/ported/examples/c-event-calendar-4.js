@@ -1,7 +1,7 @@
 // Ported from ReUI's c-event-calendar-4 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Button, Card, CardContent } from "@nemanjan00/qrp-shadcdn";
-import { EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui";
+import { createEventCalendar, EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui";
 import { Code, Compass, Flag, Megaphone, Palette, Plus } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 import { addDays, startOfDay, startOfWeek } from "date-fns";
@@ -100,17 +100,26 @@ function renderTooltip({
 }
 export default function Pattern() {
 	const events = buildEvents(new Date());
-	const apiRef = { current: null };
-	const counter = { current: 0 };
+	const ids = { next: 0 };
+	// The calendar instance up front: its `api` drives the toolbar buttons.
+	const calendar = createEventCalendar({
+		defaultEvents: events,
+		defaultView: "month",
+		weekStartsOn: 1,
+		interactions: {
+			drag: true,
+			resize: true,
+			selectSlot: false
+		}
+	});
+	const { api } = calendar;
 
 	// Add a multi-day design project starting today and jump to it - a minimal
 	// stand-in for a real "new project" flow.
 	const addProject = () => {
-		const api = apiRef.current;
-		if (!api) return;
 		const start = startOfDay(new Date());
 		api.addEvent({
-			id: `project-${counter.current++}`,
+			id: `project-${ids.next++}`,
 			title: "New project",
 			start,
 			end: addDays(start, 3),
@@ -125,11 +134,9 @@ export default function Pattern() {
 
 	// Add a single-day product milestone today.
 	const addMilestone = () => {
-		const api = apiRef.current;
-		if (!api) return;
 		const start = startOfDay(new Date());
 		api.addEvent({
-			id: `milestone-${counter.current++}`,
+			id: `milestone-${ids.next++}`,
 			title: "Milestone",
 			start,
 			end: addDays(start, 1),
@@ -146,23 +153,15 @@ export default function Pattern() {
 	}, Card({
 		class: "w-full py-0"
 	}, CardContent({
-		// flex flex-col gap-3: ReUI's (base-vega) CardContent stacks its children
+		// flex flex-col gap-3: ReUI's (radix-vega) CardContent stacks its children
 		// with that gap; qrp-shadcdn's new-york one does not.
 		class: "p-0 flex flex-col gap-3"
 	}, EventCalendar({
-		defaultEvents: events,
-		defaultView: "month",
-		weekStartsOn: 1,
-		apiRef: apiRef,
+		calendar,
 		renderEvent: renderChip,
 		renderEventTooltip: renderTooltip,
 		eventTooltip: {
 			side: "top"
-		},
-		interactions: {
-			drag: true,
-			resize: true,
-			selectSlot: false
 		},
 		class: "h-[640px] w-full"
 	}, el("div", {

@@ -166,7 +166,11 @@ const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), selec
  */
 const moveFocus = (content) => {
 	const previous = document.activeElement;
-	const target = content.querySelector("[data-autofocus]") || content.querySelector(FOCUSABLE) || content;
+	// The first tabbable node, as Radix's FocusScope picks it: a focusable
+	// node taken out of the Tab order (tabindex="-1", e.g. a calendar's
+	// unselected days or a nav button with nowhere to go) is skipped.
+	const tabbable = Array.from(content.querySelectorAll(FOCUSABLE)).find((node) => node.tabIndex >= 0);
+	const target = content.querySelector("[data-autofocus]") || tabbable || content;
 
 	if(target === content && !content.hasAttribute("tabindex")) {
 		content.setAttribute("tabindex", "-1");

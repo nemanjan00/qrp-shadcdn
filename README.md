@@ -183,6 +183,35 @@ utilities the components use — nothing else. Three ways to go from there:
 — any theme from [ui.shadcn.com/themes](https://ui.shadcn.com/themes) pastes
 straight in. **Dark mode:** add `class="dark"` to `<html>`.
 
+### Looks
+
+new-york is the default. The eight looks of shadcn create and ReUI (vega,
+nova, maia, lyra, mira, luma, sera, rhea) restyle every component and ReUI
+primitive: import the look once, before rendering, and add its theme and
+classes to your Tailwind build (npm + a bundler only).
+
+```js
+import "@nemanjan00/qrp-shadcdn/styles/nova.js";
+```
+
+```css
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@nemanjan00/qrp-shadcdn/theme.css";
+@import "@nemanjan00/qrp-shadcdn/styles/nova.css";   /* tokens, fonts, radius scale */
+@import "@fontsource-variable/geist";                 /* nova's font: npm install it */
+@source "../node_modules/@nemanjan00/qrp-shadcdn/components";
+@source "../node_modules/@nemanjan00/qrp-shadcdn/reui";
+@source "../node_modules/@nemanjan00/qrp-shadcdn/styles/data/nova.js";
+```
+
+The fonts: vega, mira, luma and rhea use Inter, nova Geist, maia Figtree,
+lyra JetBrains Mono, sera Noto Sans with Playfair Display headings. A look
+replaces a component's default classes slot by slot; the `class` you pass
+still wins. `@nemanjan00/qrp-shadcdn/styles` also exports `setStyle`,
+`getStyle` and `lookClasses(data, base, slot, variants)`. How the looks are
+extracted: `tools/styles/README.md`.
+
 ## Usage
 
 Every component is a function with qrp's `el()` signature:
@@ -315,6 +344,18 @@ had it before the dialog opened.
 See [TODO.md](TODO.md) for the full list and status — every component shadcdn
 ships, plus the newer shadcn ones. The demo page (`npm run demo`, then open
 <http://localhost:8000/demo/>) renders each of them.
+
+## Blocks and templates
+
+Copy-in page sections, like shadcn's blocks: all 129 of
+[shadcn/ui's blocks](https://ui.shadcn.com/blocks) ported and checked against
+shadcn's React output (`tools/shadcn-blocks/ported/blocks/`), and 132 of
+qrp-shadcdn's own in [`blocks/`](blocks/README.md) (AI chat, data grids,
+pricing, checkout, settings, kanban, gantt…). `blocks/manifest.json` lists
+them all with registry metadata. Six full-page starters (SaaS dashboard,
+admin CRUD, landing page, auth flow, settings, AI chat) are runnable Vite
+projects in [`templates/`](templates/README.md). None of them ship in the
+npm package: you copy what you use.
 
 ## Development
 

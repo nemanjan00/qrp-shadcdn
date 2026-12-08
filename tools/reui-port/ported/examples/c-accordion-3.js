@@ -19,8 +19,9 @@ export default function Pattern() {
 	return el("div", {
 		class: "mx-auto mb-auto w-full max-w-lg"
 	}, Accordion({
-		multiple: false,
-		defaultValue: ["billing"],
+		type: "single",
+		collapsible: true,
+		defaultValue: "billing",
 		class: "space-y-2 border-0"
 	}, items.map(item => AccordionItem({
 		value: item.value,

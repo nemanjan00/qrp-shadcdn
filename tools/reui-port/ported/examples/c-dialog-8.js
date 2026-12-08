@@ -6,10 +6,10 @@ export default function Pattern() {
 	return el("div", {
 		class: "flex items-center justify-center"
 	}, Dialog(DialogTrigger({
-		render: Button({
-			variant: "outline"
-		})
-	}, "Cookie Preferences"), DialogContent(DialogHeader(DialogTitle("Cookie Preferences"), DialogDescription("You can enable or disable different categories of cookies.")), el("div", {
+		asChild: true
+	}, Button({
+		variant: "outline"
+	}, "Cookie Preferences")), DialogContent(DialogHeader(DialogTitle("Cookie Preferences"), DialogDescription("You can enable or disable different categories of cookies.")), el("div", {
 		class: "space-y-4"
 	}, el("div", {
 		class: "flex items-center justify-between gap-4"

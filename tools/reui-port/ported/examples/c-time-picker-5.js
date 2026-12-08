@@ -3,7 +3,7 @@
 import { el } from "@nemanjan00/qrp";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@nemanjan00/qrp-shadcdn";
 import { TimePicker, TimePickerContent, TimePickerTrigger } from "@nemanjan00/qrp-shadcdn/reui";
-import { Mail } from "lucide";
+import { Mail as LucideMail } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {
 	return el("div", {
@@ -12,7 +12,7 @@ export default function Pattern() {
 		variant: "outline"
 	}, ItemMedia({
 		variant: "icon"
-	}, lucideIcon("mail", Mail, {
+	}, lucideIcon("mail", LucideMail, {
 		"aria-hidden": "true"
 	})), ItemContent(ItemTitle({
 		id: "digest-time-title"

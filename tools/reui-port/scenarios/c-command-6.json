@@ -1,0 +1,4 @@
+[
+	{ "do": "click", "selector": "button >> nth=0" },
+	{ "do": "type", "selector": "[data-slot=command-input]", "text": "sarah" }
+]

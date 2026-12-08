@@ -76,8 +76,9 @@ const COLUMN_PANEL_CLASS = `flex w-(--cascader-column-width) shrink-0 flex-col o
 const FLYOUT_SURFACE_CLASS = "bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 max-h-72 overflow-hidden ring-1 duration-100 ring-foreground/10 rounded-md shadow-md";
 const RETRY_CLASS = "text-foreground hover:bg-accent focus-visible:ring-ring/50 rounded-md px-2 py-0.5 font-medium outline-hidden transition-colors focus-visible:ring-2";
 const COLUMN_RETRY_CLASS = "text-foreground hover:bg-accent focus-visible:ring-ring/50 rounded-md px-1 font-medium outline-hidden transition-colors focus-visible:ring-2";
-// Base UI's ScrollArea parts (stock shadcn slots, so these keep shadcn's classes).
-const SCROLL_VIEWPORT_CLASS = "size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 base-ui-disable-scrollbar";
+// ScrollArea parts (stock shadcn slots, so these keep shadcn's classes; the
+// viewport hides the native bar with `no-scrollbar`, as components/scroll-area does).
+const SCROLL_VIEWPORT_CLASS = "size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 no-scrollbar";
 const SCROLLBAR_CLASS = "flex touch-none p-px transition-colors select-none data-horizontal:h-2.5 data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-2.5 data-vertical:border-l data-vertical:border-l-transparent";
 const SCROLL_THUMB_CLASS = "relative flex-1 rounded-full bg-border";
 // Base UI hides the form value input like this.
@@ -2182,6 +2183,7 @@ export const CascaderTrigger = (...args) => {
 			"aria-haspopup": "dialog",
 			"aria-expanded": () => String(cascader.isOpen()),
 			"aria-controls": () => (cascader.isOpen() && cascader.parts.content ? cascader.parts.content.id : null),
+			"data-popup-open": () => (cascader.isOpen() ? "" : null),
 			"data-placeholder": () => (cascader.selectedValues().length ? null : ""),
 			"aria-invalid": () => (cascader.invalid() ? "true" : null),
 			"data-invalid": () => (cascader.invalid() ? "" : null),
@@ -2788,6 +2790,7 @@ export const CascaderInput = (...args) => {
 			"aria-autocomplete": "list",
 			"aria-expanded": () => String(cascader.isOpen() || cascader.inline),
 			"aria-haspopup": cascader.mode === "tree" ? "tree" : "listbox",
+			"data-popup-open": () => (cascader.isOpen() ? "" : null),
 			"aria-controls": () => (cascader.isOpen() || cascader.inline ? listIdFor(cascader) : null),
 			"aria-describedby": [own["aria-describedby"], hintId].filter(Boolean).join(" "),
 			"aria-activedescendant": () => activeDescendant(cascader),

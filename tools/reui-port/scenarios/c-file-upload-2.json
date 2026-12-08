@@ -1,0 +1,6 @@
+[
+	{ "do": "upload", "selector": "input[type=file]", "files": [{ "name": "avatar.png", "mimeType": "image/png", "size": 2048 }] },
+	{ "do": "upload", "selector": "input[type=file]", "files": [{ "name": "huge.png", "mimeType": "image/png", "size": 3145728 }] },
+	{ "do": "upload", "selector": "input[type=file]", "files": [{ "name": "photo.jpg", "mimeType": "image/jpeg", "size": 4096 }] },
+	{ "do": "click", "selector": "[aria-label='Remove avatar']" }
+]

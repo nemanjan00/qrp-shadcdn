@@ -1,0 +1,11 @@
+node_modules/
+reference/node_modules/
+reference/dist/
+host/dist/
+# Fetched from ui.shadcn.com by `npm run fetch`: MIT, but regenerated, not tracked
+# (reference/LICENSE-SHADCN.md keeps the notice).
+reference/src/blocks/
+reference/src/components/ui/
+reference/src/hooks/
+snapshots/
+reference/src/fetched-classes.css

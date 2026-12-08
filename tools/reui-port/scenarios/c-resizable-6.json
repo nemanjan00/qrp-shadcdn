@@ -1,0 +1,5 @@
+[
+	{ "do": "focus", "selector": "[data-slot=resizable-handle] >> nth=0" },
+	{ "do": "press", "key": "End" },
+	{ "do": "press", "key": "Home" }
+]

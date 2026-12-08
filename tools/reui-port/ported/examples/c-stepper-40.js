@@ -1,5 +1,5 @@
 // Ported from ReUI's c-stepper-40 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
-import { el, state } from "@nemanjan00/qrp";
+import { el, state, when } from "@nemanjan00/qrp";
 import { Button, Separator } from "@nemanjan00/qrp-shadcdn";
 import { Frame, FramePanel, Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
 import { Check, CheckSquare, ClockCheck, FileText, Lightbulb, Target, Workflow } from "lucide";
@@ -55,8 +55,6 @@ export default function Pattern() {
 	const s = state({
 		current: 3
 	});
-	const prevRef = { current: null };
-	const nextRef = { current: null };
 	// One past the last step marks every step complete. No tab is selected
 	// then, so the last one keeps the tablist's tab stop.
 	const allDone = () => s.current > steps.length;
@@ -64,9 +62,21 @@ export default function Pattern() {
 		s.current = step;
 		// The pressed button disables itself at either end, so focus moves to
 		// its partner.
-		if (step === 1) nextRef.current?.focus();
-		if (step > steps.length) prevRef.current?.focus();
+		if (step === 1) nextButton.focus();
+		if (step > steps.length) prevButton.focus();
 	}
+	const prevButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => s.current === 1,
+		onclick: () => goTo(s.current - 1)
+	}, "Previous");
+	const nextButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: allDone,
+		onclick: () => goTo(s.current + 1)
+	}, "Next");
 	return el("div", {
 		class: "@container mx-auto w-full max-w-lg"
 	}, Stepper({
@@ -102,14 +112,14 @@ export default function Pattern() {
 			class: "text-muted-foreground hover:bg-muted/50 data-[state=active]:bg-muted/50 data-[state=completed]:text-foreground w-full gap-2 rounded-[calc(var(--frame-panel-radius)-3px)] border-transparent bg-transparent shadow-none data-[state=active]:border-(--frame-panel-border-color) data-[state=active]:text-blue-500"
 		}, item.icon, StepperTitle({
 			class: "min-w-0 flex-1 truncate leading-5"
-		}, item.title), () => step < s.current && el("span", {
+		}, item.title), when(() => step < s.current, () => el("span", {
 			class: "sr-only"
-		}, ", completed"), StepperIndicator({
+		}, ", completed")), StepperIndicator({
 			class: "data-[state=completed]:bg-success size-3.5 not-data-[state=completed]:hidden data-[state=completed]:text-white"
-		}), () => step === s.current && el("span", {
+		}), when(() => step === s.current, () => el("span", {
 			"aria-hidden": "true",
 			class: "pointer-events-none absolute start-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-e-full bg-blue-500"
-		})));
+		}))));
 	}))), Separator({
 		"aria-hidden": "true",
 		class: "@md:hidden"
@@ -137,15 +147,5 @@ export default function Pattern() {
 		class: "text-muted-foreground text-sm text-pretty"
 	}, "Approved and summarized, with every step done."))), el("div", {
 		class: "flex justify-start gap-2"
-	}, prevRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => s.current === 1,
-		onclick: () => goTo(s.current - 1)
-	}, "Previous"), nextRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: allDone,
-		onclick: () => goTo(s.current + 1)
-	}, "Next")))));
+	}, prevButton, nextButton))));
 }

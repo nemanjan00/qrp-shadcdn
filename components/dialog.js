@@ -38,6 +38,53 @@ const labelBy = (content, name) => {
 };
 
 /**
+ * Radix's FocusScope selects a text input's contents when it auto-focuses it on
+ * open, so typing replaces the value; the focus trap only focuses. An input
+ * that asks for focus itself (`autofocus`, React's autoFocus) already has it
+ * when the scope mounts, so Radix leaves its text alone: typing appends.
+ *
+ * @param {Element} content
+ */
+const selectAutoFocused = (content) => {
+	const active = document.activeElement;
+	const ownFocus = active instanceof Element && (active.hasAttribute("autofocus") || active.hasAttribute("data-autofocus"));
+
+	if(active instanceof HTMLInputElement && content.contains(active) && !ownFocus && typeof active.select === "function") {
+		active.select();
+	}
+};
+
+const TABBABLE = "button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+
+/**
+ * Radix's FocusScope never auto-focuses a link on open (`removeLinks`): it
+ * takes the first tabbable node that is not an `<a>`, else the content. The
+ * focus trap takes the first tabbable of any kind, so a dialog whose content
+ * starts with a nav list (shadcn's sidebar-13 settings dialog) moves focus on.
+ *
+ * @param {Element} content
+ */
+const skipAutoFocusedLink = (content) => {
+	const active = document.activeElement;
+
+	if(!(active instanceof Element) || active.tagName !== "A" || !content.contains(active) || active.hasAttribute("autofocus") || active.hasAttribute("data-autofocus")) {
+		return;
+	}
+
+	const focused = Array.from(content.querySelectorAll(TABBABLE))
+		.filter((node) => node.tagName !== "A" && node.tabIndex >= 0)
+		.some((node) => {
+			node.focus({ preventScroll: true });
+
+			return document.activeElement === node;
+		});
+
+	if(!focused) {
+		content.focus({ preventScroll: true });
+	}
+};
+
+/**
  * Build a modal root (Dialog, Sheet, AlertDialog, Drawer).
  *
  * @param {string} name slot prefix: "dialog", "sheet", …
@@ -52,11 +99,17 @@ export const modalRoot = (name, options = {}) => (...args) => {
 	const open = openState(props);
 	const { fragment, content } = splitContent(children, `${name}-content`);
 	const triggers = withRole(fragment, `${name}-trigger`);
+	// `modal: false` (Radix): no overlay, no focus trap, the page stays live.
+	const modal = props.modal !== false;
 
 	if(content) {
 		content.id = content.id || uid(name);
 		content.setAttribute("role", options.role || "dialog");
-		content.setAttribute("aria-modal", "true");
+
+		if(modal) {
+			content.setAttribute("aria-modal", "true");
+		}
+
 		content.setAttribute("tabindex", "-1");
 		labelBy(content, name);
 
@@ -96,19 +149,57 @@ export const modalRoot = (name, options = {}) => (...args) => {
 	if(content) {
 		layerWhen(open, () => ({
 			content,
-			extras: [el("div", { "data-slot": `${name}-overlay`, class: OVERLAY })],
+			extras: modal ? [el("div", { "data-slot": `${name}-overlay`, class: OVERLAY })] : [],
 			inside: triggers,
-			modal: true,
+			modal,
+			focus: true,
 			outside: options.outside !== false
 		}));
+
+		effect(() => {
+			if(open.get()) {
+				queueMicrotask(() => {
+					if(modal) {
+						skipAutoFocusedLink(content);
+					}
+
+					selectAutoFocused(content);
+				});
+			}
+		});
 	}
 
 	return fragment;
 };
 
 export const Dialog = modalRoot("dialog");
-export const DialogTrigger = roleMarker("dialog-trigger");
-export const DialogClose = roleMarker("dialog-close");
+
+/**
+ * A role marker that also takes Radix's `asChild` flag: the single element
+ * child is always the part (the default here), and `asChild: true` adds Radix's
+ * prop merge, where the child takes the part's `data-slot`.
+ *
+ * @param {string} role e.g. "dialog-trigger"
+ * @returns {Function} (props?, ...children) => Element
+ */
+const slottedMarker = (role) => {
+	const mark = roleMarker(role);
+
+	return (...args) => {
+		const { props, children } = parseArgs(args);
+		const [own, rest] = pick(props, ["asChild"]);
+		const node = mark(rest, ...children);
+
+		if(own.asChild && node.getAttribute("data-qs-role") === role) {
+			node.setAttribute("data-slot", role);
+		}
+
+		return node;
+	};
+};
+
+export const DialogTrigger = slottedMarker("dialog-trigger");
+export const DialogClose = slottedMarker("dialog-close");
 
 /** The close "X" every modal content renders unless `showCloseButton: false`. */
 export const closeX = (name, classes) => el("button", {

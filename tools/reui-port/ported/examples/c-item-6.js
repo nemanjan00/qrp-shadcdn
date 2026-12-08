@@ -3,7 +3,7 @@
 import { el } from "@nemanjan00/qrp";
 import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@nemanjan00/qrp-shadcdn";
 import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
-import { FileSpreadsheet, FileText, Image } from "lucide";
+import { FileSpreadsheet as LucideFileSpreadsheet, FileText as LucideFileText, Image as LucideImage } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {
 	return el("div", {
@@ -13,7 +13,7 @@ export default function Pattern() {
 		size: "xs"
 	}, ItemMedia({
 		variant: "icon"
-	}, lucideIcon("file-text", FileText, {})), ItemContent(ItemTitle("Quarterly Report.pdf"), ItemDescription("2.4 MB · Updated 2 hours ago")), ItemActions(Badge({
+	}, lucideIcon("file-text", LucideFileText, {})), ItemContent(ItemTitle("Quarterly Report.pdf"), ItemDescription("2.4 MB · Updated 2 hours ago")), ItemActions(Badge({
 		variant: "success-light",
 		size: "sm"
 	}, "Final"), Button({
@@ -25,7 +25,7 @@ export default function Pattern() {
 		size: "xs"
 	}, ItemMedia({
 		variant: "icon"
-	}, lucideIcon("file-spreadsheet", FileSpreadsheet, {})), ItemContent(ItemTitle("Budget 2025.xlsx"), ItemDescription("856 KB · Updated yesterday")), ItemActions(Badge({
+	}, lucideIcon("file-spreadsheet", LucideFileSpreadsheet, {})), ItemContent(ItemTitle("Budget 2025.xlsx"), ItemDescription("856 KB · Updated yesterday")), ItemActions(Badge({
 		variant: "warning-light",
 		size: "sm"
 	}, "Draft"), Button({
@@ -37,7 +37,7 @@ export default function Pattern() {
 		size: "xs"
 	}, ItemMedia({
 		variant: "icon"
-	}, lucideIcon("image", Image, {})), ItemContent(ItemTitle("Hero Banner.png"), ItemDescription("4.1 MB · Updated 3 days ago")), ItemActions(Badge({
+	}, lucideIcon("image", LucideImage, {})), ItemContent(ItemTitle("Hero Banner.png"), ItemDescription("4.1 MB · Updated 3 days ago")), ItemActions(Badge({
 		variant: "info-light",
 		size: "sm"
 	}, "Review"), Button({

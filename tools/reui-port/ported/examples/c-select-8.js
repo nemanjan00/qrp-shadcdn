@@ -25,12 +25,12 @@ export default function Pattern() {
 		class: "max-w-xs"
 	}, FieldLabel({
 		for: "select-fruit"
-	}, "Favorite Fruit"), Select({
-		items: items
-	}, SelectTrigger({
+	}, "Favorite Fruit"), Select(SelectTrigger({
 		id: "select-fruit"
-	}, SelectValue()), SelectContent({
-		alignItemWithTrigger: false
+	}, SelectValue({
+		placeholder: "Select a fruit"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(items.map(item => SelectItem({
 		value: item.value
 	}, item.label))))), FieldDescription("Choose your favorite fruit from the list."));

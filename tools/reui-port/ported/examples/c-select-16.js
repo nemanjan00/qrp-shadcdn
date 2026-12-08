@@ -23,14 +23,15 @@ export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
 	}, Select({
-		defaultValue: accessLevels[1],
-		items: accessLevels
+		defaultValue: accessLevels[1].value
 	}, SelectTrigger({
 		class: "w-[240px] [&_small]:hidden"
-	}, SelectValue(item => item?.label)), SelectContent({
-		alignItemWithTrigger: false
+	}, SelectValue({
+		placeholder: "Select access level"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(accessLevels.map(level => SelectItem({
-		value: level,
+		value: level.value,
 		class: "[&_svg]:text-primary"
 	}, el("span", {
 		class: "flex flex-col items-start gap-px"

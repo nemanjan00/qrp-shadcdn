@@ -27,21 +27,13 @@ export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
 	}, Select({
-		defaultValue: members[0],
-		items: members
-	}, SelectTrigger(SelectValue(item => el("span", {
-		class: "flex items-center gap-2"
-	}, Avatar({
-		class: "size-5"
-	}, AvatarImage({
-		src: item?.avatar,
-		alt: item?.label
-	}), AvatarFallback({
-		class: "text-[10px]"
-	}, item?.initials)), el("span", {}, item?.label)))), SelectContent({
-		alignItemWithTrigger: false
+		defaultValue: members[0].value
+	}, SelectTrigger(SelectValue({
+		placeholder: "Select member"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(SelectLabel("Assign to"), members.map(member => SelectItem({
-		value: member
+		value: member.value
 	}, el("span", {
 		class: "flex items-center gap-2"
 	}, Avatar({

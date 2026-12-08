@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "[aria-haspopup=dialog]" },
+	{ "do": "click", "selector": "button[aria-label=\"Next step\"]" },
+	{ "do": "click", "selector": "button[aria-label=\"Next step\"]" },
+	{ "do": "click", "selector": "button[aria-label=\"Previous step\"]" },
+	{ "do": "press", "key": "Escape" }
+]

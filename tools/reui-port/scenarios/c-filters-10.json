@@ -10,7 +10,6 @@
 	{ "do": "press", "key": "Home" },
 	{ "do": "press", "key": "End" },
 	{ "do": "press", "key": "ArrowUp" },
-	{ "do": "press", "key": "Escape" },
 	{ "do": "press", "key": "ArrowLeft" },
 	{ "do": "press", "key": "Alt+ArrowDown" },
 	{ "do": "drag", "selector": "[data-filter-cell=drag] >> nth=2", "to": "[data-slot=filters-advanced-footer]" },

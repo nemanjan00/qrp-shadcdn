@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[data-slot=accordion-trigger] >> nth=1" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "click", "selector": "[data-slot=accordion-trigger] >> nth=0" }
+]

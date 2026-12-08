@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "button#notif-sms" },
+	{ "do": "click", "selector": "button#notif-push" },
+	{ "do": "click", "selector": "button#notif-updates" },
+	{ "do": "focus", "selector": "button#notif-comments" },
+	{ "do": "press", "key": "Space" }
+]

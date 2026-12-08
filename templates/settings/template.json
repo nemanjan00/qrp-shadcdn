@@ -1,0 +1,7 @@
+{
+	"name": "settings",
+	"title": "Settings",
+	"description": "A settings area with side navigation: profile, workspace, appearance, notifications and working hours, billing with API limits, and team roles.",
+	"screenshot": "templates/settings/screenshot.png",
+	"categories": ["settings", "account"]
+}

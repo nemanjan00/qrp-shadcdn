@@ -133,15 +133,11 @@ export default function Pattern() {
 		defaultOpen: true
 	}, TraceCollapsibleTrigger(TraceLine({
 		status: () => running() ? "running" : failed() ? "error" : undefined
-	}, TraceIcon(lucideIcon("workflow", Workflow, {})), TraceTitle(summary))), TraceCollapsibleContent({
-		keepMounted: true
-	}, Trace(AGENTS.map(agent => {
+	}, TraceIcon(lucideIcon("workflow", Workflow, {})), TraceTitle(summary))), TraceCollapsibleContent(Trace(AGENTS.map(agent => {
 		const agentState = () => s.states[agent.id];
 		return TraceCollapsible(TraceCollapsibleTrigger(TraceLine({
 			status: () => agentState() === "running" ? "running" : agentState() === "failed" ? "error" : undefined
-		}, TraceIcon(lucideIcon("bot", Bot, {})), TraceTitle(() => agent.title[agentState()]), TraceDescription(() => agent.calls[agentState()].length, " calls"))), TraceCollapsibleContent({
-			keepMounted: true
-		}, el("div", {
+		}, TraceIcon(lucideIcon("bot", Bot, {})), TraceTitle(() => agent.title[agentState()]), TraceDescription(() => agent.calls[agentState()].length, " calls"))), TraceCollapsibleContent(el("div", {
 			class: "flex flex-col gap-2"
 		}, Trace(list(() => agent.calls[agentState()], call => call.title, call => call.output ? TraceCollapsible({
 			defaultOpen: true

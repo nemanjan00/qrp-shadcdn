@@ -1,0 +1,6 @@
+[
+	{ "do": "focus", "selector": "[role=slider]" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "PageUp" },
+	{ "do": "press", "key": "Home" }
+]

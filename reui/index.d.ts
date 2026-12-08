@@ -31,3 +31,4 @@ export * from "./gantt.js";
 export * from "./event-calendar.js";
 export * from "./filters.js";
 export * from "./cascader.js";
+export * from "./data-grid-cell-selection.js";

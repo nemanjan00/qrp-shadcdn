@@ -18,12 +18,12 @@ const items = [{
 export default function Pattern() {
 	return el("div", {
 		class: "flex w-full max-w-xs items-center gap-2"
-	}, Select({
-		items: items
-	}, SelectTrigger({
+	}, Select(SelectTrigger({
 		class: "grow"
-	}, SelectValue()), SelectContent({
-		alignItemWithTrigger: false
+	}, SelectValue({
+		placeholder: "Select a fruit"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(items.map(item => SelectItem({
 		value: item.value
 	}, item.label))))), Button("Submit"));

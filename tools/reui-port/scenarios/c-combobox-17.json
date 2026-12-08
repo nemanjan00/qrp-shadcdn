@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "button >> text=Open Dialog" },
+	{ "do": "click", "selector": "[role=dialog] input[role=combobox]" },
+	{ "do": "type", "selector": "[role=dialog] input[role=combobox]", "text": "re" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[role=dialog] button >> text=Cancel" }
+]

@@ -23,6 +23,7 @@ import { el, effect, state, untracked, list, onDispose } from "@nemanjan00/qrp";
 import { parseArgs, pick, part, variants, cn, controllable, uid, read, fragmentOf } from "../utils/index.js";
 import { openLayer, openState } from "../utils/layer.js";
 import { XIcon, ChevronsUpDownIcon } from "../icons/index.js";
+import { ScrollArea } from "../components/scroll-area.js";
 
 const ITEM = "[data-slot=autocomplete-item]";
 const VISUALLY_HIDDEN = "clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0px; padding: 0px; width: 1px; height: 1px; margin: -1px; position: absolute;";
@@ -37,7 +38,6 @@ const itemValues = new WeakMap();
 const renderers = new WeakMap();
 const emptyChildren = new WeakMap();
 const placements = new WeakMap();
-const scrollResets = new WeakMap();
 
 export const autocompleteInputVariants = variants(
 	"outline-none flex w-full text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 [[readonly]]:bg-muted/80 [[readonly]]:cursor-not-allowed border border-input focus-visible:border-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md bg-transparent dark:bg-input/30 text-sm transition-colors focus-visible:ring-ring/50 focus-visible:ring-3 aria-invalid:ring-3",
@@ -99,101 +99,6 @@ const keyOf = (item, toString) => {
 	}
 
 	return item;
-};
-
-/**
- * A Base UI-shaped scroll area: the viewport holds the content directly, and
- * the vertical scrollbar exists only while the content overflows.
- * TODO(qrp-shadcdn): components/scroll-area.js is Radix-shaped (inner table
- * wrapper, always-mounted scrollbar); a Base UI variant belongs there.
- *
- * @param {object} props `{ class }`
- * @param {...*} children
- * @returns {HTMLElement}
- */
-const scrollArea = (props, ...children) => {
-	const viewport = el("div", {
-		"data-slot": "scroll-area-viewport",
-		tabindex: "-1",
-		class: "size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 base-ui-disable-scrollbar",
-		// Base UI hides the native scrollbar with an injected rule for this class.
-		style: "overflow: scroll; scrollbar-width: none;"
-	}, ...children);
-	const thumb = el("div", { "data-orientation": "vertical", "data-slot": "scroll-area-thumb", class: "relative flex-1 rounded-full bg-border" });
-	const bar = el("div", {
-		"data-orientation": "vertical",
-		"aria-hidden": "true",
-		"data-slot": "scroll-area-scrollbar",
-		class: "flex touch-none p-px transition-colors select-none data-horizontal:h-2.5 data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-2.5 data-vertical:border-l data-vertical:border-l-transparent",
-		style: "position: absolute; touch-action: none; user-select: none; top: 0px; bottom: 0px; inset-inline-end: 0px;"
-	}, thumb);
-	const root = el("div", { role: "presentation", "data-slot": "scroll-area", class: cn("relative", props.class), style: "position: relative;" }, viewport);
-	const flags = ["data-has-overflow-y", "data-overflow-y-start", "data-overflow-y-end"];
-	const mark = (node, on) => flags.forEach((flag, index) => {
-		if(on[index]) {
-			node.setAttribute(flag, "");
-		} else {
-			node.removeAttribute(flag);
-		}
-	});
-
-	const update = () => {
-		// Like Base UI: a hidden (0px) area isn't measured, so it keeps its
-		// last overflow state until it shows again.
-		if(viewport.scrollHeight === 0 && viewport.clientHeight === 0) {
-			return;
-		}
-
-		const range = viewport.scrollHeight - viewport.clientHeight;
-		const overflow = range > 0.5;
-		const on = [overflow, overflow && viewport.scrollTop > 0, overflow && viewport.scrollTop < range - 0.5];
-
-		[root, viewport, bar].forEach((node) => mark(node, on));
-		viewport.setAttribute("tabindex", overflow ? "0" : "-1");
-
-		if(!overflow) {
-			bar.remove();
-			return;
-		}
-
-		if(bar.parentNode !== root) {
-			root.append(bar);
-		}
-
-		const track = bar.clientHeight || viewport.clientHeight;
-		const size = Math.max(16, (viewport.clientHeight / viewport.scrollHeight) * track);
-		const offset = range > 0 ? (viewport.scrollTop / range) * (track - size) : 0;
-
-		thumb.style.height = `${size}px`;
-		thumb.style.flex = "none";
-		thumb.style.transform = `translate3d(0px, ${offset}px, 0px)`;
-	};
-
-	viewport.addEventListener("scroll", update, { passive: true });
-
-	// A popup mounts its scroll area afresh on every open (Base UI): forget the
-	// last state, then measure once laid out.
-	scrollResets.set(root, () => {
-		[root, viewport, bar].forEach((node) => mark(node, [false, false, false]));
-		viewport.setAttribute("tabindex", "-1");
-		bar.remove();
-		requestAnimationFrame(update);
-	});
-
-	const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-
-	if(observer) {
-		observer.observe(viewport);
-		[...viewport.children].forEach((child) => observer.observe(child));
-	}
-
-	onDispose(() => {
-		if(observer) {
-			observer.disconnect();
-		}
-	});
-
-	return root;
 };
 
 /**
@@ -726,8 +631,6 @@ export const Autocomplete = (...args) => {
 			input.before(before);
 		}
 
-		[...portalNode.querySelectorAll("[data-slot=scroll-area]")].forEach((node) => (scrollResets.get(node) || (() => {}))());
-
 		const restore = hideOthers([input, portalNode, before].filter(Boolean));
 		const unnudge = [...popup.querySelectorAll("[role=status]")].map(nudgeLiveRegion);
 
@@ -919,7 +822,7 @@ export const AutocompleteList = (...args) => {
 	}
 
 	// Out of the layout while the list renders nothing (`:empty`).
-	return scrollArea({
+	return ScrollArea({
 		class: cn("size-full min-h-0 has-[[data-slot=autocomplete-list]:empty]:hidden **:data-[slot=scroll-area-viewport]:h-full **:data-[slot=scroll-area-viewport]:overscroll-contain", own.scrollAreaClassName)
 	}, node);
 };

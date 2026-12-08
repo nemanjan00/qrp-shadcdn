@@ -4,15 +4,35 @@
  */
 
 import { el } from "@nemanjan00/qrp";
-import { part, parseArgs, pick, cn } from "../utils/index.js";
+import { part, parseArgs, pick, cn, applyProps } from "../utils/index.js";
 import { ChevronRightIcon, MoreHorizontalIcon } from "../icons/index.js";
 
 export const Breadcrumb = part("nav", "breadcrumb", "", { attrs: { "aria-label": "breadcrumb" } });
 export const BreadcrumbList = part("ol", "breadcrumb-list", "flex flex-wrap items-center gap-1.5 text-sm break-words text-muted-foreground sm:gap-2.5");
 export const BreadcrumbItem = part("li", "breadcrumb-item", "inline-flex items-center gap-1.5");
 
-/** `BreadcrumbLink({ href }, "Home")`; `as` swaps the tag (shadcn's asChild). */
-export const BreadcrumbLink = part("a", "breadcrumb-link", "transition-colors hover:text-foreground");
+const linkClasses = "transition-colors hover:text-foreground";
+const linkPart = part("a", "breadcrumb-link", linkClasses);
+
+/**
+ * `BreadcrumbLink({ href }, "Home")`; `as` swaps the tag. `asChild` makes a
+ * single element child the link (shadcn's asChild): it takes the link's slot,
+ * classes and props, e.g. `BreadcrumbLink({ asChild: true }, Button(…))`.
+ */
+export const BreadcrumbLink = (...args) => {
+	const { props, children } = parseArgs(args);
+	const [own, rest] = pick(props, ["asChild", "class"]);
+	const only = own.asChild && children.length === 1 && children[0] instanceof Element ? children[0] : null;
+
+	if(!only) {
+		return linkPart(Object.assign({}, rest, { class: own.class }), ...children);
+	}
+
+	return applyProps(only, Object.assign({}, rest, {
+		"data-slot": "breadcrumb-link",
+		class: cn(linkClasses, own.class)
+	}));
+};
 
 export const BreadcrumbPage = part("span", "breadcrumb-page", "font-normal text-foreground", {
 	attrs: { role: "link", "aria-disabled": "true", "aria-current": "page" }

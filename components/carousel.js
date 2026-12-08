@@ -7,15 +7,17 @@
  *
  * Swipe / trackpad scrolling snaps natively; buttons and ←/→ move one slide.
  * `setApi(api)` hands back `{ scrollPrev, scrollNext, scrollTo(i), canScrollPrev(),
- * canScrollNext(), selectedScrollSnap(), scrollSnapList(), state }` where `state`
- * is reactive `{ index, count, canPrev, canNext }`.
+ * canScrollNext(), selectedScrollSnap(), scrollSnapList(), on, off, state }` where
+ * `state` is reactive `{ index, count, canPrev, canNext }` and `on(event, fn)` /
+ * `off(event, fn)` follow Embla's events ("select", "scroll", "reInit").
+ * `plugins` are functions `(api) => cleanup?`, e.g. `carouselAutoplay({ delay })`.
  * https://ui.shadcn.com/docs/components/carousel
  */
 
 import { el, state, effect, onDispose } from "@nemanjan00/qrp";
 import { parseArgs, pick, cn, watchTree } from "../utils/index.js";
 import { Button } from "./button.js";
-import { ArrowLeftIcon, ArrowRightIcon } from "../icons/index.js";
+import { ChevronLeftIcon, ChevronRightIcon } from "../icons/index.js";
 
 /** The caller's class per part, so the root can compose orientation defaults
  *  without fighting a user override (shadcn relies on tailwind-merge here). */
@@ -24,7 +26,6 @@ const userClass = new WeakMap();
 const ORIENTED = {
 	horizontal: {
 		track: "-ml-4",
-		trackOverride: /(^|\s)-?m[lx]?-/,
 		item: "pl-4",
 		itemOverride: /(^|\s)p[lx]?-/,
 		previous: "top-1/2 -left-12 -translate-y-1/2",
@@ -41,7 +42,6 @@ const ORIENTED = {
 	},
 	vertical: {
 		track: "-mt-4 flex-col",
-		trackOverride: /(^|\s)-?m[ty]?-/,
 		item: "pt-4",
 		itemOverride: /(^|\s)p[ty]?-/,
 		previous: "-top-12 left-1/2 -translate-x-1/2 rotate-90",
@@ -73,7 +73,8 @@ const classText = (value) => (typeof value === "function" ? value() : value) || 
 export const CarouselContent = (...args) => {
 	const { props, children } = parseArgs(args);
 	const [own, rest] = pick(props, ["class"]);
-	const track = remember(el("div", Object.assign({ "data-slot": "carousel-track", class: "flex" }, rest), ...children), own.class);
+	// The track has no slot of its own (shadcn's markup); qrp's role marker finds it.
+	const track = remember(el("div", Object.assign({ "data-qs-role": "carousel-track", class: "flex" }, rest), ...children), own.class);
 
 	return el("div", { "data-slot": "carousel-content", class: "overflow-hidden" }, track);
 };
@@ -97,13 +98,14 @@ const navButton = (slot, label, icon) => (...args) => {
 
 	return remember(Button(Object.assign({ "data-slot": slot }, rest, {
 		variant: own.variant || "outline",
-		size: own.size || "icon",
+		// "icon-sm" as in current shadcn; `size-8` keeps the 32px round button.
+		size: own.size || "icon-sm",
 		class: cn("absolute size-8 rounded-full", own.class)
 	}), ...(children.length ? children : [icon(), el("span", { class: "sr-only" }, label)])), own.class);
 };
 
-export const CarouselPrevious = navButton("carousel-previous", "Previous slide", ArrowLeftIcon);
-export const CarouselNext = navButton("carousel-next", "Next slide", ArrowRightIcon);
+export const CarouselPrevious = navButton("carousel-previous", "Previous slide", ChevronLeftIcon);
+export const CarouselNext = navButton("carousel-next", "Next slide", ChevronRightIcon);
 
 /**
  * `Carousel(props, ...parts)`.
@@ -120,18 +122,19 @@ export const Carousel = (...args) => {
 	const opts = own.opts || {};
 	const orientation = own.orientation || (opts.axis === "y" ? "vertical" : "horizontal");
 	const axis = ORIENTED[orientation];
+	// TODO(qrp-shadcdn): Embla (shadcn's engine) defaults to "center" with
+	// trimmed snaps; "start" stays the default until snaps are de-duplicated.
 	const align = opts.align || "start";
 	const live = state({ index: 0, count: 0, canPrev: false, canNext: false });
 
 	const root = el("div", Object.assign({
 		"data-slot": "carousel",
-		"data-orientation": orientation,
 		role: "region",
 		"aria-roledescription": "carousel"
 	}, rest, { class: cn("relative", own.class) }), ...children);
 
 	const viewport = root.querySelector("[data-slot=carousel-content]");
-	const track = root.querySelector("[data-slot=carousel-track]");
+	const track = root.querySelector("[data-qs-role=carousel-track]");
 	const previous = root.querySelector("[data-slot=carousel-previous]");
 	const next = root.querySelector("[data-slot=carousel-next]");
 
@@ -140,7 +143,9 @@ export const Carousel = (...args) => {
 	}
 
 	viewport.className = axis.viewport;
-	track.className = cn("flex", axis.trackOverride.test(classText(userOf(track))) ? null : axis.track, classText(userOf(track)));
+	// cn lets a caller's margin (-mt-1) replace the default gutter while the
+	// vertical axis keeps flex-col.
+	track.className = cn("flex", axis.track, classText(userOf(track)));
 
 	if(previous) {
 		previous.classList.add(...axis.previous.split(" "));
@@ -149,6 +154,18 @@ export const Carousel = (...args) => {
 	if(next) {
 		next.classList.add(...axis.next.split(" "));
 	}
+
+	// Embla-style events: "select" when the selected snap changes, "scroll",
+	// and "reInit" when the slide count changes.
+	const listeners = { select: new Set(), scroll: new Set(), reInit: new Set() };
+	const api = {};
+	const emit = (event) => [...(listeners[event] || [])].forEach((fn) => fn(api, event));
+	const select = (index) => {
+		if(live.index !== index) {
+			live.index = index;
+			emit("select");
+		}
+	};
 
 	const items = () => [...track.children].filter((node) => node.getAttribute("data-slot") === "carousel-item");
 
@@ -169,12 +186,23 @@ export const Carousel = (...args) => {
 
 	const snaps = () => items().map(snapOf);
 
+	// The snap a programmatic smooth scroll is heading to: it stays selected
+	// while the viewport passes the snaps in between (Embla selects the target
+	// at once), until the scroll arrives or the user takes over.
+	let heading = null;
+
 	const sync = () => {
 		const list = items();
 		const positions = snaps();
 		const at = viewport[axis.scroll];
 		const max = viewport[axis.scrollSize] - viewport[axis.client];
-		const index = positions.reduce((best, position, i) => (Math.abs(position - at) < Math.abs(positions[best] - at) ? i : best), 0);
+		const nearest = positions.reduce((best, position, i) => (Math.abs(position - at) < Math.abs(positions[best] - at) ? i : best), 0);
+
+		if(heading !== null && (heading >= positions.length || Math.abs(positions[heading] - at) < 1)) {
+			heading = null;
+		}
+
+		const index = heading === null ? nearest : heading;
 
 		// Snap to the content box, not the padded gutter, so native swipes land
 		// exactly where the buttons do.
@@ -187,10 +215,16 @@ export const Carousel = (...args) => {
 			}
 		});
 
+		const recount = live.count !== list.length && live.count !== 0;
+
 		live.count = list.length;
-		live.index = list.length === 0 ? 0 : index;
+		select(list.length === 0 ? 0 : index);
 		live.canPrev = Boolean(opts.loop) || at > 1;
 		live.canNext = Boolean(opts.loop) || at < max - 1;
+
+		if(recount) {
+			emit("reInit");
+		}
 	};
 
 	const scrollTo = (index, jump) => {
@@ -202,8 +236,9 @@ export const Carousel = (...args) => {
 
 		const target = ((index % positions.length) + positions.length) % positions.length;
 
+		heading = jump ? null : target;
 		viewport.scrollTo({ [axis.start]: positions[target], behavior: jump ? "auto" : "smooth" });
-		live.index = target;
+		select(target);
 	};
 
 	const scrollPrev = () => {
@@ -258,37 +293,140 @@ export const Carousel = (...args) => {
 
 	let frame = 0;
 	const onScroll = () => {
+		emit("scroll");
 		cancelAnimationFrame(frame);
 		frame = requestAnimationFrame(sync);
 	};
 
+	const onResize = () => {
+		cancelAnimationFrame(frame);
+		frame = requestAnimationFrame(sync);
+	};
+
+	const release = () => {
+		heading = null;
+	};
+
 	viewport.addEventListener("scroll", onScroll, { passive: true });
-	window.addEventListener("resize", onScroll);
+	viewport.addEventListener("scrollend", release);
+	viewport.addEventListener("wheel", release, { passive: true });
+	viewport.addEventListener("pointerdown", release);
+	viewport.addEventListener("touchstart", release, { passive: true });
+	window.addEventListener("resize", onResize);
 
 	const stopWatching = watchTree(track, sync);
 
 	onDispose(() => {
 		cancelAnimationFrame(frame);
-		window.removeEventListener("resize", onScroll);
+		window.removeEventListener("resize", onResize);
 		stopWatching();
 	});
 
 	// Measurements need layout: resync once the carousel is in the document.
 	requestAnimationFrame(sync);
 
+	Object.assign(api, {
+		scrollPrev,
+		scrollNext,
+		scrollTo,
+		canScrollPrev: () => live.canPrev,
+		canScrollNext: () => live.canNext,
+		selectedScrollSnap: () => live.index,
+		scrollSnapList: snaps,
+		on: (event, fn) => {
+			if(listeners[event]) {
+				listeners[event].add(fn);
+			}
+
+			return api;
+		},
+		off: (event, fn) => {
+			if(listeners[event]) {
+				listeners[event].delete(fn);
+			}
+
+			return api;
+		},
+		state: live,
+		root
+	});
+
+	const cleanups = (own.plugins || []).filter((plugin) => typeof plugin === "function").map((plugin) => plugin(api));
+
+	onDispose(() => cleanups.forEach((cleanup) => typeof cleanup === "function" && cleanup()));
+
 	if(own.setApi) {
-		own.setApi({
-			scrollPrev,
-			scrollNext,
-			scrollTo,
-			canScrollPrev: () => live.canPrev,
-			canScrollNext: () => live.canNext,
-			selectedScrollSnap: () => live.index,
-			scrollSnapList: snaps,
-			state: live,
-			root
-		});
+		own.setApi(api);
 	}
 
 	return root;
+};
+
+/**
+ * Carousel plugin that advances one slide every `delay` ms (Embla's Autoplay).
+ *
+ *   Carousel({ plugins: [carouselAutoplay({ delay: 2000 })] }, …)
+ *
+ * @param {object} [options]
+ * @param {number} [options.delay] ms per slide (default 4000)
+ * @param {boolean} [options.stopOnInteraction] stop for good once the user presses the carousel (default true)
+ * @param {boolean} [options.stopOnMouseEnter] pause while hovered (default false)
+ * @param {boolean} [options.stopOnLastSnap] stop at the last slide instead of wrapping (default false)
+ * @returns {Function} plugin `(api) => cleanup`
+ */
+export const carouselAutoplay = (options = {}) => (api) => {
+	const delay = options.delay === undefined ? 4000 : options.delay;
+	const stopOnInteraction = options.stopOnInteraction !== false;
+	let timer = 0;
+	let stopped = false;
+
+	const stop = () => {
+		clearTimeout(timer);
+		timer = 0;
+	};
+
+	const play = () => {
+		stop();
+
+		if(stopped) {
+			return;
+		}
+
+		timer = setTimeout(() => {
+			if(api.canScrollNext()) {
+				api.scrollNext();
+			} else if(options.stopOnLastSnap) {
+				stopped = true;
+
+				return;
+			} else {
+				api.scrollTo(0);
+			}
+
+			play();
+		}, delay);
+	};
+
+	const onPress = () => {
+		if(stopOnInteraction) {
+			stopped = true;
+			stop();
+		}
+	};
+	const onEnter = () => options.stopOnMouseEnter && stop();
+	const onLeave = () => options.stopOnMouseEnter && play();
+
+	api.root.addEventListener("pointerdown", onPress);
+	api.root.addEventListener("mouseenter", onEnter);
+	api.root.addEventListener("mouseleave", onLeave);
+	api.on("select", play);
+	play();
+
+	return () => {
+		stop();
+		api.off("select", play);
+		api.root.removeEventListener("pointerdown", onPress);
+		api.root.removeEventListener("mouseenter", onEnter);
+		api.root.removeEventListener("mouseleave", onLeave);
+	};
 };

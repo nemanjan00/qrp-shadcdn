@@ -48,6 +48,9 @@ export function formatDateValue(value: DateSelectorValue, i18n?: DateSelectorI18
 
 export interface DateSelectorOptions {
 	value?: DateSelectorValue | (() => DateSelectorValue | undefined);
+	/** Called once on mount and after every change. */
+	onValueChange?: (value: DateSelectorValue) => void;
+	/** ReUI's name for onValueChange (both are called). */
 	onChange?: (value: DateSelectorValue) => void;
 	defaultPeriodType?: DateSelectorPeriodType;
 	defaultFilterType?: DateSelectorFilterType;
@@ -95,7 +98,11 @@ export function createDateSelector(options?: DateSelectorOptions): DateSelectorS
 export interface DateSelectorProps extends BaseProps {
 	/** The value: plain, thunk, or `[state, key]` (written on change). */
 	value?: Controllable<DateSelectorValue | undefined>;
+	/** The initial value when `value` is not given. */
+	defaultValue?: DateSelectorValue;
 	/** Called once on mount and after every change. */
+	onValueChange?: (value: DateSelectorValue) => void;
+	/** ReUI's name for onValueChange (both are called). */
 	onChange?: (value: DateSelectorValue) => void;
 	/** Offer "between". Default true. */
 	allowRange?: boolean;

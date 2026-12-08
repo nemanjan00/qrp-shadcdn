@@ -12,14 +12,27 @@
  * variants (`hover:`, `md:`, `data-[state=open]:` …), so `hover:bg-x` never
  * fights `bg-y`; and a shorthand removes earlier longhands it covers (`p-2`
  * after `px-4` drops it — `px-4` after `p-2` refines it, both stay). Classes it
- * doesn't recognize are always kept.
+ * doesn't recognize are always kept. Arbitrary properties (`[--x:…]`) group
+ * by property name.
  */
 
 const SIZES = "xs|sm|base|lg|xl|[2-9]xl";
+const BORDER_SIDES = ["x", "y", "t", "r", "b", "l", "s", "e"];
+// An arbitrary border width: `[3px]`, `[length:…]`.
+const BORDER_LENGTH = "\\[(length:|(\\d|\\.)[\\d.]*(px|r?em)\\])";
+// A gradient stop position (`to-70%`, `to-[30%]`, `to-[calc(…)]`); any other
+// `from-` / `via-` / `to-` value is a stop color.
+const GRADIENT_POSITION = /^\d+(\.\d+)?%$|^\[(percentage:|length:|(\d|\.)[\d.]*(px|r?em|%|vw|vh|ch)\]|(calc|clamp|min|max)\()/;
+// An arbitrary property, `[--frame-radius:…]` or `[mask-type:…]`: its group is
+// the property name.
+const ARBITRARY_PROPERTY = /^\[(--[\w-]+|[a-z-]+):.+\]$/;
 
-// Ordered: the first matching rule names the group. Patterns are matched
-// against the utility with variants, `!` and a leading `-` stripped.
+// Ordered: the first matching rule names the group. Patterns (a RegExp or a
+// predicate) are matched against the utility with variants, `!` and a leading
+// `-` stripped. Arbitrary properties are grouped before these, by name.
 const RULES = [
+	// line-clamp-* sets display (-webkit-box) and overflow, so it covers both.
+	["line-clamp", /^line-clamp-/],
 	["display", /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|flow-root|list-item|hidden|table|table-row|table-cell)$/],
 	["position", /^(static|fixed|absolute|relative|sticky)$/],
 	["visibility", /^(visible|invisible|collapse)$/],
@@ -43,8 +56,16 @@ const RULES = [
 	["place-items", /^place-items-/],
 	["grid-cols", /^grid-cols-/],
 	["grid-rows", /^grid-rows-/],
-	["col", /^col-(span|start|end)-/],
-	["row", /^row-(span|start|end)-/],
+	// tailwind-merge's col-start-end / col-start / col-end: `col-span-2` sets
+	// grid-column (covering start and end), `col-start-*` only its start, so a
+	// later start or end leaves an earlier span alone (CardAction's
+	// `col-start-2 row-span-2 row-start-1` keeps all three).
+	["col", /^col-(span-|auto$|\[)/],
+	["col-start", /^col-start-/],
+	["col-end", /^col-end-/],
+	["row", /^row-(span-|auto$|\[)/],
+	["row-start", /^row-start-/],
+	["row-end", /^row-end-/],
 	["gap-x", /^gap-x-/],
 	["gap-y", /^gap-y-/],
 	["gap", /^gap-/],
@@ -74,13 +95,21 @@ const RULES = [
 	["tracking", /^tracking-/],
 	["whitespace", /^whitespace-/],
 	["underline", /^(underline|no-underline|line-through|overline)$/],
+	...["from", "via", "to"].flatMap((stop) => [
+		[`gradient-${stop}-pos`, (utility) => utility.startsWith(`${stop}-`) && GRADIENT_POSITION.test(utility.slice(stop.length + 1))],
+		[`gradient-${stop}`, new RegExp(`^${stop}-`)]
+	]),
 	["bg-color", /^bg-(?!(clip|origin|repeat|no-repeat|size|cover|contain|auto|fixed|local|scroll|center|top|bottom|left|right|gradient|linear|radial|conic|none|blend)(-|$))/],
-	["border-w-x", /^border-x(-\d+)?$/], ["border-w-y", /^border-y(-\d+)?$/],
-	["border-w-t", /^border-t(-\d+)?$/], ["border-w-r", /^border-r(-\d+)?$/],
-	["border-w-b", /^border-b(-\d+)?$/], ["border-w-l", /^border-l(-\d+)?$/],
+	// Side widths (`border-s-0`, `border-x-[3px]`) and side colors are their own
+	// groups: `border-input` must not drop a caller's `border-s-0`.
+	...BORDER_SIDES.flatMap((side) => [
+		[`border-w-${side}`, new RegExp(`^border-${side}(-\\d+)?$`)],
+		[`border-w-${side}`, new RegExp(`^border-${side}-${BORDER_LENGTH}`)]
+	]),
 	["border-w", /^border(-\d+)?$/],
 	["border-w", /^border-\[(length:|(\d|\.)[\d.]*(px|r?em)\])/],
 	["border-style", /^border-(solid|dashed|dotted|double|hidden|none)$/],
+	...BORDER_SIDES.map((side) => [`border-color-${side}`, new RegExp(`^border-${side}-`)]),
 	["border-color", /^border-/],
 	["rounded-tl", /^rounded-tl(-|$)/], ["rounded-tr", /^rounded-tr(-|$)/],
 	["rounded-bl", /^rounded-bl(-|$)/], ["rounded-br", /^rounded-br(-|$)/],
@@ -105,6 +134,11 @@ const RULES = [
 // A later shorthand removes these earlier longhands.
 const COVERS = {
 	size: ["w", "h"],
+	col: ["col-start", "col-end"],
+	row: ["row-start", "row-end"],
+	// A font size sets line-height too (Tailwind v4's --text-*--line-height):
+	// tailwind-merge drops an earlier leading-* for a later text-<size>.
+	"font-size": ["leading"],
 	p: ["px", "py", "ps", "pe", "pt", "pr", "pb", "pl"],
 	px: ["ps", "pe", "pr", "pl"],
 	py: ["pt", "pb"],
@@ -116,9 +150,13 @@ const COVERS = {
 	"inset-x": ["right", "left"],
 	"inset-y": ["top", "bottom"],
 	overflow: ["overflow-x", "overflow-y"],
-	"border-w": ["border-w-x", "border-w-y", "border-w-t", "border-w-r", "border-w-b", "border-w-l"],
-	"border-w-x": ["border-w-r", "border-w-l"],
+	"line-clamp": ["display", "overflow"],
+	"border-w": BORDER_SIDES.map((side) => `border-w-${side}`),
+	"border-w-x": ["border-w-r", "border-w-l", "border-w-s", "border-w-e"],
 	"border-w-y": ["border-w-t", "border-w-b"],
+	"border-color": BORDER_SIDES.map((side) => `border-color-${side}`),
+	"border-color-x": ["border-color-r", "border-color-l", "border-color-s", "border-color-e"],
+	"border-color-y": ["border-color-t", "border-color-b"],
 	rounded: ["rounded-t", "rounded-r", "rounded-b", "rounded-l", "rounded-s", "rounded-e",
 		"rounded-tl", "rounded-tr", "rounded-bl", "rounded-br", "rounded-ss", "rounded-se", "rounded-es", "rounded-ee"],
 	"rounded-t": ["rounded-tl", "rounded-tr"],
@@ -152,7 +190,13 @@ const splitVariants = (cls) => {
 
 const groupOf = (utility) => {
 	const bare = utility.replace(/^!|!$/g, "").replace(/^-/, "");
-	const rule = RULES.find(([, pattern]) => pattern.test(bare));
+	const property = ARBITRARY_PROPERTY.exec(bare);
+
+	if(property) {
+		return `[${property[1]}]`;
+	}
+
+	const rule = RULES.find(([, pattern]) => (typeof pattern === "function" ? pattern(bare) : pattern.test(bare)));
 
 	return rule ? rule[0] : null;
 };

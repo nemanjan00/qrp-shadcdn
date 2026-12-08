@@ -19,7 +19,7 @@ export default function Pattern() {
 	}, [FrameHeader({
 		class: "flex grow flex-row items-center justify-between gap-2"
 	}, FrameTitle("Start"), lucideIcon("chevron-right", ChevronRight, {
-		class: "text-muted-foreground size-4 transition-transform duration-200 group-data-open/collapsible:rotate-90"
+		class: "text-muted-foreground size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
 	}))]), CollapsibleContent(FramePanel(el("p", {
 		class: "text-muted-foreground text-sm"
 	}, "Initialize run to answer a user question using uploaded files and the knowledge base; cite sources when relevant.")))));

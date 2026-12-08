@@ -57,45 +57,13 @@ const frameClasses = variants([
 	}
 });
 
-const ARBITRARY_PROPERTY = /^(.*?)\[(--[\w-]+):.*\]$/;
-
-/**
- * Last-wins for arbitrary custom properties (`[--frame-radius:…]`): a later
- * class setting the same property under the same variants drops the earlier,
- * as tailwind-merge does. Frame is built on overriding these (the `dense` and
- * `ghost` variants, a caller's `[--frame-radius:…]`).
- * TODO(merge.js): utils/merge.js should group arbitrary properties by name;
- * then this goes away.
- *
- * @param {string|Function} classes class string or thunk
- * @returns {string|Function}
- */
-const lastPropertyWins = (classes) => {
-	if(typeof classes === "function") {
-		return () => lastPropertyWins(classes());
-	}
-
-	const tokens = classes.split(" ");
-	const keyOf = (token) => {
-		const match = ARBITRARY_PROPERTY.exec(token);
-
-		return match ? match[1] + match[2] : null;
-	};
-
-	return tokens.filter((token, index) => {
-		const key = keyOf(token);
-
-		return !key || !tokens.slice(index + 1).some((later) => keyOf(later) === key);
-	}).join(" ");
-};
-
 /**
  * Frame classes, cva-style: `variant`, `spacing`, `stacked`, `dense`, `class`.
  *
  * @param {object} [props]
  * @returns {string|Function}
  */
-export const frameVariants = (props) => lastPropertyWins(frameClasses(props));
+export const frameVariants = frameClasses;
 
 /**
  * @param {object} [props]
@@ -109,14 +77,14 @@ export const Frame = part("div", "frame", frameVariants, {
 	data: (own) => (own.spacing === undefined ? {} : { "data-spacing": own.spacing })
 });
 
-export const FramePanel = part("div", "frame-panel", (own) => lastPropertyWins(cn(
+export const FramePanel = part("div", "frame-panel", (own) => cn(
 	"relative overflow-hidden rounded-(--frame-panel-radius) border border-(--frame-panel-border-color) bg-(--frame-panel-bg) bg-clip-padding shadow-xs",
 	typeof own.fit === "function" ? () => (read(own.fit) ? "" : "grow") : !own.fit && "grow",
 	"before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--frame-panel-radius)-1px)] before:shadow-black/5",
 	"dark:bg-clip-border dark:before:shadow-white/5",
 	"px-(--frame-panel-px) py-(--frame-panel-py)",
 	own.class
-)), { own: ["fit"] });
+), { own: ["fit"] });
 
 export const FrameHeader = part("header", "frame-panel-header", "flex flex-col gap-(--frame-panel-header-gap) px-(--frame-panel-header-px) py-(--frame-panel-header-py)");
 export const FrameTitle = part("div", "frame-panel-title", "text-sm font-semibold");

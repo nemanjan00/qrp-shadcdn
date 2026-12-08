@@ -1,0 +1,14 @@
+[
+	{
+		"do": "click",
+		"selector": "[role=tab] >> nth=1"
+	},
+	{
+		"do": "click",
+		"selector": "[role=tab] >> nth=0"
+	},
+	{
+		"do": "click",
+		"selector": "[role=checkbox] >> nth=1"
+	}
+]

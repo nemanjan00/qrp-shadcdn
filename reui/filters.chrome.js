@@ -13,7 +13,7 @@ import { el, state, effect, untracked, batch, list, when, scoped, onDispose } fr
 import { parseArgs, cn, read, uid, controllable, variants } from "../utils/index.js";
 import { openLayer } from "../utils/layer.js";
 import { Button } from "../components/button.js";
-import { ButtonGroup, ButtonGroupText } from "../components/button-group.js";
+import { ButtonGroup } from "../components/button-group.js";
 import { PopoverContent } from "../components/popover.js";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "../components/dropdown-menu.js";
 import { Input } from "../components/input.js";
@@ -53,12 +53,15 @@ export const filtersBarVariants = variants("flex flex-wrap items-center", {
 	defaultVariants: { size: "default" }
 });
 
-// The base-vega ButtonGroup a chip IS: the chip owns its slot, so these are
+// The radix-vega ButtonGroup a chip IS: the chip owns its slot, so these are
 // ReUI's classes, compared verbatim.
-const CHIP_CLASS = "flex w-fit items-stretch *:focus-visible:z-10 *:focus-visible:relative [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md has-[>[data-slot=button-group]]:gap-2 [&>[data-slot]~[data-slot]]:rounded-l-none [&>[data-slot]~[data-slot]]:border-l-0 *:data-slot:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-md!";
+const CHIP_CLASS = "group/button-group flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1 [&>*:not(:first-child)]:rounded-l-none [&>*:not(:first-child)]:border-l-0 [&>*:not(:last-child)]:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-md!";
+// radix-vega's ButtonGroupText, which writes no data-slot: a chip's segments
+// are unslotted divs (or the button a popover trigger adopts).
+const GROUP_TEXT_CLASS = "flex items-center gap-2 rounded-md border bg-muted px-2.5 text-sm font-medium shadow-xs [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4";
 
-const SEGMENT_CLASS = "bg-background dark:bg-input/30 cursor-default gap-1.5 px-2.5";
-const TRIGGER_SEGMENT_CLASS = "hover:bg-accent bg-background dark:bg-input/30 cursor-default gap-2 px-2.5";
+const SEGMENT_CLASS = cn(GROUP_TEXT_CLASS, "bg-background dark:bg-input/30 cursor-default gap-1.5");
+const TRIGGER_SEGMENT_CLASS = cn(GROUP_TEXT_CLASS, "hover:bg-accent bg-background dark:bg-input/30 cursor-default");
 const POPOVER_EXTRA = "data-closed:animate-out data-open:animate-in";
 
 /* -------------------------------------------------------------------------- */
@@ -91,10 +94,10 @@ const valuesOf = (value) => {
 };
 
 /**
- * A popup hung off `trigger`, built fresh on each open: what Base UI's
- * Popover does. The trigger wears `aria-expanded`, `aria-haspopup`, and
- * `aria-controls` plus `data-state="open"` only while open. On close focus
- * returns to the trigger unless `restoreFocus()` says otherwise.
+ * A popup hung off `trigger`, built fresh on each open: what Radix's
+ * Popover does. The trigger wears `aria-expanded`, `aria-haspopup`,
+ * `data-state` ("open" or "closed") and `aria-controls` while open. On close
+ * focus returns to the trigger unless `restoreFocus()` says otherwise.
  *
  * @param {object} options
  * @param {HTMLElement} options.trigger
@@ -145,7 +148,7 @@ export const filterPopover = (options) => {
 		scope = null;
 		content = null;
 		trigger.removeAttribute("aria-controls");
-		trigger.removeAttribute("data-state");
+		trigger.setAttribute("data-state", "closed");
 		trigger.setAttribute("aria-expanded", "false");
 
 		closing.close().then(() => {
@@ -176,7 +179,7 @@ export const filterPopover = (options) => {
 			content,
 			inside: [trigger],
 			focus: false,
-			anchor: { reference: trigger, side: "bottom", align: fitAlign(trigger, content, options.align || "start"), sideOffset: 4 },
+			anchor: { reference: trigger, side: "bottom", align: options.align || "start", sideOffset: 4 },
 			onDismiss: () => options.setOpen(false)
 		}));
 
@@ -186,6 +189,7 @@ export const filterPopover = (options) => {
 	};
 
 	trigger.setAttribute("aria-expanded", "false");
+	trigger.setAttribute("data-state", "closed");
 
 	effect(() => {
 		if(options.open()) {
@@ -208,40 +212,6 @@ export const filterPopover = (options) => {
 	return trigger;
 };
 
-/**
- * Floating UI flips the ALIGNMENT when the popup would cross the viewport
- * edge (Base UI does, qrp's `anchored` only shifts), so a start-aligned panel
- * off a trigger near the right edge hangs from the trigger's end instead.
- */
-const fitAlign = (trigger, content, align) => {
-	if(typeof window === "undefined" || !trigger.getBoundingClientRect) {
-		return align;
-	}
-
-	const probe = content.style.cssText;
-
-	content.style.cssText = `${probe};position:fixed;visibility:hidden;left:0;top:0`;
-	document.body.append(content);
-
-	const width = content.getBoundingClientRect().width;
-
-	content.remove();
-	content.style.cssText = probe;
-
-	const rect = trigger.getBoundingClientRect();
-	const room = window.innerWidth;
-
-	if(align === "start" && rect.left + width > room && rect.right - width >= 0) {
-		return "end";
-	}
-
-	if(align === "end" && rect.right - width < 0 && rect.left + width <= room) {
-		return "start";
-	}
-
-	return align;
-};
-
 /** Moves focus to the content's `[data-autofocus]`, else its first input. */
 const FOCUSABLE = "input:not([aria-hidden]):not([type=hidden]), textarea, button:not([disabled]):not([tabindex='-1']), [tabindex='0']";
 
@@ -252,7 +222,7 @@ export const focusInto = (content) => {
 	target.focus({ preventScroll: true });
 };
 
-/** A dropdown menu whose trigger reads like Base UI's: no `aria-controls` or `data-state` while closed. */
+/** A dropdown menu whose trigger has no `aria-controls` while closed. */
 export const filterDropdown = (ctx, options) => {
 	const open = options.open;
 	const trigger = options.trigger;
@@ -276,6 +246,14 @@ export const filterDropdown = (ctx, options) => {
 	const content = DropdownMenuContent({ align: "end", class: cn(FILTER_MENU_CLASS, ctx.menuClassName()) }, ...items);
 
 	trigger.id = trigger.id || uid("filters-menu-trigger");
+	// Radix's DropdownMenuTrigger opens on pointerdown and keeps focus off
+	// itself (the menu takes it), so a pressed kebab never becomes the row's
+	// roving tab stop; focus comes back to it when the menu closes.
+	trigger.addEventListener("pointerdown", (event) => {
+		if(event.button === 0 && !event.ctrlKey && !untracked(open.get)) {
+			event.preventDefault();
+		}
+	}, { capture: true });
 
 	const node = DropdownMenu({
 		open: () => open.get(),
@@ -304,7 +282,6 @@ export const filterDropdown = (ctx, options) => {
 		untracked(() => {
 			if(!isOpen) {
 				trigger.removeAttribute("aria-controls");
-				trigger.removeAttribute("data-state");
 			} else {
 				trigger.setAttribute("aria-controls", content.id);
 
@@ -1467,7 +1444,7 @@ const unknownChip = (ctx, rule, index) => {
 		class: CHIP_CLASS,
 		onfocusin: () => ctx.focus.set({ id: rule.id, segment: null, autoOpen: false })
 	},
-	ButtonGroupText({ class: "bg-background dark:bg-input/30 text-muted-foreground px-2.5" }, text),
+	el("div", { class: cn(GROUP_TEXT_CLASS, "bg-background dark:bg-input/30 text-muted-foreground") }, text),
 	Button(Object.assign({
 		variant: "outline",
 		size: sizes.icon,
@@ -1551,17 +1528,15 @@ const knownChip = (ctx, id, rule, field, index) => {
 		return labels.filterLabel(text + (incomplete() ? `, ${labels.incomplete}` : ""));
 	};
 
-	const attribute = ButtonGroupText({
+	const attribute = el("div", {
 		title: () => (display().pathCollapsed ? null : display().pathText),
 		class: SEGMENT_CLASS
 	}, () => renderFilterIcon(field().icon), el("span", { class: "flex items-center" }, () => display().pathLabel()));
 
-	const operatorTrigger = ButtonGroupText({
-		as: "button",
+	const operatorTrigger = el("button", {
 		type: "button",
 		"data-slot": "popover-trigger",
 		disabled: () => ctx.disabled() || null,
-		"data-disabled": () => (ctx.disabled() ? "" : null),
 		"aria-disabled": () => readOnlyAttrs()["aria-disabled"] || null,
 		"data-readonly": () => (readOnlyAttrs()["data-readonly"] === undefined ? null : ""),
 		class: () => cn(TRIGGER_SEGMENT_CLASS, incomplete() ? "text-foreground" : "text-muted-foreground"),
@@ -1571,12 +1546,10 @@ const knownChip = (ctx, id, rule, field, index) => {
 	FilterOperatorPopover(ctx, { id, rule, field, trigger: operatorTrigger });
 
 	const valueSegment = () => {
-		const trigger = ButtonGroupText({
-			as: "button",
+		const trigger = el("button", {
 			type: "button",
 			"data-slot": "popover-trigger",
 			disabled: () => ctx.disabled() || null,
-			"data-disabled": () => (ctx.disabled() ? "" : null),
 			"aria-disabled": () => readOnlyAttrs()["aria-disabled"] || null,
 			"data-readonly": () => (readOnlyAttrs()["data-readonly"] === undefined ? null : ""),
 			"aria-label": () => (isFilterLocked(ctx.flags()) ? display().valueFullText : display().valueText),
@@ -1587,7 +1560,6 @@ const knownChip = (ctx, id, rule, field, index) => {
 
 		if(!ctx.resolveEditor(untracked(field), untracked(operator))) {
 			trigger.removeAttribute("data-slot");
-			trigger.setAttribute("data-slot", "button-group-text");
 
 			return trigger;
 		}
@@ -1772,7 +1744,6 @@ export const applyLockAttrs = (ctx, node, readOnlyAttrs) => {
 
 		untracked(() => {
 			node.toggleAttribute("disabled", Boolean(disabled));
-			node.toggleAttribute("data-disabled", Boolean(disabled));
 
 			if(attrs["aria-disabled"]) {
 				node.setAttribute("aria-disabled", "true");

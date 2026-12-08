@@ -16,16 +16,30 @@ const describe = (entry) => {
 	}
 };
 
+// An example listed in known-reference-bugs.json that does not pass is a
+// "reference-bug": its diffs are still listed, but it does not fail the run.
+// One that passes anyway is reported as a stale entry to remove.
+const statusOf = (result) => {
+	if (result.pass) {
+		return "pass";
+	}
+	return result.referenceBug ? "reference-bug" : "fail";
+};
+
 const report = {
 	summarize: (results) => {
-		const failed = results.filter((result) => !result.pass);
+		const statuses = results.map(statusOf);
+		const count = (status) => statuses.filter((entry) => entry === status).length;
 		return {
 			total: results.length,
-			passed: results.length - failed.length,
-			failed: failed.length,
-			results: results.map((result) => ({
+			passed: count("pass"),
+			failed: count("fail"),
+			referenceBugs: count("reference-bug"),
+			results: results.map((result, index) => ({
 				name: result.name,
 				pass: result.pass,
+				status: statuses[index],
+				...(result.referenceBug ? { referenceBug: result.referenceBug } : {}),
 				summary: result.summary,
 				errors: result.errors,
 				referenceErrors: result.referenceErrors,
@@ -45,19 +59,22 @@ const report = {
 
 	format: (summary) => {
 		const lines = summary.results.flatMap((result) => {
-			const head = `${result.pass ? "PASS" : "FAIL"} ${result.name} ${JSON.stringify(result.summary)}`;
+			const label = { pass: "PASS", fail: "FAIL", "reference-bug": "REFERENCE-BUG" }[result.status];
+			const head = `${label} ${result.name} ${JSON.stringify(result.summary)}`;
 			if (result.pass) {
-				return [head];
+				return result.referenceBug ? [`${head} (listed in known-reference-bugs.json but passes: remove it)`] : [head];
 			}
+			const reason = result.referenceBug ? [`  reference bug: ${result.referenceBug}`] : [];
 			const errors = result.errors.map((message) => `  error: ${message}`);
 			const states = result.states.filter((state) => state.diffs.length).flatMap((state) => [
 				`  state ${state.index}${state.step ? ` after ${JSON.stringify(state.step)}` : ""}:`,
 				...state.diffs.map((line) => `    ${line}`),
 				...(state.more ? [`    … ${state.more} more`] : [])
 			]);
-			return [head, ...errors, ...states];
+			return [head, ...reason, ...errors, ...states];
 		});
-		return [...lines, "", `${summary.passed}/${summary.total} passed`].join("\n");
+		const bugs = summary.referenceBugs ? `, ${summary.referenceBugs} reference bugs` : "";
+		return [...lines, "", `${summary.passed}/${summary.total} passed${bugs}`].join("\n");
 	}
 };
 

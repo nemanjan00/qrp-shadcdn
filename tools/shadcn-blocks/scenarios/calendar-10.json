@@ -1,0 +1,15 @@
+[
+	{
+		"do": "click",
+		"selector": "button[aria-label=\"Go to the Next Month\"] >> nth=0",
+		"capture": false
+	},
+	{
+		"do": "click",
+		"selector": "[data-day] >> nth=15"
+	},
+	{
+		"do": "click",
+		"selector": "button:has-text(\"Today\")"
+	}
+]

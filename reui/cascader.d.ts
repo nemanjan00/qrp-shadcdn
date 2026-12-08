@@ -177,7 +177,8 @@ export const CascaderPanel: CascaderPartComponent;
 export const CascaderNav: CascaderPartComponent;
 export const CascaderBack: CascaderPartComponent;
 export const CascaderBreadcrumb: CascaderPartComponent<{ maxSegments?: number; collapse?: "middle" | "start" | "none"; interactive?: boolean }>;
-export const CascaderInput: CascaderPartComponent<{ placeholder?: string; showBack?: boolean; onKeyDown?: (event: KeyboardEvent) => void }>;
+/** `onkeydown` (qrp's name) runs before the input's own keys; `onKeyDown` is an alias. */
+export const CascaderInput: CascaderPartComponent<{ placeholder?: string; showBack?: boolean; onkeydown?: (event: KeyboardEvent) => void; onKeyDown?: (event: KeyboardEvent) => void }>;
 export const CascaderList: CascaderPartComponent<{ maxHeight?: number | string }>;
 export const CascaderEmpty: CascaderPartComponent;
 export const CascaderStatus: CascaderPartComponent;
@@ -193,6 +194,8 @@ export const CascaderItem: CascaderPartComponent<{
 	indeterminate?: MaybeThunk<boolean>;
 	indent?: number;
 	as?: "option" | "button";
+	/** Runs before the row's own click logic; `onClick` is an alias. */
+	onclick?: (event: MouseEvent) => void;
 	onClick?: (event: MouseEvent) => void;
 }>;
 export const CascaderItems: CascaderPartComponent;
@@ -201,15 +204,18 @@ export const CascaderLabel: CascaderPartComponent;
 export const CascaderSeparator: CascaderPartComponent;
 export const CascaderColumns: CascaderPartComponent<{ columnWidth?: number; maxHeight?: number | string }>;
 export const CascaderVirtualItems: CascaderPartComponent<{ estimateSize?: number; overscan?: number }>;
-export const CascaderFooter: CascaderPartComponent<{ onKeyDown?: (event: KeyboardEvent) => void }>;
+export const CascaderFooter: CascaderPartComponent<{ onkeydown?: (event: KeyboardEvent) => void; onKeyDown?: (event: KeyboardEvent) => void }>;
 export const CascaderAction: CascaderPartComponent<{
 	icon?: unknown;
 	disabled?: MaybeThunk<boolean>;
 	onSelect?: (event: Event) => void;
+	onclick?: (event: MouseEvent) => void;
 	onClick?: (event: MouseEvent) => void;
+	onkeydown?: (event: KeyboardEvent) => void;
+	onKeyDown?: (event: KeyboardEvent) => void;
 }>;
 export const CascaderSubmenu: CascaderPartComponent<{ open?: Controllable<boolean>; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void }>;
-export const CascaderSubmenuTrigger: CascaderPartComponent<{ icon?: unknown; disabled?: MaybeThunk<boolean> }>;
+export const CascaderSubmenuTrigger: CascaderPartComponent<{ icon?: unknown; disabled?: MaybeThunk<boolean>; onclick?: (event: MouseEvent) => void; onClick?: (event: MouseEvent) => void; onkeydown?: (event: KeyboardEvent) => void; onKeyDown?: (event: KeyboardEvent) => void }>;
 export const CascaderSubmenuContent: CascaderPartComponent<{ side?: string; align?: string; sideOffset?: number; alignOffset?: number }>;
 export const CascaderChip: CascaderPartComponent<{ node: CascaderNode; showRemove?: boolean; showPath?: boolean; onRemove?: () => void }>;
 export const CascaderChips: CascaderPartComponent<{ placeholder?: string; strategy?: CascaderCheckedStrategy }>;

@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "[aria-haspopup=dialog]" },
+	{ "do": "click", "selector": "#qs-dark" },
+	{ "do": "focus", "selector": "[role=slider]" },
+	{ "do": "press", "key": "ArrowLeft" },
+	{ "do": "press", "key": "Escape" }
+]

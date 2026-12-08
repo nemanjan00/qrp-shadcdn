@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "[data-slot=dropdown-menu-trigger]" },
+	{ "do": "click", "selector": "[data-slot=dropdown-menu-item] >> text=Anthropic" },
+	{ "do": "click", "selector": "[data-slot=dropdown-menu-trigger]" },
+	{ "do": "press", "key": "ArrowDown" }
+]

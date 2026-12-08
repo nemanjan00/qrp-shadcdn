@@ -4,7 +4,7 @@
  * arrows, off days and time zones (ReUI, MIT, Keenthemes).
  */
 
-import type { BaseProps, MaybeThunk, QsComponent } from "../index.js";
+import type { BaseProps, Controllable, MaybeThunk, QsComponent } from "../index.js";
 import type { Renderable } from "@nemanjan00/qrp";
 import type { Locale } from "date-fns";
 
@@ -351,15 +351,15 @@ export interface GanttApi<TData = unknown> {
 
 /** Engine options: state pairs (value/thunk + `on*Change`, or `default*`) and callbacks. */
 export interface GanttOptions<TData = unknown> {
-	events?: MaybeThunk<GanttEvent<TData>[]>;
+	events?: Controllable<GanttEvent<TData>[]>;
 	defaultEvents?: GanttEvent<TData>[];
-	scale?: MaybeThunk<GanttScale>;
+	scale?: Controllable<GanttScale>;
 	defaultScale?: GanttScale;
-	date?: MaybeThunk<Date>;
+	date?: Controllable<Date>;
 	defaultDate?: Date;
-	selection?: MaybeThunk<GanttSelection>;
+	selection?: Controllable<GanttSelection>;
 	defaultSelection?: GanttSelection;
-	interactions?: MaybeThunk<Partial<GanttInteractions>>;
+	interactions?: Controllable<Partial<GanttInteractions>>;
 	defaultInteractions?: Partial<GanttInteractions>;
 	loading?: MaybeThunk<boolean>;
 	timeZone?: MaybeThunk<string>;
@@ -427,12 +427,12 @@ export interface GanttViewConfig<TData = unknown> {
 	zoomRange?: MaybeThunk<{ min?: number; max?: number; step?: number }>;
 	stickyNav?: MaybeThunk<boolean>;
 	rowCheckboxes?: MaybeThunk<boolean>;
-	selectedRows?: MaybeThunk<string[]>;
+	selectedRows?: Controllable<string[]>;
 	onSelectedRowsChange?: (ids: string[]) => void;
-	collapsedGroups?: MaybeThunk<string[]>;
+	collapsedGroups?: Controllable<string[]>;
 	defaultCollapsedGroups?: string[];
 	onCollapsedGroupsChange?: (ids: string[]) => void;
-	zoom?: MaybeThunk<number>;
+	zoom?: Controllable<number>;
 	defaultZoom?: number;
 	onZoomChange?: (zoom: number) => void;
 	parentScheduling?: MaybeThunk<boolean>;
@@ -469,7 +469,9 @@ export interface GanttInstance<TData = unknown> {
 export interface GanttProps<TData = unknown> extends GanttOptions<TData>, GanttViewConfig<TData>, BaseProps {
 	/** Adopt an instance from createGanttState; option props are then ignored. */
 	calendar?: GanttInstance<TData>;
-	/** Receives the imperative api: `{ current }` object or a function. */
+	/** Called once with the imperative api (as Carousel's `setApi`). */
+	setApi?: (api: GanttApi<TData>) => void;
+	/** ReUI-compatible alias of `setApi`: a `{ current }` object or a function. */
 	apiRef?: { current: GanttApi<TData> | null } | ((api: GanttApi<TData>) => void);
 }
 

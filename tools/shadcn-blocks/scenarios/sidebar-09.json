@@ -1,0 +1,11 @@
+[
+	{
+		"do": "click",
+		"selector": "[role=switch] >> nth=0"
+	},
+	{
+		"do": "type",
+		"selector": "[data-slot=sidebar-input]",
+		"text": "meet"
+	}
+]

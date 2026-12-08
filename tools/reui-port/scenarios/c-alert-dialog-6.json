@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "[data-slot=dialog-trigger]" },
+	{ "do": "click", "selector": "[data-slot=alert-dialog-trigger]" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "[data-slot=alert-dialog-trigger]" },
+	{ "do": "click", "selector": "[data-slot=alert-dialog-cancel]" }
+]

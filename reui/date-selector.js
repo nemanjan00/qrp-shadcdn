@@ -7,7 +7,8 @@
  *   { period, operator, startDate?, endDate?, year?, month?, quarter?,
  *     halfYear?, rangeStart?: { year, value }, rangeEnd?: { year, value } }
  *
- *   DateSelector({ value: () => s.value, onChange: (value) => { s.value = value; }, label: "Due date" })
+ *   DateSelector({ value: [s, "due"], label: "Due date" })
+ *   DateSelector({ defaultValue, onValueChange: (value) => save(value) })
  *
  * With `inputHint` the text field takes typed input ("2025", "Q4",
  * "05/10/2025"). `formatDateValue(value, i18n?, dayDateFormat?)` renders a
@@ -139,7 +140,8 @@ const freezeRange = (range) => (range ? Object.freeze({ year: range.year, value:
  *
  * @param {object} [options]
  * @param {Function} [options.value] () => controlled value (or undefined)
- * @param {Function} [options.onChange] (value) => void — on mount and on every change
+ * @param {Function} [options.onValueChange] (value) => void — on mount and on every change
+ * @param {Function} [options.onChange] ReUI's name for onValueChange (both are called)
  * @param {string} [options.defaultPeriodType] "day"
  * @param {string} [options.defaultFilterType] "is"
  * @param {string} [options.presetMode] a fixed operator
@@ -344,19 +346,17 @@ export const createDateSelector = (options = {}) => {
 	});
 
 	// onChange on mount and after every change, like ReUI's effect.
-	let lastKey = null;
+	const last = { key: null };
 
 	effect(() => {
 		const value = currentValue();
 		const key = valueKey(value);
 
 		untracked(() => {
-			if(key !== lastKey) {
-				lastKey = key;
+			if(key !== last.key) {
+				last.key = key;
 
-				if(options.onChange) {
-					options.onChange(value);
-				}
+				[options.onValueChange, options.onChange].filter(Boolean).forEach((handler) => handler(value));
 			}
 		});
 	});
@@ -483,6 +483,9 @@ const rangeClick = (selector, day) => {
 const dayPicker = (selector, i18n, options) => {
 	const mobile = useIsMobile();
 	const s = selector.state;
+	// React keeps one DayPicker through month and mode changes, so its "last
+	// focused day" (the Tab stop) survives them; here the Calendar is rebuilt.
+	const carry = { day: null };
 	const selected = () => {
 		if(!selector.isRanging()) {
 			return s.selectedDate;
@@ -517,14 +520,10 @@ const dayPicker = (selector, i18n, options) => {
 
 			node.className = "flex flex-col items-center min-w-0 flex-1";
 		});
-		[...calendar.querySelectorAll("table[role=grid]")].forEach((table, index) => {
-			const month = addMonths(s.calendarMonth, index);
-			const caption = table.previousElementSibling && table.previousElementSibling.querySelector("span");
-
-			if(caption) {
-				caption.textContent = `${labels.months[month.getMonth()]} ${month.getFullYear()}`;
-			}
-
+		// ReUI also passes formatMonthCaption, but react-day-picker v10 no longer
+		// reads it (it became formatCaption), so the caption keeps the default
+		// English "LLLL y" in every language. Only the weekdays are translated.
+		[...calendar.querySelectorAll("table[role=grid]")].forEach((table) => {
 			[...table.querySelectorAll("thead th")].forEach((th, column) => {
 				const dayIndex = (weekStartsOn + column) % 7;
 
@@ -576,7 +575,24 @@ const dayPicker = (selector, i18n, options) => {
 			}
 		});
 
+		calendar.addEventListener("focusin", (event) => {
+			const button = event.target.closest("[data-date]");
+
+			if(button) {
+				carry.day = button.getAttribute("data-date");
+			}
+		});
+
 		dress(calendar, labels, weekStartsOn);
+
+		// TODO(qrp-shadcdn): components/calendar.js takes no initial focus day, so
+		// the carried one is handed over as the focus/blur pair it listens to.
+		const carried = carry.day && calendar.querySelector(`[data-date="${carry.day}"]`);
+
+		if(carried) {
+			carried.dispatchEvent(new FocusEvent("focus"));
+			carried.dispatchEvent(new FocusEvent("blur"));
+		}
 
 		return calendar;
 	});
@@ -634,7 +650,9 @@ const periodView = (selector, i18n, period) => {
  *
  * @param {object} [props]
  * @param {object|Function|Array} [props.value] the value: plain, thunk, or `[state, key]`
- * @param {Function} [props.onChange] (value) => void, also called once on mount
+ * @param {object} [props.defaultValue] the initial value when `value` is not given
+ * @param {Function} [props.onValueChange] (value) => void, also called once on mount
+ * @param {Function} [props.onChange] ReUI's name for onValueChange (both are called)
  * @param {boolean} [props.allowRange] offer "between" (default true)
  * @param {string[]} [props.periodTypes] periods offered (default all five)
  * @param {string} [props.defaultPeriodType] "day"
@@ -657,12 +675,16 @@ const periodView = (selector, i18n, period) => {
 export const DateSelector = (...args) => {
 	const { props } = parseArgs(args);
 	const [own, rest] = pick(props, [
-		"class", "value", "onChange", "allowRange", "periodTypes", "defaultPeriodType", "defaultFilterType", "presetMode",
+		"class", "value", "defaultValue", "onValueChange", "onChange", "allowRange", "periodTypes", "defaultPeriodType", "defaultFilterType", "presetMode",
 		"showInput", "showTwoMonths", "label", "yearRange", "baseYear", "minYear", "maxYear", "i18n", "inputHint",
 		"dayDateFormat", "dayDateFormats", "weekStartsOn"
 	]);
 	const allowRange = own.allowRange !== false;
-	const value = controllable(own.value, undefined, own.onChange);
+	// onValueChange is the house name; onChange (ReUI's) still works.
+	const notify = (next) => {
+		[own.onValueChange, own.onChange].filter(Boolean).forEach((handler) => handler(next));
+	};
+	const value = controllable(own.value, own.defaultValue, notify);
 	const readValue = value.get;
 	const onChange = value.set;
 	const i18n = () => Object.assign({}, DEFAULT_DATE_SELECTOR_I18N, read(own.i18n));

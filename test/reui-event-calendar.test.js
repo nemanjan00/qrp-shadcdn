@@ -178,7 +178,7 @@ test("the now line renders in single-column views (day, resource) too", () => {
 	resource.dispose();
 });
 
-test("the view switcher labels its menu like Base UI and shows the active view", () => {
+test("the view switcher labels its menu by its trigger (Radix) and shows the active view", () => {
 	const { host, dispose } = render({ defaultView: "week", defaultDate: at("2026-01-15T12:00:00Z") });
 	const trigger = slots(host, "event-calendar-view-switcher")[0];
 
@@ -188,7 +188,26 @@ test("the view switcher labels its menu like Base UI and shows the active view",
 	const menu = document.querySelector("[data-slot=dropdown-menu-content]");
 
 	assert.equal(menu.getAttribute("aria-labelledby"), trigger.id);
-	assert.equal(menu.hasAttribute("aria-orientation"), false);
+	assert.equal(menu.querySelector("[data-slot=dropdown-menu-label]").hasAttribute("aria-hidden"), false, "the label is not hidden");
 	assert.ok(Array.from(menu.querySelectorAll("[role=menuitem]")).some((item) => item.dataset.active === "true" && item.textContent.startsWith("Week")));
+	dispose();
+});
+
+test("state props follow controllable(): a plain value seeds, apiRef takes a function", () => {
+	const views = [];
+	const received = [];
+	const { host, dispose } = render({
+		view: "month",
+		onViewChange: (view) => views.push(view),
+		defaultDate: at("2026-01-15T12:00:00Z"),
+		apiRef: (api) => received.push(api)
+	});
+
+	assert.equal(received.length, 1);
+	received[0].setView("week");
+	assert.deepEqual(views, ["week"]);
+	assert.equal(host.querySelector("[data-slot=event-calendar-content]").getAttribute("data-view"), "week", "a plain value is only the start");
+	received[0].setView("week");
+	assert.deepEqual(views, ["week"], "an unchanged write is skipped");
 	dispose();
 });

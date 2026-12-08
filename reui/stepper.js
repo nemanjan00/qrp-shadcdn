@@ -139,7 +139,7 @@ export const StepperNav = (...args) => {
  * @param {object} props
  * @param {number} props.step 1-based step number
  * @param {boolean} [props.completed] show as completed regardless of the active step
- * @param {boolean} [props.disabled] disable its trigger
+ * @param {boolean|Function} [props.disabled] disable its trigger (thunk: reactive)
  * @param {boolean|Function} [props.loading] show the loading indicator while active
  */
 export const StepperItem = (...args) => {
@@ -155,7 +155,10 @@ export const StepperItem = (...args) => {
 
 	const item = {
 		step: own.step,
-		isDisabled: Boolean(read(own.disabled)),
+		// A getter, so a thunk `disabled` is read reactively by the trigger.
+		get isDisabled() {
+			return Boolean(read(own.disabled));
+		},
 		state: () => {
 			const active = activeStep();
 
@@ -199,7 +202,7 @@ export const StepperTrigger = (...args) => {
 	const [own, rest] = pick(props, ["class", "tabIndex", "tabindex", "render", "as"]);
 	const tabIndex = own.tabIndex === undefined ? own.tabindex : own.tabIndex;
 	const attrs = Object.assign({ "data-slot": "stepper-trigger" }, rest, {
-		class: cn(TRIGGER, own.class)
+		class: lastRingWidthWins(cn(TRIGGER, own.class))
 	});
 	const tag = own.as || "button";
 	const node = own.render
@@ -392,6 +395,37 @@ const sizeResetsLeading = (classes) => {
 		const prefix = prefixOf(token, LEADING);
 
 		return prefix === null || !tokens.slice(index + 1).some((later) => prefixOf(later, FONT_SIZE) === prefix);
+	}).join(" ");
+};
+
+// A ring width: `ring`, `ring-0`…`ring-8`, `ring-[3px]` (not a ring colour).
+const RING_WIDTH = /^(.*:)?ring(-\d+|-\[(length:)?[\d.]+(px|r?em)\])?$/;
+
+/**
+ * A later ring width drops an earlier one under the same variants, as
+ * tailwind-merge does: StepperTrigger's `focus-visible:ring-3` gives way to a
+ * caller's `focus-visible:ring-0`.
+ * TODO(merge.js): utils/merge.js has no ring-width group; then this goes away.
+ *
+ * @param {string|Function} classes class string or thunk
+ * @returns {string|Function}
+ */
+const lastRingWidthWins = (classes) => {
+	if(typeof classes === "function") {
+		return () => lastRingWidthWins(classes());
+	}
+
+	const tokens = classes.split(" ");
+	const prefixOf = (token) => {
+		const match = RING_WIDTH.exec(token);
+
+		return match ? (match[1] || "") : null;
+	};
+
+	return tokens.filter((token, index) => {
+		const prefix = prefixOf(token);
+
+		return prefix === null || !tokens.slice(index + 1).some((later) => prefixOf(later) === prefix);
 	}).join(" ");
 };
 

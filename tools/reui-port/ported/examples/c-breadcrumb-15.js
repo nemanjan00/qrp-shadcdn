@@ -3,7 +3,7 @@
 import { el } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@nemanjan00/qrp-shadcdn";
 import { Frame, FramePanel } from "@nemanjan00/qrp-shadcdn/reui";
-import { FileText } from "lucide";
+import { FileText as LucideFileText } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {
 	return Frame({
@@ -39,7 +39,7 @@ export default function Pattern() {
 		class: "flex items-center gap-2.5"
 	}, el("span", {
 		class: "flex size-6 items-center justify-center rounded-md bg-sky-100 text-sky-500 dark:bg-sky-500/10 dark:text-sky-400"
-	}, lucideIcon("file-text", FileText, {
+	}, lucideIcon("file-text", LucideFileText, {
 		class: "size-3.5"
 	})), el("div", {
 		class: "flex flex-col"

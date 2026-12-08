@@ -1,0 +1,7 @@
+/* The qrp side under the rhea look (REUI_STYLE=rhea): the default host
+   stylesheet, then qrp-shadcdn's rhea theme, its classes and its fonts. */
+
+@import "../host.css";
+@import "../../../../styles/rhea.css";
+
+@source "../../../../styles/data/rhea.js";

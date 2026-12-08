@@ -1,0 +1,8 @@
+/* The qrp side under the nova look (REUI_STYLE=nova): the default host
+   stylesheet, then qrp-shadcdn's nova theme, its classes and its fonts. */
+
+@import "../host.css";
+@import "../../../../styles/nova.css";
+@import "@fontsource-variable/geist";
+
+@source "../../../../styles/data/nova.js";

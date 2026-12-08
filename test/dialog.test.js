@@ -367,3 +367,100 @@ test("clicking a toast doesn't dismiss the open dialog", async () => {
 	toast.dismiss();
 	document.body.replaceChildren();
 });
+
+test("Dialog: asChild trigger/close take the part's data-slot; an auto-focused input has its text selected", async () => {
+	const host = document.createElement("div");
+
+	document.body.append(host);
+	host.append(Dialog(
+		DialogTrigger({ asChild: true }, Button("Open")),
+		DialogContent(
+			DialogTitle("Edit"),
+			Object.assign(document.createElement("input"), { value: "Pedro" }),
+			DialogClose({ asChild: true }, Button({ variant: "outline" }, "Cancel"))
+		)
+	));
+
+	const trigger = host.querySelector("button");
+
+	assert.equal(trigger.dataset.slot, "dialog-trigger");
+	trigger.click();
+	await tick();
+
+	const content = document.querySelector("[data-slot=dialog-content]");
+	const input = content.querySelector("input");
+
+	assert.ok(document.activeElement === input);
+	assert.equal(input.selectionStart, 0);
+	assert.equal(input.selectionEnd, 5, "typing replaces the value, as with Radix");
+	assert.ok(content.querySelector("[data-slot=dialog-close]"));
+	content.querySelector("[data-slot=dialog-close]").click();
+	await tick();
+	assert.equal(document.querySelector("[data-slot=dialog-content]"), null);
+	host.remove();
+});
+
+test("AlertDialog: asChild trigger takes the part's data-slot; Cancel gets the focus on open, as with Radix", async () => {
+	const host = document.createElement("div");
+
+	document.body.append(host);
+	host.append(AlertDialog(
+		AlertDialogTrigger({ asChild: true }, Button("Delete")),
+		AlertDialogContent(AlertDialogTitle("Sure?"), AlertDialogAction("Continue"), AlertDialogCancel("Cancel"))
+	));
+
+	const trigger = host.querySelector("button");
+
+	assert.equal(trigger.dataset.slot, "alert-dialog-trigger");
+	trigger.click();
+	await tick();
+
+	const content = document.querySelector("[data-slot=alert-dialog-content]");
+
+	assert.ok(document.activeElement === content.querySelector("[data-slot=alert-dialog-cancel]"));
+	content.querySelector("[data-slot=alert-dialog-cancel]").click();
+	await tick();
+	host.remove();
+	document.body.replaceChildren();
+});
+
+test("Dialog: modal: false has no overlay, no aria-modal and leaves the page live", async () => {
+	const outside = Button("Outside");
+
+	document.body.append(outside, buildDialog({ modal: false }));
+	document.querySelectorAll("button")[1].click();
+
+	const content = document.querySelector("[data-slot=dialog-content]");
+
+	assert.ok(content.isConnected);
+	assert.equal(content.hasAttribute("aria-modal"), false);
+	assert.equal(document.querySelector("[data-slot=dialog-overlay]"), null);
+	assert.equal(outside.inert, false);
+	key("Escape");
+	await tick();
+	assert.equal(content.isConnected, false);
+	document.body.replaceChildren();
+});
+
+test("Dialog: opening never auto-focuses a link (Radix's removeLinks), it takes the first other tabbable", async () => {
+	const host = document.createElement("div");
+
+	document.body.append(host);
+	mount(host, () => Dialog(
+		DialogTrigger(Button("Settings")),
+		DialogContent(
+			DialogTitle("Settings"),
+			document.createRange().createContextualFragment("<nav><a href=\"#home\">Home</a><a href=\"#media\">Media</a></nav>"),
+			Button({ class: "save" }, "Save")
+		)
+	));
+	host.querySelector("button").click();
+	await tick();
+
+	const content = document.querySelector("[data-slot=dialog-content]");
+
+	assert.ok(document.activeElement === content.querySelector("button.save"));
+	content.querySelector("[data-slot=dialog-close]").click();
+	await tick();
+	host.remove();
+});

@@ -1,0 +1,4 @@
+[
+	{ "do": "type", "selector": "input[data-input-otp]", "text": "12a3" },
+	{ "do": "press", "key": "Backspace" }
+]

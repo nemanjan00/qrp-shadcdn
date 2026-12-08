@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "button >> nth=0" },
+	{ "do": "click", "selector": "[role=dialog] [aria-haspopup=dialog]" },
+	{ "do": "press", "key": "Escape" }
+]

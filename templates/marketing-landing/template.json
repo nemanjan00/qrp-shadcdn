@@ -1,0 +1,7 @@
+{
+	"name": "marketing-landing",
+	"title": "Marketing landing",
+	"description": "A product landing page: sticky header, split hero with product preview, steps, before/after, pricing with billing toggle, reviews, FAQ, call to action and footer.",
+	"screenshot": "templates/marketing-landing/screenshot.png",
+	"categories": ["marketing", "landing"]
+}

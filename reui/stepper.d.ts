@@ -30,7 +30,7 @@ export interface StepperProps {
 export interface StepperItemProps {
 	step: number;
 	completed?: MaybeThunk<boolean>;
-	disabled?: boolean;
+	disabled?: boolean | (() => boolean);
 	/** Show the `loading` indicator while this step is active. */
 	loading?: MaybeThunk<boolean>;
 }

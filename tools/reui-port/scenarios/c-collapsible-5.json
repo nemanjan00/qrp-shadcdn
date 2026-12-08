@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "button[aria-expanded]" },
+	{ "do": "focus", "selector": "input >> nth=1", "capture": false },
+	{ "do": "press", "key": "End", "capture": false },
+	{ "do": "type", "selector": "input >> nth=1", "text": "8" },
+	{ "do": "click", "selector": "button[aria-expanded]" }
+]

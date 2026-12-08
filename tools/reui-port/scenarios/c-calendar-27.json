@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[data-slot=popover-trigger]" },
+	{ "do": "click", "selector": "button[aria-label*=\"January 21\"]" },
+	{ "do": "click", "selector": "button:has-text(\"11:30\")" }
+]

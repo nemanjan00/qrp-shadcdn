@@ -12,11 +12,12 @@
  * The value is an array of strokes (`{ points: [[x, y, size], …], color? }`):
  * `value` (array, thunk, or `[state, "key"]`), `defaultValue`,
  * `onValueChange` (once per finished stroke, and on clear, undo and redo).
- * `apiRef` (a function or a `{ current }` box) receives the pad's API.
+ * `setApi(api)` hands back the pad's API (as Carousel's does); `apiRef` (a
+ * function or a `{ current }` box) is kept as an alias of it.
  * Ported from ReUI (https://reui.io/docs/components/signature-pad, MIT, Keenthemes).
  */
 
-import { el, state, effect, batch, when, onDispose, renderable } from "@nemanjan00/qrp";
+import { el, state, effect, batch, when, list, onDispose, renderable } from "@nemanjan00/qrp";
 import { createContext } from "@nemanjan00/qrp/context";
 import { parseArgs, pick, part, variants, cn, controllable, read, uid } from "../utils/index.js";
 import { BrushCleaningIcon, Undo2Icon, Redo2Icon, SaveIcon } from "../icons/index.js";
@@ -446,7 +447,8 @@ const freeze = (strokes) => Object.freeze(strokes.slice());
  * @param {Function} [props.onValueChange] (strokes) => void, per finished stroke, clear, undo, redo
  * @param {Function} [props.onStrokeStart] ({ pointerType }) => void
  * @param {Function} [props.onStrokeEnd] (stroke) => void
- * @param {Function|object} [props.apiRef] called with (or `.current` set to) the pad's API
+ * @param {Function} [props.setApi] (api) => void — receives the pad's API
+ * @param {Function|object} [props.apiRef] alias of setApi: called with (or `.current` set to) the API
  * @param {string|Function} [props.color] ink color; unset, the ink follows `currentColor`
  * @param {number|Function} [props.minWidth] ink diameter range in CSS pixels (default 0.8)
  * @param {number|Function} [props.maxWidth] (default 3.2)
@@ -463,7 +465,7 @@ const freeze = (strokes) => Object.freeze(strokes.slice());
 export const SignaturePad = (...args) => {
 	const { props, children } = parseArgs(args);
 	const [own, rest] = pick(props, [
-		"class", "value", "defaultValue", "onValueChange", "onStrokeStart", "onStrokeEnd", "apiRef",
+		"class", "value", "defaultValue", "onValueChange", "onStrokeStart", "onStrokeEnd", "setApi", "apiRef",
 		"color", "minWidth", "maxWidth", "smoothing", "sizing", "pointerTypes", "disabled", "readOnly", "readonly",
 		"name", "form", "required", "format"
 	]);
@@ -611,6 +613,10 @@ export const SignaturePad = (...args) => {
 
 	pad.api = publicApi(pad);
 
+	if(own.setApi) {
+		own.setApi(pad.api);
+	}
+
 	if(typeof own.apiRef === "function") {
 		own.apiRef(pad.api);
 	} else if(own.apiRef && typeof own.apiRef === "object") {
@@ -632,6 +638,27 @@ export const SignaturePad = (...args) => {
 
 /* -------------------------------------------------------------------- area */
 
+/* Strokes are immutable, so a stroke object keys its <path>; the same object
+   twice in a value gets one row per occurrence. `ids` is the area's own
+   stroke → number map (weak, so undone strokes are not kept alive). */
+const keyedStrokes = (ids, strokes) => {
+	const seen = new Map();
+
+	return strokes.map((stroke) => {
+		if(!ids.map.has(stroke)) {
+			ids.next += 1;
+			ids.map.set(stroke, ids.next);
+		}
+
+		const id = ids.map.get(stroke);
+		const occurrence = (seen.get(id) || 0) + 1;
+
+		seen.set(id, occurrence);
+
+		return { key: `${id}:${occurrence}`, stroke };
+	});
+};
+
 /**
  * The drawing surface. Children are overlays (a guide, a placeholder, pinned
  * controls) and must be `pointer-events-none` unless they are controls: a
@@ -648,6 +675,7 @@ export const SignaturePadArea = (...args) => {
 	const labelled = rest["aria-label"] !== undefined || rest["aria-labelledby"] !== undefined;
 	const live = { stroke: null, frame: 0 };
 	const livePath = el("path", {});
+	const strokeIds = { map: new WeakMap(), next: 0 };
 	const padOf = (node) => SignaturePadContext.find(node).value;
 
 	/* Two text nodes, as React writes `{a}{b}`. */
@@ -659,10 +687,10 @@ export const SignaturePadArea = (...args) => {
 		"data-slot": "signature-pad-canvas",
 		"aria-hidden": "true",
 		class: "pointer-events-none absolute inset-0 size-full overflow-visible"
-	}, () => pad.strokes().map((stroke) => el("path", {
+	}, list(() => keyedStrokes(strokeIds, pad.strokes()), (entry) => entry.key, (entry) => el("path", {
 		"data-slot": "signature-pad-stroke",
-		d: getSignaturePadStrokePath(stroke),
-		fill: stroke.color === undefined ? "currentColor" : stroke.color
+		d: getSignaturePadStrokePath(entry.stroke),
+		fill: entry.stroke.color === undefined ? "currentColor" : entry.stroke.color
 	})), livePath));
 
 	const field = withPad((pad) => when(() => pad.name(), () => {
@@ -1054,12 +1082,6 @@ const control = (slot, label, icon, isDisabled, action, extraKeys = []) => (...a
 		const off = Boolean(read(own.disabled)) || (pad ? isDisabled(pad) : false);
 
 		node.disabled = off;
-
-		if(off) {
-			node.setAttribute("data-disabled", "");
-		} else {
-			node.removeAttribute("data-disabled");
-		}
 	});
 };
 

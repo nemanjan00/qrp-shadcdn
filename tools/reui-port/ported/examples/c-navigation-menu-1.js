@@ -8,29 +8,29 @@ export default function Pattern() {
 	}, NavigationMenu(NavigationMenuList(NavigationMenuItem(NavigationMenuTrigger("Getting started"), NavigationMenuContent(el("ul", {
 		class: "w-80"
 	}, el("li", {}, NavigationMenuLink({
-		render: el("a", {
-			href: "#"
-		})
+		asChild: true
+	}, el("a", {
+		href: "#"
 	}, el("div", {
 		class: "flex flex-col gap-1 px-1"
 	}, el("div", {
 		class: "font-medium"
 	}, "Introduction"), el("div", {
 		class: "text-muted-foreground line-clamp-2 text-sm"
-	}, "Re-usable components built with Tailwind CSS.")))), el("li", {}, NavigationMenuLink({
-		render: el("a", {
-			href: "#"
-		})
+	}, "Re-usable components built with Tailwind CSS."))))), el("li", {}, NavigationMenuLink({
+		asChild: true
+	}, el("a", {
+		href: "#"
 	}, el("div", {
 		class: "flex flex-col gap-1 px-1"
 	}, el("div", {
 		class: "font-medium"
 	}, "Installation"), el("div", {
 		class: "text-muted-foreground line-clamp-2 text-sm"
-	}, "How to install dependencies and structure your app."))))))), NavigationMenuItem(NavigationMenuLink({
-		render: el("a", {
-			href: "#"
-		}),
+	}, "How to install dependencies and structure your app.")))))))), NavigationMenuItem(NavigationMenuLink({
+		asChild: true,
 		class: navigationMenuTriggerStyle()
-	}, "Documentation")))));
+	}, el("a", {
+		href: "#"
+	}, "Documentation"))))));
 }

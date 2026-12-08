@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "[role=checkbox] >> nth=0" },
+	{ "do": "click", "selector": "[role=checkbox] >> nth=2" },
+	{ "do": "click", "selector": "[role=checkbox] >> nth=1" },
+	{ "do": "press", "key": "Space" }
+]

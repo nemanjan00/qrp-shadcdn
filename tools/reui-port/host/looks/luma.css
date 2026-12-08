@@ -1,0 +1,7 @@
+/* The qrp side under the luma look (REUI_STYLE=luma): the default host
+   stylesheet, then qrp-shadcdn's luma theme, its classes and its fonts. */
+
+@import "../host.css";
+@import "../../../../styles/luma.css";
+
+@source "../../../../styles/data/luma.js";

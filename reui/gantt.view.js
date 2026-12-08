@@ -12,11 +12,12 @@ import { el, state, list, when, untracked, onChange, onDispose } from "@nemanjan
 import { addDays, addMinutes, addMonths, format, getWeek, startOfMonth, startOfQuarter, startOfWeek } from "date-fns";
 import { parseArgs, pick, cn, uid } from "../utils/index.js";
 import { Button } from "../components/button.js";
+import { Checkbox } from "../components/checkbox.js";
 import { ScrollArea, ScrollBar } from "../components/scroll-area.js";
 import { Tooltip, TooltipTrigger, TooltipContent } from "../components/tooltip.js";
 import { ContextMenu, ContextMenuTrigger, ContextMenuContent } from "../components/context-menu.js";
-import { PlusIcon, MinusIcon, GripVerticalIcon, ChevronRightIcon, ChevronLeftIcon, CheckIcon } from "../icons/index.js";
-import { ganttPart, memo, box, resolveScheduleMode, resolveTimelineLines, DEFAULT_ROW_ALIGN } from "./gantt.core.js";
+import { PlusIcon, MinusIcon, GripVerticalIcon, ChevronRightIcon, ChevronLeftIcon } from "../icons/index.js";
+import { ganttPart, memo, box, resolveScheduleMode, resolveTimelineLines, DEFAULT_ROW_ALIGN, pressClosedTooltip, writeSource } from "./gantt.core.js";
 import { ganttBar } from "./gantt.bar.js";
 import { cancelActiveGanttGestures, ganttGestures, markGestureEnd, wasRecentDrag } from "./gantt.dnd.js";
 import {
@@ -41,7 +42,6 @@ const DAY_MS = 24 * 60 * 60000;
 
 const OFF_DAY_BODY = "bg-muted/25 bg-[repeating-linear-gradient(135deg,transparent,transparent_5px,color-mix(in_oklab,var(--color-border)_35%,transparent)_5px,color-mix(in_oklab,var(--color-border)_35%,transparent)_6px)]";
 const DASHED_LINE = "bg-[repeating-linear-gradient(to_bottom,var(--color-border)_0,var(--color-border)_3px,transparent_3px,transparent_6px)]";
-const CHECKBOX_CLASS = "peer relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input shadow-xs outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary";
 
 const flag = (value) => (value ? "true" : null);
 const present = (value) => (value ? "" : null);
@@ -331,6 +331,8 @@ const buildView = (gantt, own) => {
 		if(config().zoom === undefined) {
 			ui.zoom = clamped;
 		}
+
+		writeSource(gantt.view && gantt.view.zoom, clamped);
 
 		if(config().onZoomChange) {
 			config().onZoomChange(clamped);
@@ -761,6 +763,8 @@ const buildView = (gantt, own) => {
 			ui.selected = box(next);
 		}
 
+		writeSource(gantt.view && gantt.view.selectedRows, next);
+
 		if(config().onSelectedRowsChange) {
 			config().onSelectedRowsChange(next);
 		}
@@ -772,6 +776,8 @@ const buildView = (gantt, own) => {
 		if(config().collapsedGroups === undefined) {
 			ui.collapsed = box(next);
 		}
+
+		writeSource(gantt.view && gantt.view.collapsedGroups, next);
 
 		if(config().onCollapsedGroupsChange) {
 			config().onCollapsedGroupsChange(next);
@@ -942,38 +948,14 @@ const buildView = (gantt, own) => {
 
 	const rowCheckbox = (row) => {
 		const checked = () => selectedRows().includes(row().resource.id);
-		const toggle = () => toggleRowSelected(untracked(row).resource.id, !untracked(checked));
-		const node = el("span", {
-			role: "checkbox",
-			id: uid("gantt-check"),
-			tabindex: "0",
-			"data-slot": "gantt-row-checkbox",
-			"aria-checked": () => String(checked()),
-			"aria-label": () => row().resource.title,
-			"data-checked": () => present(checked()),
-			"data-unchecked": () => present(!checked()),
-			class: () => cn(CHECKBOX_CLASS, "size-3.5 opacity-0 transition-opacity group-hover/gantt-row:opacity-100 group-data-hover/gantt-row:opacity-100 focus-visible:opacity-100", checked() && "opacity-100"),
-			onclick: toggle,
-			onkeydown: (event) => {
-				if(event.key === " ") {
-					event.preventDefault();
-					toggle();
-				}
-			}
-		}, when(checked, () => el("span", {
-			"data-slot": "checkbox-indicator",
-			"data-checked": "",
-			class: "grid place-content-center text-current transition-none [&>svg]:size-3.5"
-		}, CheckIcon())));
 
-		return [node, el("input", {
-			type: "checkbox",
-			"aria-hidden": "true",
-			tabindex: "-1",
-			id: uid("gantt-check-input"),
+		return Checkbox({
+			"data-slot": "gantt-row-checkbox",
 			checked,
-			style: { position: "absolute", pointerEvents: "none", opacity: "0", margin: "0", width: "1px", height: "1px", overflow: "hidden", whiteSpace: "nowrap" }
-		})];
+			onCheckedChange: (next) => toggleRowSelected(untracked(row).resource.id, Boolean(next)),
+			"aria-label": () => row().resource.title,
+			class: () => cn("size-3.5 opacity-0 transition-opacity group-hover/gantt-row:opacity-100 group-data-hover/gantt-row:opacity-100 focus-visible:opacity-100", checked() && "opacity-100")
+		});
 	};
 
 	const treeRow = (item) => {
@@ -1792,27 +1774,13 @@ const buildView = (gantt, own) => {
 
 	const horizontalScrollbar = () => ScrollBar({ orientation: "horizontal", class: "bg-background border-t-border! end-0! z-40 h-4! rounded-none py-1" });
 
-	// Base UI's ScrollArea.Content: the scroll content's own box (role=presentation,
-	// at least as wide as its content). qrp-shadcdn's ScrollArea wraps viewport
-	// content in a `display: table` div; the gantt needs the content to size
-	// against the viewport itself (min-h-full), so that wrapper steps aside.
-	// TODO(qrp): a ScrollArea option for content that sizes against the viewport.
-	const scrollContent = (classes, content) => el("div", { role: "presentation", class: classes, style: { minWidth: "fit-content" } }, content);
-	const unwrapViewport = (area) => {
-		const viewport = area.querySelector("[data-slot=scroll-area-viewport]");
-
-		if(viewport && viewport.firstElementChild) {
-			viewport.firstElementChild.style.display = "contents";
-		}
-
-		return area;
-	};
-
-	const treeArea = unwrapViewport(ScrollArea({ type: "auto", class: "h-full [&>[data-orientation=vertical]]:hidden" }, scrollContent(null, treeContent), horizontalScrollbar()));
-	const timelineArea = unwrapViewport(ScrollArea({
-		type: "auto",
-		class: "h-full [&>[data-orientation=vertical]]:top-[65px]! [&>[data-orientation=vertical]]:bottom-4! [&>[data-orientation=vertical]]:h-auto!"
-	}, scrollContent("flex min-h-full flex-col", timelineContent), horizontalScrollbar()));
+	// The ScrollArea's viewport wraps its content in a `display: table` div
+	// (Radix's too); the timeline's classes reach that wrapper, as in the source,
+	// so its min-h-full content fills the pane and the empty space stays pannable.
+	const treeArea = ScrollArea({ class: "h-full [&>[data-orientation=vertical]]:hidden" }, treeContent, horizontalScrollbar());
+	const timelineArea = ScrollArea({
+		class: "h-full [&>[data-orientation=vertical]]:top-[65px]! [&>[data-orientation=vertical]]:bottom-4! [&>[data-orientation=vertical]]:h-auto! [&>[data-slot=scroll-area-viewport]>div]:flex! [&>[data-slot=scroll-area-viewport]>div]:min-h-full [&>[data-slot=scroll-area-viewport]>div]:flex-col"
+	}, timelineContent, horizontalScrollbar());
 
 	const rail = (slot) => el("div", {
 		"aria-hidden": "true",
@@ -2011,7 +1979,7 @@ const buildView = (gantt, own) => {
 			})
 		}, (isIn ? PlusIcon : MinusIcon)({ class: "size-3", "aria-hidden": "true" }));
 
-		return Tooltip({ delayDuration: ZOOM_TOOLTIP_DELAY }, TooltipTrigger(button), TooltipContent({ side: "left" }, label));
+		return pressClosedTooltip(button, label, { delayDuration: ZOOM_TOOLTIP_DELAY, side: "left" });
 	};
 
 	const chipsNode = () => {

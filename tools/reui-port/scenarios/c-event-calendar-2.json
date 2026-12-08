@@ -1,6 +1,6 @@
 [
 	{ "do": "click", "selector": "[data-slot=event-calendar-event][aria-label^='Housekeeping'] >> nth=0" },
-	{ "do": "drag", "selector": "[data-slot=event-calendar-event][aria-label^='Check-in · Alvarez']", "to": "[data-slot=event-calendar-event][aria-label^='Check-in · Ford']", "steps": 12 },
+	{ "do": "drag", "selector": "[data-slot=event-calendar-event][aria-label^='Check-in · Alvarez']", "to": "[data-slot=event-calendar-event][aria-label^='Deep clean']", "steps": 12 },
 	{ "do": "hover", "selector": "[data-slot=event-calendar-event][aria-label^='Deep clean']" },
 	{ "do": "drag", "selector": "[data-slot=event-calendar-event][aria-label^='Deep clean'] [data-edge=end]", "to": "[data-slot=event-calendar-event][aria-label^='Check-in · Osei']", "steps": 12 },
 	{ "do": "focus", "selector": "[data-slot=event-calendar-event][aria-label^='Occupied · Chen']" },

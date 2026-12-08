@@ -1,0 +1,3 @@
+[
+	{ "do": "click", "selector": "button:text-is('Show Toast')" }
+]

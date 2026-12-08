@@ -3,5 +3,6 @@ reference/node_modules/
 reference/dist/
 host/dist/
 snapshots/
-reference-radix/node_modules/
-reference-radix/dist/
+reference-base/
+# Reference apps for other looks (bin/look-reference.js)
+reference-*/

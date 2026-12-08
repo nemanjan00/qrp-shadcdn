@@ -1,0 +1,26 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../../../../styles/theme.css";
+@import "@fontsource-variable/inter";
+
+/* The fetched shadcn sources are gitignored, which Tailwind's scanner skips:
+   bin/fetch.js lists their class candidates here. */
+@import "./fetched-classes.css";
+/* The harness frames (shared with the qrp host). */
+@source "../../frames.json";
+
+@theme inline {
+  --font-sans: "Inter Variable", sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}

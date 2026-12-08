@@ -17,7 +17,7 @@ function TaskCard({
 		class: "text-sm font-medium"
 	}, task.title), Progress({
 		value: task.progress,
-		class: "[&_[data-slot=progress-track]]:h-1"
+		class: "h-1"
 	}), el("div", {
 		class: "flex items-center justify-between"
 	}, el("div", {

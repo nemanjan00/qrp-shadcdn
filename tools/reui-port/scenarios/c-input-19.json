@@ -1,0 +1,4 @@
+[
+	{ "do": "type", "selector": "input", "text": "hunter2" },
+	{ "do": "click", "selector": "button[aria-pressed]" }
+]

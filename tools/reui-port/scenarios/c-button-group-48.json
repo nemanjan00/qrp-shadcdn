@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "button[aria-label=\"List view\"]" },
+	{ "do": "click", "selector": "button[aria-label=\"More export options\"]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Escape" }
+]

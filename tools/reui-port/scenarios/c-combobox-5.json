@@ -1,0 +1,5 @@
+[
+	{ "do": "type", "selector": "input[role=combobox]", "text": "n" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" }
+]

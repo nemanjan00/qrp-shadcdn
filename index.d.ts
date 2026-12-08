@@ -135,7 +135,7 @@ export function uid(prefix?: string): string;
 export function applyProps<E extends Element>(node: E, props: Record<string, any>): E;
 
 /** Factory for trigger/close parts: marks a single element child, or wraps children in `tag`. */
-export function roleMarker(role: string, tag?: string, base?: string): QsComponent<{}, Element>;
+export function roleMarker(role: string, tag?: string, base?: string): QsComponent<{ /** Radix Slot merge: the child takes the part's data-slot. */ asChild?: boolean }, Element>;
 
 /** Render children through qrp's normalizer into a fragment. */
 export function fragmentOf(children: Renderable[]): DocumentFragment;
@@ -284,9 +284,9 @@ export const AvatarGroupCount: QsComponent;
 
 // --- modals ------------------------------------------------------------------
 
-export const Dialog: QsRoot;
-export const DialogTrigger: QsComponent<{}, Element>;
-export const DialogClose: QsComponent<{}, Element>;
+export const Dialog: QsRoot<{ /** `false`: no overlay or focus trap, the page stays live (Radix). */ modal?: boolean }>;
+export const DialogTrigger: QsComponent<{ asChild?: boolean }, Element>;
+export const DialogClose: QsComponent<{ asChild?: boolean }, Element>;
 export const DialogContent: QsComponent<{ showCloseButton?: boolean }>;
 export const DialogHeader: QsComponent;
 export const DialogFooter: QsComponent<{ showCloseButton?: boolean }>;
@@ -304,7 +304,7 @@ export function modalRoot(name: string, options?: {
 export function closeX(name: string, classes: string): HTMLButtonElement;
 
 export const AlertDialog: QsRoot;
-export const AlertDialogTrigger: QsComponent<{}, Element>;
+export const AlertDialogTrigger: QsComponent<{ asChild?: boolean }, Element>;
 export const AlertDialogContent: QsComponent<{ size?: "default" | "sm" }>;
 export const AlertDialogHeader: QsComponent;
 export const AlertDialogFooter: QsComponent;
@@ -325,8 +325,8 @@ export const SheetTitle: QsComponent;
 export const SheetDescription: QsComponent;
 
 export const Drawer: QsRoot<{ direction?: "top" | "right" | "bottom" | "left" }>;
-export const DrawerTrigger: QsComponent<{}, Element>;
-export const DrawerClose: QsComponent<{}, Element>;
+export const DrawerTrigger: QsComponent<{ asChild?: boolean }, Element>;
+export const DrawerClose: QsComponent<{ asChild?: boolean }, Element>;
 export const DrawerContent: QsComponent;
 export const DrawerHeader: QsComponent;
 export const DrawerFooter: QsComponent;
@@ -336,22 +336,23 @@ export const DrawerDescription: QsComponent;
 // --- popups ------------------------------------------------------------------
 
 export const Popover: QsRoot<{ modal?: boolean }>;
-export const PopoverTrigger: QsComponent<{}, Element>;
-export const PopoverAnchor: QsComponent<{}, Element>;
-export const PopoverClose: QsComponent<{}, Element>;
+export const PopoverTrigger: QsComponent<{ asChild?: boolean }, Element>;
+export const PopoverAnchor: QsComponent<{ asChild?: boolean }, Element>;
+export const PopoverClose: QsComponent<{ asChild?: boolean }, Element>;
 export const PopoverContent: QsComponent<PlacementProps>;
 export const PopoverHeader: QsComponent;
 export const PopoverTitle: QsComponent;
 export const PopoverDescription: QsComponent;
 
 export const Tooltip: QsRoot<{ delayDuration?: number }>;
-export const TooltipTrigger: QsComponent<{}, Element>;
+/** A single element child becomes the trigger; `asChild: false` wraps the children in a `<button>`. */
+export const TooltipTrigger: QsComponent<{ asChild?: boolean }, Element>;
 export const TooltipContent: QsComponent<PlacementProps>;
 /** Accepted for copy-paste compatibility; renders its children. */
 export function TooltipProvider(...args: unknown[]): DocumentFragment;
 
 export const HoverCard: QsRoot<{ openDelay?: number; closeDelay?: number }>;
-export const HoverCardTrigger: QsComponent<{}, Element>;
+export const HoverCardTrigger: QsComponent<{ asChild?: boolean }, Element>;
 export const HoverCardContent: QsComponent<PlacementProps>;
 
 // --- inputs ------------------------------------------------------------------
@@ -386,8 +387,8 @@ export const AccordionTrigger: QsComponent<{}, HTMLButtonElement>;
 export const AccordionContent: QsComponent;
 
 /** Collapsible — https://ui.shadcn.com/docs/components/collapsible */
-export const Collapsible: QsComponent<OpenProps & { bind?: BindTuple; disabled?: boolean }>;
-export const CollapsibleTrigger: QsComponent<{}, Element>;
+export const Collapsible: QsComponent<OpenProps & { bind?: BindTuple; disabled?: boolean; /** A single element child becomes the root (Radix's Slot). */ asChild?: boolean }>;
+export const CollapsibleTrigger: QsComponent<{ asChild?: boolean; as?: string }, Element>;
 export const CollapsibleContent: QsComponent;
 
 export type CheckedState = boolean | "indeterminate";
@@ -531,7 +532,8 @@ export interface MenuParts<P extends string> {
 	Content: QsComponent<PlacementProps & { loop?: boolean }>;
 	Group: QsComponent;
 	Label: QsComponent<{ inset?: boolean }>;
-	Item: QsComponent<MenuItemProps & { variant?: "default" | "destructive" }>;
+	/** `as: "a"` renders the item as a link (shadcn's `asChild` with an `<a>`). */
+	Item: QsComponent<MenuItemProps & { variant?: "default" | "destructive"; as?: string }>;
 	CheckboxItem: QsComponent<MenuItemProps & {
 		checked?: Controllable<CheckedState>;
 		defaultChecked?: CheckedState;
@@ -551,7 +553,7 @@ export interface MenuParts<P extends string> {
 
 /** DropdownMenu — https://ui.shadcn.com/docs/components/dropdown-menu */
 export const DropdownMenu: QsRoot<{ modal?: boolean }>;
-export const DropdownMenuTrigger: QsComponent<{}, Element>;
+export const DropdownMenuTrigger: QsComponent<{ asChild?: boolean }, Element>;
 export const DropdownMenuPortal: MenuParts<"dropdown-menu">["Portal"];
 export const DropdownMenuContent: MenuParts<"dropdown-menu">["Content"];
 export const DropdownMenuGroup: MenuParts<"dropdown-menu">["Group"];
@@ -569,7 +571,7 @@ export const DropdownMenuSubContent: MenuParts<"dropdown-menu">["SubContent"];
 /** ContextMenu — https://ui.shadcn.com/docs/components/context-menu */
 export const ContextMenu: QsRoot<{ modal?: boolean }>;
 /** `disabled` lets the browser's own context menu through. */
-export const ContextMenuTrigger: QsComponent<{ disabled?: boolean }, Element>;
+export const ContextMenuTrigger: QsComponent<{ disabled?: boolean; asChild?: boolean }, Element>;
 export const ContextMenuPortal: MenuParts<"context-menu">["Portal"];
 export const ContextMenuContent: MenuParts<"context-menu">["Content"];
 export const ContextMenuGroup: MenuParts<"context-menu">["Group"];
@@ -618,7 +620,7 @@ export const NavigationMenuItem: QsComponent<{ value?: string }, HTMLLIElement>;
 export const NavigationMenuTrigger: QsComponent<{}, HTMLButtonElement>;
 export const NavigationMenuContent: QsComponent;
 /** `active` marks the current page; following the link closes the menu. */
-export const NavigationMenuLink: QsComponent<{ href?: string; active?: MaybeThunk<boolean>; onSelect?: (event: Event) => void }, HTMLAnchorElement>;
+export const NavigationMenuLink: QsComponent<{ href?: string; active?: MaybeThunk<boolean>; onSelect?: (event: Event) => void; asChild?: boolean }, HTMLAnchorElement>;
 export const NavigationMenuIndicator: QsComponent;
 export const NavigationMenuViewport: QsComponent;
 export function navigationMenuTriggerStyle(props?: { class?: ClassValue }): string | (() => string);
@@ -638,7 +640,7 @@ export const Select: QsRoot<{
 }>;
 export const SelectTrigger: QsComponent<{ size?: "default" | "sm" }, HTMLButtonElement>;
 export const SelectValue: QsComponent<{ placeholder?: Renderable }, HTMLSpanElement>;
-/** Only "popper" positioning is implemented; "item-aligned" behaves like it. */
+/** "popper" (default) opens below/above the trigger; "item-aligned" opens over it with the selected option on the value (Radix). */
 export const SelectContent: QsComponent<PlacementProps & { position?: "popper" | "item-aligned" }>;
 export const SelectGroup: QsComponent;
 export const SelectLabel: QsComponent;
@@ -677,6 +679,8 @@ export const CommandItem: QsComponent<{
 	onSelect?: (value: string) => void;
 	disabled?: boolean;
 	forceMount?: boolean;
+	/** Shows the trailing check mark (data-checked). */
+	checked?: MaybeThunk<boolean>;
 }>;
 export const CommandShortcut: QsComponent;
 /** A Command palette in a Dialog. */
@@ -705,7 +709,7 @@ export const Combobox: QsRoot<{
 export const ComboboxInput: QsComponent<{ placeholder?: string; showTrigger?: boolean; showClear?: boolean; disabled?: boolean }>;
 export const ComboboxTrigger: QsComponent<{}, HTMLButtonElement>;
 export const ComboboxClear: QsComponent<{}, HTMLButtonElement>;
-export const ComboboxContent: QsComponent<PlacementProps & { anchor?: Element | { current: Element | null } }>;
+export const ComboboxContent: QsComponent<PlacementProps & { anchor?: Element | (() => Element | null) | { current: Element | null } }>;
 export const ComboboxList: ComboboxRenderPart;
 export const ComboboxItem: QsComponent<{ value: any; disabled?: boolean; label?: string }>;
 export const ComboboxGroup: QsComponent<{ items?: MaybeThunk<readonly any[]> }>;
@@ -720,6 +724,8 @@ export const ComboboxChipsInput: QsComponent<{ placeholder?: string }, HTMLInput
 export const ComboboxValue: ComboboxRenderPart<HTMLSpanElement>;
 /** Accepted for shadcn compatibility; the chips container anchors the popup automatically. */
 export function useComboboxAnchor(): { current: Element | null };
+/** Base UI's default Combobox filter: 1 when the label contains the query (case and accents ignored), else 0. */
+export function comboboxFilter(label: string, query: string): number;
 export const comboboxInput: InputFactory;
 
 /** NativeSelect — https://ui.shadcn.com/docs/components/native-select */
@@ -734,7 +740,7 @@ export const nativeSelectInput: InputFactory;
 export const Breadcrumb: QsComponent;
 export const BreadcrumbList: QsComponent<{}, HTMLOListElement>;
 export const BreadcrumbItem: QsComponent<{}, HTMLLIElement>;
-export const BreadcrumbLink: QsComponent<{ href?: string }, HTMLAnchorElement>;
+export const BreadcrumbLink: QsComponent<{ href?: string; /** Make the single element child the link (shadcn asChild). */ asChild?: boolean }, HTMLAnchorElement>;
 export const BreadcrumbPage: QsComponent<{}, HTMLSpanElement>;
 /** Defaults to a chevron when given no children. */
 export const BreadcrumbSeparator: QsComponent<{}, HTMLLIElement>;
@@ -779,7 +785,7 @@ export function emptyMediaVariants(props?: { variant?: MaybeThunk<"default" | "i
 
 /** Item — https://ui.shadcn.com/docs/components/item */
 export type ItemVariant = "default" | "outline" | "muted";
-export const Item: QsComponent<{ variant?: MaybeThunk<ItemVariant>; size?: MaybeThunk<"default" | "sm"> }>;
+export const Item: QsComponent<{ variant?: MaybeThunk<ItemVariant>; size?: MaybeThunk<"default" | "sm">; asChild?: boolean }>;
 export const ItemGroup: QsComponent;
 export const ItemSeparator: QsComponent;
 export const ItemMedia: QsComponent<{ variant?: MaybeThunk<"default" | "icon" | "image"> }>;
@@ -1007,6 +1013,10 @@ export interface ToastOptions {
 	/** ms; Infinity = sticky. */
 	duration?: number;
 	closeButton?: boolean;
+	/** Show this toast in its own stack at another corner than the Toaster's. */
+	position?: ToasterPosition;
+	/** Extra classes per part, plus one per variant on the toast itself. */
+	classNames?: Partial<Record<"toast" | "title" | "description" | "content" | "icon" | "closeButton" | "actionButton" | "cancelButton" | ToastVariant, string>>;
 	/** Called when the toast is dismissed (close button, action, toast.dismiss). */
 	onDismiss?: (toast: ToastItem) => void;
 	/** Called when the toast's countdown runs out. */
@@ -1153,12 +1163,29 @@ interface CalendarBaseProps {
 	captionLayout?: "label" | "dropdown" | "dropdown-months" | "dropdown-years";
 	startMonth?: Date;
 	endMonth?: Date;
-	/** BCP 47 locale for labels. */
-	locale?: string;
+	/** BCP 47 locale for dates, or a locale object (react-day-picker v10's carry `labels`). */
+	locale?: string | { code: string; labels?: CalendarLabels };
+	/** react-day-picker's aria labels (over the locale object's). */
+	labels?: CalendarLabels;
 	required?: boolean;
 	buttonVariant?: ButtonVariant;
 	today?: Date;
 	autoFocus?: boolean;
+}
+
+/** react-day-picker's `labels`: each a string or a function of the part's value. */
+export interface CalendarLabels {
+	labelNav?: string | (() => string);
+	labelPrevious?: string | ((month: Date | undefined) => string);
+	labelNext?: string | ((month: Date | undefined) => string);
+	labelGrid?: string | ((month: Date) => string);
+	labelDayButton?: string | ((date: Date, modifiers: Record<string, boolean>) => string);
+	labelGridcell?: string | ((date: Date, modifiers: Record<string, boolean>) => string);
+	labelWeekday?: string | ((date: Date) => string);
+	labelWeekNumber?: string | ((weekNumber: number) => string);
+	labelWeekNumberHeader?: string | (() => string);
+	labelMonthDropdown?: string | (() => string);
+	labelYearDropdown?: string | (() => string);
 }
 
 /** Calendar — https://ui.shadcn.com/docs/components/calendar */
@@ -1210,10 +1237,50 @@ interface SeriesProps {
 	strokeWidth?: number;
 	strokeDasharray?: string;
 	hide?: boolean;
+	/** Missing values are skipped and their neighbours joined (always, for lines and areas). */
+	connectNulls?: boolean;
+	/** "none" leaves the series out of the legend. */
+	legendType?: string;
+	/** "none" leaves the series out of the tooltip. */
+	tooltipType?: string;
 }
-export function Bar(props: SeriesProps & { radius?: number | [number, number, number, number]; maxBarSize?: number }): ChartPart<"bar">;
-export function Line(props: SeriesProps & { type?: CurveType; dot?: boolean; activeDot?: boolean | Record<string, any>; downsample?: boolean | number }): ChartPart<"line">;
-export function Area(props: SeriesProps & { type?: CurveType; dot?: boolean; activeDot?: boolean | Record<string, any> }): ChartPart<"area">;
+/** The geometry a custom bar `shape` is drawn from. */
+export interface ChartBarShapeProps {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+	index: number;
+	payload: Record<string, any>;
+	value: any;
+	dataKey: string;
+	fill: string;
+	radius: number | [number, number, number, number];
+}
+export function Bar(props: SeriesProps & {
+	radius?: number | [number, number, number, number];
+	maxBarSize?: number;
+	/** Draw each bar yourself (recharts' `shape`), e.g. `(bar) => el("rect", { … })`. */
+	shape?: (bar: ChartBarShapeProps) => Renderable;
+}, ...labels: ChartPart<"labellist">[]): ChartPart<"bar">;
+export function Line(props: SeriesProps & { type?: CurveType; dot?: boolean | Record<string, any> | ((point: { cx: number; cy: number; index: number; payload: any; value: any; dataKey: string; stroke: string; fill: string; r: number }) => Renderable); activeDot?: boolean | Record<string, any>; downsample?: boolean | number }, ...labels: ChartPart<"labellist">[]): ChartPart<"line">;
+export function Area(props: SeriesProps & { type?: CurveType; dot?: boolean; activeDot?: boolean | Record<string, any> }, ...labels: ChartPart<"labellist">[]): ChartPart<"area">;
+/** recharts' Dot, for a custom Line `dot`: `dot: ({ cx, cy, payload }) => Dot({ cx, cy, r: 5, fill })`. */
+export function Dot(props?: { cx?: number; cy?: number; r?: number; fill?: string; stroke?: string; strokeWidth?: number; class?: string }): SVGElement;
+/** recharts' Rectangle, for a custom bar `shape`: the bar box with recharts' corner `radius`. */
+export function Rectangle(props?: { x?: number; y?: number; width?: number; height?: number; radius?: number | [number, number, number, number]; fill?: string; fillOpacity?: number; stroke?: string; strokeWidth?: number; strokeDasharray?: string; strokeDashoffset?: number; class?: string }): SVGElement;
+/** recharts' LabelList, a child of a Bar, Line or Area: a text label per point. */
+export function LabelList(props?: {
+	dataKey?: string;
+	position?: "top" | "bottom" | "left" | "right" | "inside" | "center" | "insideLeft" | "insideRight";
+	offset?: number;
+	formatter?: (value: any) => string | number;
+	class?: string;
+	fontSize?: number;
+	fill?: string;
+	fillOpacity?: number;
+	stroke?: string;
+}): ChartPart<"labellist">;
 interface AxisProps {
 	dataKey?: string;
 	hide?: boolean;
@@ -1230,8 +1297,9 @@ interface AxisProps {
 export function XAxis(props?: AxisProps): ChartPart<"xaxis">;
 export function YAxis(props?: AxisProps): ChartPart<"yaxis">;
 export function CartesianGrid(props?: { vertical?: boolean; horizontal?: boolean; strokeDasharray?: string }): ChartPart<"grid">;
-export function ChartTooltip(props?: { content?: ChartPart; cursor?: boolean }): ChartPart<"tooltip">;
-export function ChartLegend(props?: { content?: ChartPart; verticalAlign?: "top" | "bottom" }): ChartPart<"legend">;
+export function ChartTooltip(props?: { content?: ChartPart; cursor?: boolean; /** Show the tooltip at this category until the pointer moves (recharts' defaultIndex). */ defaultIndex?: number }): ChartPart<"tooltip">;
+/** `class` styles the legend content (recharts passes the Legend's props to it). */
+export function ChartLegend(props?: { content?: ChartPart; verticalAlign?: "top" | "bottom"; class?: string }): ChartPart<"legend">;
 export function ChartTooltipContent(props?: {
 	indicator?: "dot" | "line" | "dashed";
 	hideLabel?: boolean;
@@ -1256,6 +1324,67 @@ export type ChartComponent = (props: ChartProps & BaseProps, ...parts: Array<Cha
 export const BarChart: ChartComponent;
 export const LineChart: ChartComponent;
 export const AreaChart: ChartComponent;
+/** Bar, Line and Area series in one chart (bands when it has bars). */
+export const ComposedChart: ChartComponent;
+/** Polar charts (Pie, Radar, RadialBar). Like recharts' ResponsiveContainer they draw once their ChartContainer box has a size. */
+export interface PolarChartProps extends Partial<ChartProps> {
+	cx?: number | string;
+	cy?: number | string;
+	innerRadius?: number | string;
+	outerRadius?: number | string;
+	startAngle?: number;
+	endAngle?: number;
+	barSize?: number;
+	barCategoryGap?: number | string;
+}
+export type PolarChartComponent = {
+	(props: PolarChartProps & BaseProps, ...parts: Array<ChartPart | Renderable | Renderable[]>): Renderable;
+	(...parts: Array<ChartPart | Renderable | Renderable[]>): Renderable;
+};
+export const PieChart: PolarChartComponent;
+export const RadarChart: PolarChartComponent;
+export const RadialBarChart: PolarChartComponent;
+/** The geometry handed to a Pie's `activeShape` and drawn by Sector. */
+export interface SectorProps {
+	cx: number;
+	cy: number;
+	innerRadius?: number;
+	outerRadius: number;
+	startAngle: number;
+	endAngle: number;
+	cornerRadius?: number;
+	fill?: string;
+	stroke?: string;
+	strokeWidth?: number | string;
+	[key: string]: any;
+}
+export function Sector(props: SectorProps): SVGPathElement;
+export function Pie(props: {
+	data?: MaybeThunk<readonly Record<string, any>[]>;
+	dataKey: string;
+	nameKey?: string;
+	cx?: number | string;
+	cy?: number | string;
+	innerRadius?: number | string;
+	outerRadius?: number | string;
+	startAngle?: number;
+	endAngle?: number;
+	paddingAngle?: number;
+	minAngle?: number;
+	cornerRadius?: number;
+	fill?: string;
+	stroke?: string;
+	strokeWidth?: number;
+	activeShape?: (props: SectorProps) => Renderable;
+}, ...children: Array<ChartPart | ChartPart[]>): ChartPart<"pie">;
+export function Cell(props: { fill?: string }): ChartPart<"cell">;
+/** recharts' Label inside a Pie: `content({ viewBox })` or a centered `value`. */
+export function ChartLabel(props: { value?: Renderable; content?: (props: { viewBox: { cx: number; cy: number; innerRadius: number; outerRadius: number; startAngle: number; endAngle: number }; value?: any }) => Renderable }): ChartPart<"label">;
+export function Radar(props: SeriesProps & { dot?: boolean | Record<string, any>; filter?: string }): ChartPart<"radar">;
+export function RadialBar(props: { dataKey: string; nameKey?: string; fill?: string; background?: boolean | Record<string, any>; cornerRadius?: number; filter?: string; label?: boolean | Record<string, any> }): ChartPart<"radialbar">;
+export function PolarGrid(props?: { gridType?: "polygon" | "circle"; radialLines?: boolean; strokeDasharray?: string }): ChartPart<"polargrid">;
+export function PolarAngleAxis(props?: { dataKey?: string; type?: "number" | "category"; domain?: [number, number]; tick?: boolean | Record<string, any>; tickFormatter?: (value: any, index: number) => string; [key: string]: any }): ChartPart<"polarangleaxis">;
+export function PolarRadiusAxis(props?: { domain?: [number, number]; angle?: number; tick?: boolean | Record<string, any>; axisLine?: boolean; [key: string]: any }): ChartPart<"polarradiusaxis">;
 /** Sets `--color-<key>` from the config for its charts. */
 export const ChartContainer: QsComponent<{ config: ChartConfig; id?: string }>;
 export function ChartStyle(props: { id: string; config: ChartConfig }): Element | null;
@@ -1279,28 +1408,47 @@ export interface CarouselApi {
 	canScrollNext(): boolean;
 	selectedScrollSnap(): number;
 	scrollSnapList(): number[];
+	/** Embla-style events: "select" (selected snap changed), "scroll", "reInit" (slide count changed). */
+	on(event: CarouselEvent, fn: (api: CarouselApi, event: CarouselEvent) => void): CarouselApi;
+	off(event: CarouselEvent, fn: (api: CarouselApi, event: CarouselEvent) => void): CarouselApi;
 	/** Reactive. */
 	state: { index: number; count: number; canPrev: boolean; canNext: boolean };
+	/** The carousel's root element. */
+	root: HTMLElement;
 }
+export type CarouselEvent = "select" | "scroll" | "reInit";
+/** A Carousel plugin: called with the api once built; may return a cleanup. */
+export type CarouselPlugin = (api: CarouselApi) => void | (() => void);
 export const Carousel: QsComponent<{
 	orientation?: Orientation;
-	opts?: { align?: "start" | "center" | "end"; loop?: boolean };
+	opts?: { align?: "start" | "center" | "end"; loop?: boolean; [option: string]: unknown };
 	setApi?: (api: CarouselApi) => void;
 	plugins?: unknown[];
 }>;
+/** Embla's Autoplay as a Carousel plugin. */
+export function carouselAutoplay(options?: {
+	delay?: number;
+	stopOnInteraction?: boolean;
+	stopOnMouseEnter?: boolean;
+	stopOnLastSnap?: boolean;
+}): CarouselPlugin;
 export const CarouselContent: QsComponent;
 export const CarouselItem: QsComponent;
 export const CarouselPrevious: QsComponent<ButtonProps, HTMLButtonElement>;
 export const CarouselNext: QsComponent<ButtonProps, HTMLButtonElement>;
 
-/** Resizable — https://ui.shadcn.com/docs/components/resizable (sizes in %) */
+/** Resizable — https://ui.shadcn.com/docs/components/resizable */
 export const ResizablePanelGroup: QsComponent<{
 	orientation?: Orientation;
 	/** Alias of `orientation`. */
 	direction?: Orientation;
 	onLayout?: (sizes: number[]) => void;
+	/** react-resizable-panels v4: sizes keyed by panel id. */
+	onLayoutChange?: (layout: Record<string, number>) => void;
 }>;
-export const ResizablePanel: QsComponent<{ defaultSize?: number; minSize?: number; maxSize?: number }>;
+/** A number is a percentage; a string carries a unit: "25%", "200px", "10rem", "2em", "30vh", "30vw" ("25" = 25%). */
+export type ResizableSize = number | string;
+export const ResizablePanel: QsComponent<{ defaultSize?: ResizableSize; minSize?: ResizableSize; maxSize?: ResizableSize }>;
 export const ResizableHandle: QsComponent<{ withHandle?: boolean; disabled?: boolean }>;
 
 /** ScrollArea — https://ui.shadcn.com/docs/components/scroll-area */
@@ -1544,4 +1692,5 @@ export const TraceTitle: QsComponent<{}, HTMLSpanElement>;
 export const TraceDescription: QsComponent<{}, HTMLSpanElement>;
 export const TraceCollapsible: QsComponent<OpenProps & { bind?: BindTuple; disabled?: boolean }>;
 export const TraceCollapsibleTrigger: QsComponent<{}, HTMLButtonElement>;
-export const TraceCollapsibleContent: QsComponent<{ keepMounted?: boolean }>;
+export const TraceCollapsibleContent: QsComponent<{ keepMounted?: boolean; forceMount?: boolean }>;
+export * from "./components/file-upload.js";

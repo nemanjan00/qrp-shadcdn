@@ -1,5 +1,5 @@
 // Ported from ReUI's c-signature-pad-8 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
-import { state } from "@nemanjan00/qrp";
+import { state, when } from "@nemanjan00/qrp";
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemTitle } from "@nemanjan00/qrp-shadcdn";
 import { SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadControls, SignaturePadGuide, SignaturePadPlaceholder, SignaturePadPreview, SignaturePadUndo } from "@nemanjan00/qrp-shadcdn/reui";
 export default function Pattern() {
@@ -13,9 +13,12 @@ export default function Pattern() {
 		variant: "outline",
 		size: "sm",
 		onclick: (event) => {
-			/* Safari does not focus a clicked button; focusing it here gives
-			   both dialog libraries the same element to return focus to. */
-			event.currentTarget.focus();
+			/* Radix returns focus on close only to a DialogTrigger, and this
+			   dialog has none, so focus ends on the body. qrp-shadcdn's modal
+			   returns it to whatever had focus when it opened; blurring the
+			   clicked button first leaves it on the body too.
+			   TODO(dialog): a DialogContent onCloseAutoFocus/finalFocus option. */
+			event.currentTarget.blur();
 			s.draft = s.signature;
 			s.open = true;
 		}
@@ -23,7 +26,7 @@ export default function Pattern() {
 	return [Item({
 		variant: "outline",
 		class: "mx-auto w-full max-w-lg"
-	}, ItemContent(ItemTitle("Authorized signature"), ItemDescription("Printed on invoices and purchase orders.")), ItemActions(editButton), () => s.signature.length > 0 && ItemFooter(SignaturePadPreview({
+	}, ItemContent(ItemTitle("Authorized signature"), ItemDescription("Printed on invoices and purchase orders.")), ItemActions(editButton), when(() => s.signature.length > 0, () => ItemFooter(SignaturePadPreview({
 		strokes: () => s.signature,
 		class: "h-10 w-auto"
 	}), Button({
@@ -34,7 +37,7 @@ export default function Pattern() {
 			/* Remove unmounts itself, so focus moves to the row's action. */
 			editButton.focus();
 		}
-	}, "Remove"))), Dialog({
+	}, "Remove")))), Dialog({
 		open: () => s.open,
 		onOpenChange: (open) => {
 			s.open = open;

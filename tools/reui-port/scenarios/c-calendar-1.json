@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "button[aria-label*=\"January 20\"]" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" }
+]

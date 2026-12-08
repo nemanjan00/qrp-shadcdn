@@ -282,7 +282,7 @@ export const Sidebar = (...args) => {
 			padded ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]" : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)"
 		)
 	}),
-	el("div", Object.assign({ "data-slot": "sidebar-container" }, rest, {
+	el("div", Object.assign({ "data-slot": "sidebar-container", "data-side": side }, rest, {
 		class: cn(
 			"fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex",
 			side === "left"
@@ -334,8 +334,9 @@ export const SidebarTrigger = (...args) => {
 	const { props, children } = parseArgs(args);
 	const [own, rest] = pick(props, ["class", "onclick"]);
 
-	return Button(Object.assign({ "data-sidebar": "trigger", "data-slot": "sidebar-trigger", variant: "ghost", size: "icon" }, rest, {
-		// `!`: the Button's own size-9 would otherwise compete (no class merger).
+	// size "icon-sm" as in current shadcn; `size-7` keeps new-york's 28px box.
+	return Button(Object.assign({ "data-sidebar": "trigger", "data-slot": "sidebar-trigger", variant: "ghost", size: "icon-sm" }, rest, {
+		// `!`: the Button's own size-8 would otherwise compete.
 		class: cn("size-7!", own.class),
 		onclick: (event) => {
 			if(own.onclick) {

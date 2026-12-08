@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "button#high-performance" },
+	{ "do": "focus", "selector": "[role=slider]" },
+	{ "do": "press", "key": "ArrowRight" }
+]

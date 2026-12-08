@@ -43,21 +43,45 @@ const hoverIntent = (trigger, content, open, delays) => {
 	const show = () => schedule(true, delays.openDelay);
 	const hide = () => schedule(false, delays.closeDelay);
 
-	trigger.addEventListener("pointerenter", show);
-	trigger.addEventListener("pointerleave", hide);
-	trigger.addEventListener("focus", show);
-	trigger.addEventListener("blur", hide);
-	trigger.addEventListener("pointerdown", () => {
+	// Radix's Tooltip (`pressCloses`): a click closes it, and the focus that
+	// press gives the trigger doesn't reopen it (only keyboard focus opens it).
+	let pressing = false;
+
+	const release = () => {
+		pressing = false;
+	};
+
+	const close = () => {
 		clearTimeout(timer);
 		open.set(false);
+	};
+
+	trigger.addEventListener("pointerenter", show);
+	trigger.addEventListener("pointerleave", hide);
+	trigger.addEventListener("focus", () => {
+		if(!pressing || !delays.pressCloses) {
+			show();
+		}
 	});
+	trigger.addEventListener("blur", hide);
+	trigger.addEventListener("pointerdown", () => {
+		pressing = true;
+		document.addEventListener("pointerup", release, { once: true });
+		close();
+	});
+	if(delays.pressCloses) {
+		trigger.addEventListener("click", close);
+	}
 
 	if(delays.interactive) {
 		content.addEventListener("pointerenter", () => clearTimeout(timer));
 		content.addEventListener("pointerleave", hide);
 	}
 
-	onDispose(() => clearTimeout(timer));
+	onDispose(() => {
+		clearTimeout(timer);
+		document.removeEventListener("pointerup", release);
+	});
 };
 
 /**
@@ -71,7 +95,11 @@ const hoverIntent = (trigger, content, open, delays) => {
  * @param {number} [options.openDelay] hover mode: ms before opening
  * @param {number} [options.closeDelay] hover mode: ms before closing
  * @param {boolean} [options.interactive] hover mode: keep open while hovering content
+ * @param {boolean} [options.pressCloses] hover mode: a click closes it and pointer focus
+ *   doesn't open it, only hover and keyboard focus (Radix's Tooltip)
  * @param {boolean} [options.focus] move focus into the content on open (default: click mode)
+ * @param {string} [options.openState] content `data-state` while open (default "open";
+ *   Radix's Tooltip says "delayed-open")
  * @param {Function} [options.setup] ({ content, triggers, open, props }) => void
  * @param {Function} [options.onOpen] ({ content, triggers, open, handle }) => void
  * @returns {Function} root component
@@ -126,6 +154,7 @@ export const popupRoot = (name, options = {}) => (...args) => {
 
 		if(mode === "hover") {
 			hoverIntent(trigger, content, open, {
+				pressCloses: Boolean(options.pressCloses),
 				openDelay: props.delayDuration !== undefined ? props.delayDuration : (props.openDelay !== undefined ? props.openDelay : options.openDelay || 0),
 				closeDelay: props.closeDelay !== undefined ? props.closeDelay : options.closeDelay || 0,
 				interactive: options.interactive
@@ -148,6 +177,10 @@ export const popupRoot = (name, options = {}) => (...args) => {
 		focus: options.focus === undefined ? mode === "click" : options.focus,
 		anchor: reference ? Object.assign({ reference }, placementOf(content)) : null
 	}), (handle) => {
+		if(options.openState) {
+			content.setAttribute("data-state", options.openState);
+		}
+
 		if(options.onOpen) {
 			options.onOpen({ content, triggers, open, handle });
 		}

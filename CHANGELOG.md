@@ -5,7 +5,39 @@ can land in a minor — they're marked ⚠️ **BREAKING**. Newest first.
 
 ## Unreleased
 
-_(nothing yet)_
+- **Looks.** `import "@nemanjan00/qrp-shadcdn/styles/<look>.js"` restyles
+  every component and ReUI primitive in one of shadcn create's / ReUI's eight
+  looks (vega, nova, maia, lyra, mira, luma, sera, rhea), with
+  `styles/<look>.css` for its tokens, fonts and radius scale. new-york stays
+  the default and costs nothing extra. The class data is extracted from the
+  shadcn and ReUI registries by `tools/styles`; `lookClasses()` reads it.
+- **Toaster matches sonner's markup and behaviour.** The region is out of the
+  tab order (`tabindex="-1"`) and is the only live region (toasts lose their
+  own `role="status"`/`aria-live`, which announced twice); toasts are newest
+  first in the DOM and corners open newest first; icons are shadcn's lucide
+  ones (`lucide-circle-check` …), a loading icon sits in a `.sonner-loader`
+  that a `toast.promise()` keeps, hidden, after it settles; no close button
+  while loading; sonner's own close glyph; `toast.custom()` toasts are
+  unstyled (`data-styled="false"`); a dismissed toast leaves after 200ms like
+  sonner's; transitions stop under reduced motion; and dismissing the last
+  toast returns focus to where it was before it entered the stack.
+- **Tooltip:** a click on the trigger closes it, and the focus that click
+  gives the trigger no longer reopens it (Radix); keyboard focus still opens it.
+- **Select:** inside a `<form>` it renders its hidden native `<select>` even
+  without `name`, now with one `<option>` per item (Radix's BubbleSelect).
+- **Dialog:** an `autofocus` input is no longer `select()`ed on open, so
+  typing appends to its value (React's `autoFocus` under Radix).
+- **Dialog / Sheet / AlertDialog:** opening never auto-focuses a link; focus
+  goes to the first other tabbable node, else the content (Radix's
+  FocusScope skips links).
+- ⚠️ **BREAKING — Calendar** without `mode`, `selected` or `onSelect` is a
+  display, as react-day-picker draws it: plain day cells, no buttons. Pass
+  `mode: "single"` for a clickable one.
+- **Calendar `labels`:** react-day-picker's aria labels (`labelNav`,
+  `labelPrevious`, `labelNext`, `labelGrid`, `labelDayButton`,
+  `labelGridcell`, `labelWeekday`, `labelWeekNumber`, …), as strings or
+  functions, from the `labels` prop or a v10 locale object's `labels`
+  (`locale: { code: "es", labels }`).
 
 ## 0.4.2
 

@@ -64,7 +64,9 @@ export interface SignaturePadProps extends BaseProps {
 	onValueChange?: (value: SignaturePadStroke[]) => void;
 	onStrokeStart?: (details: { pointerType: SignaturePadPointerType }) => void;
 	onStrokeEnd?: (stroke: SignaturePadStroke) => void;
-	/** Called with the pad's API, or a `{ current }` box that receives it. */
+	/** Called with the pad's API (as Carousel's `setApi`). */
+	setApi?: (api: SignaturePadApi) => void;
+	/** Alias of `setApi`: called with the API, or a `{ current }` box that receives it. */
 	apiRef?: ((api: SignaturePadApi) => void) | { current: SignaturePadApi | null };
 	/** Any CSS color. Unset, the ink follows the area's text color. */
 	color?: MaybeThunk<string | undefined>;

@@ -3,14 +3,21 @@
  * agenda / resource views over one event store, with drag to move, resize and
  * drag-to-create, recurrence (an RRULE subset), time zones and i18n.
  *
- *   EventCalendar({ defaultEvents, defaultView: "month", apiRef, class: "h-[640px]" },
+ *   const calendar = createEventCalendar({ defaultEvents, defaultView: "month" });
+ *
+ *   EventCalendar({ calendar, class: "h-[640px]" },
  *     EventCalendarNav(),
  *     EventCalendarContent())
  *
+ *   calendar.api.addEvent(…); calendar.api.setView("week");
+ *
  * State props (`events`, `view`, `date`, `dayCount`, `selection`,
- * `interactions`, `viewSettings`) take a value, a thunk or a `[state, "key"]`
- * tuple, plus `default*` and `on*Change`; settings props may be thunks too.
- * `apiRef: { current }` receives the imperative api (addEvent, goTo, setView…).
+ * `interactions`, `viewSettings`) follow controllable(): a plain value or
+ * `default*` seeds internal state, a thunk reads (writes go to `on*Change`),
+ * a `[state, "key"]` tuple binds both ways; settings props may be thunks too.
+ * The options can also go straight to EventCalendar; then `apiRef` (a
+ * function called with the api, or ReUI's `{ current }` box) receives the
+ * imperative api (addEvent, goTo, setView…).
  * Ported from ReUI (https://reui.io/docs/components/event-calendar, MIT, Keenthemes).
  */
 
@@ -139,7 +146,8 @@ const calendarClass = (node, compute) => EventCalendarContext.watch(node, (cal) 
  *
  * @param {object} [props] state/settings options, view config, el props
  * @param {object} [props.calendar] adopt a `createEventCalendar()` instance
- * @param {{ current: object|null }} [props.apiRef] receives the imperative api
+ * @param {Function|{ current: object|null }} [props.apiRef] called with (or
+ *   `.current` set to) the imperative api
  */
 export const EventCalendar = (...args) => {
 	const { props, children } = parseArgs(args);
@@ -149,7 +157,9 @@ export const EventCalendar = (...args) => {
 
 	instance.viewConfig = viewConfigOf(own);
 
-	if(own.apiRef) {
+	if(typeof own.apiRef === "function") {
+		own.apiRef(instance.api);
+	} else if(own.apiRef) {
 		own.apiRef.current = instance.api;
 	}
 
@@ -190,7 +200,9 @@ export const EventCalendarContent = (...args) => {
 	const { props, children } = parseArgs(args);
 	const [own, rest] = pick(props, ["class", "components"]);
 	const node = el("div", Object.assign({ "data-slot": "event-calendar-content" }, rest),
-		...(children.length ? children : [withCalendar((cal) => when(() => cal.sel.view(), (view) => {
+		// Chips are built once, so turning their tooltips on or off rebuilds the view.
+		...(children.length ? children : [withCalendar((cal) => when(() => `${cal.sel.view()}|${cal.viewConfig().eventTooltip ? "tooltip" : ""}`, () => {
+			const view = untracked(cal.sel.view);
 			const resolved = Object.assign({}, DEFAULT_VIEW_COMPONENTS, cal.viewConfig().components, own.components);
 			const View = resolved[view] || DEFAULT_VIEW_COMPONENTS[view];
 
@@ -371,17 +383,13 @@ export const EventCalendarViewSwitcher = navPart((cal, props, children) => {
 		class: cn("gap-1", nav.className, own.class)
 	}, rest), ...(children.length ? children : [() => viewLabel(cal.sel.view()), ChevronDownIcon({ class: "size-4 opacity-60" })]));
 
-	// Base UI's Menu wires its own a11y: the popup is labelled by the trigger,
-	// the group by its (aria-hidden) label, and there is no aria-orientation.
-	// Mirror that here.
-	const labelId = uid("ec-view-label");
+	// The popup is labelled by its trigger (Radix); the label sits inside the
+	// group so it stays next to its items.
 	const content = DropdownMenuContent({ align: "start", "aria-labelledby": trigger.id, class: cn("min-w-44", (vc.classNames || {}).viewSwitcherContent) },
-		DropdownMenuGroup({ "aria-labelledby": labelId },
-			DropdownMenuLabel({ id: labelId, "aria-hidden": "true", class: cn("text-muted-foreground font-normal", (vc.classNames || {}).viewSwitcherLabel) }, () => labels().selectView),
+		DropdownMenuGroup(
+			DropdownMenuLabel({ class: cn("text-muted-foreground font-normal", (vc.classNames || {}).viewSwitcherLabel) }, () => labels().selectView),
 			...cal.settings().views.flatMap((v) => (v === "days" ? vc.dayCountPresets.map((count) => item("days", count)) : [item(v)]))));
 	const menu = DropdownMenu(DropdownMenuTrigger(trigger), content);
-
-	content.removeAttribute("aria-orientation");
 
 	return nodesOf(menu);
 });

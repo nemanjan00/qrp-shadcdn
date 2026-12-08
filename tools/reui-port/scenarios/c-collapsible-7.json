@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[aria-haspopup=menu] >> nth=0" },
+	{ "do": "click", "selector": "[role=menuitem]:has-text(\"Delete\")" },
+	{ "do": "click", "selector": "button[aria-expanded]:has-text(\"API Keys\")" }
+]

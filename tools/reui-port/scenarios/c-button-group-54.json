@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "button[aria-label=\"Select environment\"]" },
+	{ "do": "click", "selector": "[role=menuitem]:has-text(\"Staging\")" },
+	{ "do": "click", "selector": "button[aria-label=\"Select API version\"]" },
+	{ "do": "click", "selector": "[role=menuitem]:has-text(\"beta\")" }
+]

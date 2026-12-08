@@ -3,7 +3,7 @@
 import { el } from "@nemanjan00/qrp";
 import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from "@nemanjan00/qrp-shadcdn";
 import { CodeBlock } from "@nemanjan00/qrp-shadcdn/reui";
-import { Pencil, Search, Terminal } from "lucide";
+import { Pencil as LucidePencil, Search as LucideSearch, Terminal as LucideTerminal } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const patch = `export const csp = {
   frameSrc: ["'self'"],
@@ -21,9 +21,9 @@ export default function Pattern() {
 	return (// Trace sizes its rows; the root sets the size of what they expand to.
 		el("div", {
 			class: "w-full max-w-md text-sm"
-		}, Trace(TraceLine(TraceIcon(lucideIcon("search", Search, {})), TraceTitle("Searched the codebase for frameSrc"), TraceDescription("3 results")), TraceCollapsible({
+		}, Trace(TraceLine(TraceIcon(lucideIcon("search", LucideSearch, {})), TraceTitle("Searched the codebase for frameSrc"), TraceDescription("3 results")), TraceCollapsible({
 			defaultOpen: true
-		}, TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("pencil", Pencil, {})), TraceTitle("Edited middleware/csp.ts"), TraceDescription("+2 -1"))), TraceCollapsibleContent(CodeBlock({
+		}, TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("pencil", LucidePencil, {})), TraceTitle("Edited middleware/csp.ts"), TraceDescription("+2 -1"))), TraceCollapsibleContent(CodeBlock({
 			code: patch,
 			language: "typescript",
 			diff: {
@@ -31,14 +31,14 @@ export default function Pattern() {
 				removed: [2]
 			},
 			label: "Patch for middleware/csp.ts"
-		}))), TraceCollapsible(TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("terminal", Terminal, {})), TraceTitle("Ran pnpm vitest run csp"), TraceDescription("12 passed"))), TraceCollapsibleContent(CodeBlock({
+		}))), TraceCollapsible(TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("terminal", LucideTerminal, {})), TraceTitle("Ran pnpm vitest run csp"), TraceDescription("12 passed"))), TraceCollapsibleContent(CodeBlock({
 			code: testOutput,
 			language: "bash",
 			highlight: false,
 			label: "Test output"
 		}))), TraceCollapsible(TraceCollapsibleTrigger(TraceLine({
 			status: "error"
-		}, TraceIcon(lucideIcon("terminal", Terminal, {})), TraceTitle("pnpm lint failed with 1 error"))), TraceCollapsibleContent(CodeBlock({
+		}, TraceIcon(lucideIcon("terminal", LucideTerminal, {})), TraceTitle("pnpm lint failed with 1 error"))), TraceCollapsibleContent(CodeBlock({
 			code: lintOutput,
 			language: "bash",
 			lineLevels: {
@@ -47,6 +47,6 @@ export default function Pattern() {
 			label: "Lint output"
 		}))), TraceLine({
 			status: "running"
-		}, TraceIcon(lucideIcon("pencil", Pencil, {})), TraceTitle("Removing the unused nonce"))))
+		}, TraceIcon(lucideIcon("pencil", LucidePencil, {})), TraceTitle("Removing the unused nonce"))))
 	);
 }

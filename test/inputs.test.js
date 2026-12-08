@@ -187,7 +187,8 @@ test("ToggleGroup: single acts like radios; group variant overrides items", () =
 		ToggleGroupItem({ value: "a" }, "A"), ToggleGroupItem({ value: "b" }, "B"), ToggleGroupItem({ value: "c" }, "C"));
 	const [a, b, c] = slots(group, "toggle-group-item");
 
-	assert.equal(group.getAttribute("role"), "group");
+	assert.equal(group.getAttribute("role"), "radiogroup");
+	assert.equal(group.getAttribute("data-orientation"), "horizontal");
 	assert.equal(a.getAttribute("role"), "radio");
 	assert.equal(b.getAttribute("aria-checked"), "true");
 	assert.equal(b.tabIndex, 0);
@@ -219,6 +220,7 @@ test("ToggleGroup: multiple uses aria-pressed and an array value", () => {
 	assert.deepEqual([...s.marks], ["bold", "italic"]);
 	assert.equal(bold.getAttribute("aria-pressed"), "true");
 	assert.equal(bold.hasAttribute("role"), false);
+	assert.equal(group.getAttribute("role"), "toolbar");
 	bold.click();
 	assert.deepEqual([...s.marks], ["italic"]);
 });
@@ -506,4 +508,35 @@ test("a11y: Slider thumbs are named — root aria-label, Minimum/Maximum for a r
 	assert.deepEqual(thumbs(named).map((t) => t.getAttribute("aria-label")), ["Price, minimum", "Price, maximum"]);
 	assert.equal(thumbs(labelled)[0].getAttribute("aria-labelledby"), "lbl");
 	assert.equal(one.hasAttribute("aria-label"), false, "the role-less root doesn't carry the name");
+});
+
+test("ToggleGroup: Radix roles and orientation; the tab stop follows focus when nothing is pressed", () => {
+	const group = ToggleGroup({ type: "single" }, ToggleGroupItem({ value: "a" }, "A"), ToggleGroupItem({ value: "b" }, "B"));
+	const [a, b] = slots(group, "toggle-group-item");
+
+	document.body.append(group);
+	assert.equal(group.getAttribute("role"), "radiogroup");
+	assert.equal(group.dataset.orientation, "horizontal");
+	assert.equal(ToggleGroup({ type: "multiple", orientation: "vertical" }).dataset.orientation, "vertical");
+	b.focus();
+	assert.equal(b.tabIndex, 0, "focused item is the tab stop");
+	assert.equal(a.tabIndex, -1);
+	a.click();
+	b.focus();
+	assert.equal(a.tabIndex, 0, "a pressed item wins");
+	group.remove();
+});
+
+test("Checkbox/RadioGroupItem: boolean aria-* spelled out; a disabled radio item is marked", () => {
+	const box = Checkbox({ "aria-invalid": true });
+
+	assert.equal(box.getAttribute("aria-invalid"), "true");
+
+	const group = RadioGroup({ defaultValue: "a" }, RadioGroupItem({ value: "a", "aria-invalid": true }), RadioGroupItem({ value: "b", disabled: true }));
+	const [a, b] = slots(group, "radio-group-item");
+
+	assert.equal(a.getAttribute("aria-invalid"), "true");
+	assert.equal(a.hasAttribute("data-disabled"), false);
+	assert.equal(b.hasAttribute("data-disabled"), true);
+	assert.equal(b.querySelector("[data-slot=radio-group-indicator]").hasAttribute("data-disabled"), true);
 });

@@ -23,11 +23,11 @@ const items = [{
 export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
-	}, Select({
-		items: items
-	}, SelectTrigger(SelectValue()), SelectContent({
-		alignItemWithTrigger: false
-	}, SelectGroup(items.map(item => SelectItem({
+	}, Select(SelectTrigger(SelectValue({
+		placeholder: "Select a fruit"
+	})), SelectContent({
+		position: "popper"
+	}, SelectGroup(items.filter(item => item.value !== null).map(item => SelectItem({
 		value: item.value
 	}, item.label))))));
 }

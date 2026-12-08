@@ -6,7 +6,7 @@
  * Ported from ReUI (https://reui.io/docs/components/gantt, MIT, Keenthemes).
  */
 
-import { el, state, untracked } from "@nemanjan00/qrp";
+import { el, state, untracked, onDispose } from "@nemanjan00/qrp";
 import { parseArgs, pick, cn, uid, read } from "../utils/index.js";
 import { Tooltip, TooltipTrigger, TooltipContent } from "../components/tooltip.js";
 import { ContextMenu, ContextMenuTrigger, ContextMenuContent } from "../components/context-menu.js";
@@ -69,6 +69,7 @@ export const ganttBar = (gantt, props, children = []) => {
 	const occurrence = () => segment().occurrence;
 	const event = () => occurrence().event;
 	const ui = state({ tip: false, hovering: false, pressed: false });
+	const hoverTimer = { id: 0 };
 	const isSelected = () => gantt.getState().selection.eventKeys.includes(occurrence().key);
 	const drag = () => gantt.getState().drag;
 	const isDragging = () => Boolean(drag() && drag().occurrence.key === occurrence().key);
@@ -196,13 +197,25 @@ export const ganttBar = (gantt, props, children = []) => {
 			e.stopPropagation();
 			gestures.beginMove(e, untracked(segment));
 		},
-		onpointerenter: () => {
-			// Releasing a gesture's pointer capture fires an enter on whatever
-			// bar is under the cursor; a real hover (Base UI listens for mouse
-			// movement) never starts there, so that one is ignored.
-			ui.hovering = !wasRecentDrag();
+		// A hover is pointer MOVEMENT over the bar (Radix's tooltip opens on
+		// pointermove): an enter alone (a capture release after a drag, a bar
+		// re-rendered under a resting cursor) opens nothing. A movement that
+		// comes after the stock Tooltip's dropped open schedules it here.
+		onpointermove: (e) => {
+			if(ui.hovering || e.pointerType === "touch" || e.buttons !== 0 || wasRecentDrag()) {
+				return;
+			}
+
+			ui.hovering = true;
+			clearTimeout(hoverTimer.id);
+			hoverTimer.id = setTimeout(() => {
+				if(ui.hovering && !ui.pressed) {
+					ui.tip = true;
+				}
+			}, BAR_TOOLTIP_DELAY);
 		},
 		onpointerleave: () => {
+			clearTimeout(hoverTimer.id);
 			ui.hovering = false;
 			ui.pressed = false;
 		},
@@ -244,9 +257,11 @@ export const ganttBar = (gantt, props, children = []) => {
 	// after a drag or resize ends under the pointer; a pending hover open is
 	// dropped until the pointer leaves and comes back.
 	button.addEventListener("pointerdown", () => {
+		clearTimeout(hoverTimer.id);
 		ui.tip = false;
 		ui.pressed = true;
 	}, true);
+	onDispose(() => clearTimeout(hoverTimer.id));
 
 	Tooltip({
 		delayDuration: BAR_TOOLTIP_DELAY,

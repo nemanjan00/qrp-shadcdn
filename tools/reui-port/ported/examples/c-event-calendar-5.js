@@ -1,7 +1,7 @@
 // Ported from ReUI's c-event-calendar-5 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Button, Card, CardContent } from "@nemanjan00/qrp-shadcdn";
-import { EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui";
+import { createEventCalendar, EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui";
 import { List, Plus } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 import { addMinutes, setHours, startOfDay } from "date-fns";
@@ -77,94 +77,73 @@ function renderChip({
 		class: "truncate ps-[1.625rem] text-[11px] font-medium text-(--ec-event-color)"
 	}, service.label));
 }
+/** Start minutes of the bookable 45-minute slots: every half hour, 9:00-18:00. */
+const SLOT_STARTS = Array.from({ length: 18 }, (_, i) => 9 * 60 + i * 30).filter(minutes => minutes + 45 <= 18 * 60);
 export default function Pattern() {
 	const events = buildAppointments(new Date());
-	const apiRef = { current: null };
-	const counter = { current: 0 };
+	const ids = { next: 0 };
+	const appointment = (start, end) => ({
+		id: `appt-${ids.next++}`,
+		title: "New appointment",
+		start,
+		end,
+		color: NEW_COLOR,
+		data: {
+			client: "New appointment",
+			initials: "+"
+		}
+	});
 
-	// Drag across an open span to book it. The calendar reports the drawn slot
-	// but does NOT insert anything - `onSelectSlot` is where the appointment is
-	// actually created, so real apps can open a form or hit an API here instead.
-	const bookSlot = slot => {
-		const api = apiRef.current;
-		if (!api) return;
-		api.addEvent({
-			id: `appt-${counter.current++}`,
-			title: "New appointment",
-			start: slot.start,
-			end: slot.end,
-			color: NEW_COLOR,
-			data: {
-				client: "New appointment",
-				initials: "+"
-			}
-		});
-	};
-
-	// Refuse a draw that would overlap an existing appointment - no
-	// double-booking. Returning false cancels the create gesture.
-	const canBook = slot => {
-		const api = apiRef.current;
-		if (!api) return true;
-		return api.findOverlapping({
+	// The calendar instance up front: its `api` drives the toolbar buttons
+	// and the slot callbacks below.
+	const calendar = createEventCalendar({
+		defaultEvents: events,
+		defaultView: "day",
+		dayStartHour: 9,
+		dayEndHour: 18,
+		snapDuration: 15,
+		// Drag across an open span to book it. The calendar reports the drawn slot
+		// but does NOT insert anything - `onSelectSlot` is where the appointment is
+		// actually created, so real apps can open a form or hit an API here instead.
+		onSelectSlot: slot => calendar.api.addEvent(appointment(slot.start, slot.end)),
+		// Refuse a draw that would overlap an existing appointment - no
+		// double-booking. Returning false cancels the create gesture.
+		canSelectSlot: slot => calendar.api.findOverlapping({
 			start: slot.start,
 			end: slot.end
-		}).length === 0;
-	};
+		}).length === 0,
+		interactions: {
+			drag: true,
+			resize: true,
+			selectSlot: true
+		}
+	});
+	const { api } = calendar;
 
 	// Book the first open 45-minute slot in business hours and jump to it - the
 	// toolbar shortcut for the same thing the drag gesture does.
 	const addAppointment = () => {
-		const api = apiRef.current;
-		if (!api) return;
 		const base = startOfDay(new Date());
-		for (let minutes = 9 * 60; minutes + 45 <= 18 * 60; minutes += 30) {
-			const start = addMinutes(base, minutes);
-			const end = addMinutes(start, 45);
-			if (api.findOverlapping({
-				start,
-				end
-			}).length === 0) {
-				api.addEvent({
-					id: `appt-${counter.current++}`,
-					title: "New appointment",
-					start,
-					end,
-					color: NEW_COLOR,
-					data: {
-						client: "New appointment",
-						initials: "+"
-					}
-				});
-				api.goTo(start);
-				return;
-			}
-		}
+		const start = SLOT_STARTS.map(minutes => addMinutes(base, minutes)).find(slotStart => api.findOverlapping({
+			start: slotStart,
+			end: addMinutes(slotStart, 45)
+		}).length === 0);
+		if (!start) return;
+		api.addEvent(appointment(start, addMinutes(start, 45)));
+		api.goTo(start);
 	};
 	return el("div", {
 		class: "w-full p-4"
 	}, Card({
 		class: "w-full py-0"
 	}, CardContent({
-		// flex flex-col gap-3: ReUI's (base-vega) CardContent stacks its children
+		// flex flex-col gap-3: ReUI's (radix-vega) CardContent stacks its children
 		// with that gap; qrp-shadcdn's new-york one does not.
 		class: "p-0 flex flex-col gap-3"
 	}, EventCalendar({
-		defaultEvents: events,
-		defaultView: "day",
-		dayStartHour: 9,
-		dayEndHour: 18,
+		calendar,
 		interval: 30,
-		snapDuration: 15,
-		apiRef: apiRef,
 		renderEvent: renderChip,
-		onSelectSlot: bookSlot,
-		canSelectSlot: canBook,
-		interactions: {
-			drag: true,
-			resize: true,
-			selectSlot: true
-		},
 		class: "h-[600px] w-full"
 	}, el("div", {
 		class: "flex flex-wrap items-center gap-2 pe-2"
@@ -173,7 +152,7 @@ export default function Pattern() {
 	}), EventCalendarToolbar(Button({
 		variant: "outline",
 		size: "sm",
-		onclick: () => apiRef.current?.setView("agenda")
+		onclick: () => api.setView("agenda")
 	}, lucideIcon("list", List, {
 		class: "size-4",
 		"aria-hidden": "true"

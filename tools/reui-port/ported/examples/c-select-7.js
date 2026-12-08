@@ -24,10 +24,10 @@ const items = [{
 export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
-	}, Select({
-		items: items
-	}, SelectTrigger(SelectValue()), SelectContent({
-		alignItemWithTrigger: false
+	}, Select(SelectTrigger(SelectValue({
+		placeholder: "Select a fruit"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(items.map(item => SelectItem({
 		value: item.value,
 		disabled: item.disabled

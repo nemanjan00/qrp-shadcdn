@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "thead button >> nth=2" },
+	{ "do": "click", "selector": "thead button >> nth=2" },
+	{ "do": "click", "selector": "thead button >> nth=0" }
+]

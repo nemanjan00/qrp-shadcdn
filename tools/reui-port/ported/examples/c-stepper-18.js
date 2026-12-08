@@ -139,8 +139,6 @@ export default function Pattern() {
 			next: false
 		}
 	});
-	const prevRef = { current: null };
-	const nextRef = { current: null };
 	// One past the last step marks every step complete. No tab is selected
 	// then, so the last one keeps the tablist's tab stop.
 	const allDone = () => s.current > stages.length;
@@ -201,8 +199,8 @@ export default function Pattern() {
 		s.current = step;
 		// The pressed button disables itself at either end, so focus moves
 		// to its partner.
-		if (step === 1) nextRef.current?.focus();
-		if (step > stages.length) prevRef.current?.focus();
+		if (step === 1) nextButton.focus();
+		if (step > stages.length) prevButton.focus();
 	}
 	const carousel = Carousel({
 		// Our Carousel has no startIndex: jump to it once laid out.
@@ -248,10 +246,7 @@ export default function Pattern() {
 		}, StepperIndicator({
 			class: "border-ring/80 data-[state=completed]:border-success size-6.5 border bg-transparent data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"
 		})), step < stages.length ? StepperSeparator({
-			// tailwind-merge drops `to-ring/80` for a later `to-success`; utils/merge.js
-			// doesn't know the gradient-stop color group, so the example leaves it out.
-			// TODO(merge.js): resolve `to-*` gradient colors like tailwind-merge.
-			class: () => cn(dots, "from-ring/80 data-[state=completed]:from-success to-70%", step + 1 < s.current ? "to-success" : "to-ring/80 data-[state=completed]:to-ring")
+			class: () => cn(dots, "from-ring/80 to-ring/80 data-[state=completed]:from-success to-70%", step + 1 < s.current ? "to-success" : "data-[state=completed]:to-ring")
 		}) : StepperSeparator({
 			class: cn(dots, "from-ring/80 to-transparent")
 		})), el("div", {
@@ -290,17 +285,28 @@ export default function Pattern() {
 
 	// The source drops the carousel's region/slide roles (role={undefined});
 	// ours can't take an undefined override, so they come off here, with the
-	// parts the Embla markup doesn't have (data-orientation, the track's slot).
+	// parts the Embla markup doesn't have (data-orientation).
 	// TODO(carousel): let role/aria-roledescription be overridden.
 	carousel.removeAttribute("role");
 	carousel.removeAttribute("aria-roledescription");
 	carousel.removeAttribute("data-orientation");
-	carousel.querySelector("[data-slot=carousel-track]").removeAttribute("data-slot");
 	carousel.querySelectorAll("[data-slot=carousel-item]").forEach((item) => {
 		item.removeAttribute("role");
 		item.removeAttribute("aria-roledescription");
 	});
 
+	const prevButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => s.current === 1,
+		onclick: () => goTo(s.current - 1)
+	}, "Previous");
+	const nextButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: allDone,
+		onclick: () => goTo(s.current + 1)
+	}, "Next");
 	return Stepper({
 		value: () => s.current,
 		onValueChange: value => {
@@ -325,15 +331,5 @@ export default function Pattern() {
 		class: "text-muted-foreground text-sm"
 	}, "Back at depot B23 with every stop delivered.")), el("div", {
 		class: "mt-3 flex justify-center gap-2"
-	}, prevRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => s.current === 1,
-		onclick: () => goTo(s.current - 1)
-	}, "Previous"), nextRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: allDone,
-		onclick: () => goTo(s.current + 1)
-	}, "Next"))));
+	}, prevButton, nextButton)));
 }

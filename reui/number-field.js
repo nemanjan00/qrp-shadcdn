@@ -664,26 +664,6 @@ export const NumberFieldInput = (...args) => {
 	});
 };
 
-// TODO(qrp-shadcdn): utils/merge.js files `border-s-0` / `border-e-0` under
-// border colors, so a caller's `border-input` drops them (tailwind-merge keeps
-// them: they are logical border widths). Put the side width back unless the
-// caller set a width for that side itself.
-const SIDE_WIDTH_RE = { s: /^border-(s|x)(-\d+)?$|^border(-\d+)?$/, e: /^border-(e|x)(-\d+)?$|^border(-\d+)?$/ };
-
-const stepperClass = (size, isIncrement, userClass) => {
-	const side = isIncrement ? "border-s-0" : "border-e-0";
-	const merged = read(cn(numberFieldButtonVariants({ size }), isIncrement ? "rounded-e-md border-s-0" : "rounded-s-md border-e-0", userClass));
-	const tokens = merged.split(/\s+/).filter(Boolean);
-	const userTokens = String(read(cn(userClass)) || "").split(/\s+/);
-	const sideRe = SIDE_WIDTH_RE[isIncrement ? "s" : "e"];
-
-	if(tokens.includes(side) || userTokens.some((token) => sideRe.test(token.replace(/!$/, "")))) {
-		return merged;
-	}
-
-	return tokens.concat([side]).join(" ");
-};
-
 const stepper = (isIncrement) => (...args) => {
 	const { props, children } = parseArgs(args);
 	const [own, rest] = pick(props, ["class", "size", "disabled"]);
@@ -806,7 +786,7 @@ const stepper = (isIncrement) => (...args) => {
 	onDispose(stop);
 
 	return NumberFieldContext.watch(node, (f) => {
-		node.setAttribute("class", stepperClass(sizeOf(own, f), isIncrement, own.class));
+		node.setAttribute("class", read(cn(numberFieldButtonVariants({ size: sizeOf(own, f) }), isIncrement ? "rounded-e-md border-s-0" : "rounded-s-md border-e-0", own.class)));
 
 		if(!f) {
 			return;

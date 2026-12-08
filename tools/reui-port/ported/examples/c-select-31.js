@@ -19,16 +19,15 @@ export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
 	}, Select({
-		defaultValue: fonts[0],
-		items: fonts
+		defaultValue: fonts[0].value
 	}, SelectTrigger({
 		class: "w-[200px]"
-	}, SelectValue(item => el("span", {
-		class: item?.className
-	}, item?.label))), SelectContent({
-		alignItemWithTrigger: false
+	}, SelectValue({
+		placeholder: "Select font"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(fonts.map(font => SelectItem({
-		value: font
+		value: font.value
 	}, el("span", {
 		class: font.className
 	}, font.label)))))));

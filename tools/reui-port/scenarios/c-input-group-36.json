@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[aria-haspopup=menu] >> nth=0" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "click", "selector": "[role=menuitem] >> nth=1" }
+]

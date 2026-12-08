@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[role=switch] >> nth=1" },
+	{ "do": "click", "selector": "[role=checkbox]" },
+	{ "do": "press", "key": "Space" }
+]

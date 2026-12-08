@@ -3,14 +3,15 @@
 import { el } from "@nemanjan00/qrp";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, ButtonGroup, Input, Spinner } from "@nemanjan00/qrp-shadcdn";
 import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
-import { CircleCheck, QrCode } from "lucide";
+import { CircleCheck as LucideCircleCheck, QrCode as LucideQrCode } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {
 	return el("div", {
 		class: "mx-auto mb-auto w-full max-w-lg"
 	}, Accordion({
-		multiple: false,
-		defaultValue: ["pos-app"],
+		type: "single",
+		collapsible: true,
+		defaultValue: "pos-app",
 		class: "border-border rounded-lg overflow-hidden border"
 	}, AccordionItem({
 		value: "add-products",
@@ -23,7 +24,7 @@ export default function Pattern() {
 		class: "flex items-center justify-center gap-3"
 	}, el("div", {
 		class: "flex size-5 items-center justify-center"
-	}, lucideIcon("circle-check", CircleCheck, {
+	}, lucideIcon("circle-check", LucideCircleCheck, {
 		class: "fill-success text-background size-5"
 	})), el("span", {
 		class: "text-sm font-medium"
@@ -61,7 +62,7 @@ export default function Pattern() {
 		"aria-label": "Send link"
 	}, "Send link"))), el("div", {
 		class: "bg-muted/30 border-border rounded-lg flex shrink-0 items-center justify-center border p-3"
-	}, lucideIcon("qr-code", QrCode, {
+	}, lucideIcon("qr-code", LucideQrCode, {
 		class: "size-20",
 		strokeWidth: 1.5
 	}))))), AccordionItem({

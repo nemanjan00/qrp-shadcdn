@@ -1,5 +1,5 @@
 // Ported from ReUI's c-stepper-32 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
-import { el, state, effect, onDispose } from "@nemanjan00/qrp";
+import { effect, el, onDispose, state, when } from "@nemanjan00/qrp";
 import { Button, cn } from "@nemanjan00/qrp-shadcdn";
 import { IconTile, Stepper, StepperContent, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
 const stages = [{
@@ -37,8 +37,6 @@ export default function Pattern() {
 	const s = state({
 		current: 3
 	});
-	const prevRef = { current: null };
-	const nextRef = { current: null };
 	// One past the last step marks every step complete. No tab is selected
 	// then, so the last one keeps the tablist's tab stop.
 	const allDone = () => s.current > stages.length;
@@ -79,9 +77,21 @@ export default function Pattern() {
 		s.current = step;
 		// The pressed button disables itself at either end, so focus moves to
 		// its partner.
-		if (step === 1) nextRef.current?.focus();
-		if (step > stages.length) prevRef.current?.focus();
+		if (step === 1) nextButton.focus();
+		if (step > stages.length) prevButton.focus();
 	}
+	const prevButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => s.current === 1,
+		onclick: () => goTo(s.current - 1)
+	}, "Previous");
+	const nextButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: allDone,
+		onclick: () => goTo(s.current + 1)
+	}, "Next");
 	return Stepper({
 		value: () => s.current,
 		onValueChange: value => {
@@ -113,9 +123,9 @@ export default function Pattern() {
 				class: "bg-input/30 group-data-[state=completed]/step:bg-input/60 after:border-ring/30 overflow-hidden border-0 text-xs leading-none font-medium [--icon-tile-size:--spacing(5)] group-data-[state=active]/step:bg-white/20 group-data-[state=active]/step:text-blue-500 after:border-[0.5px] after:shadow-sm group-data-[state=active]/step:after:border-blue-500 group-data-[state=active]/step:after:bg-white"
 			}, step), StepperTitle({
 				class: "whitespace-nowrap @max-4xl:not-data-[state=active]:sr-only @max-sm:sr-only"
-			}, stage.title), () => step < s.current && el("span", {
+			}, stage.title), when(() => step < s.current, () => el("span", {
 				class: "sr-only"
-			}, ", completed")))
+			}, ", completed"))))
 		);
 	})))), StepperPanel({
 		class: "text-center"
@@ -137,15 +147,5 @@ export default function Pattern() {
 		class: "text-muted-foreground text-sm"
 	}, "Every stage is cleared and the contract is ready to sign.")), el("div", {
 		class: "mt-3 flex justify-center gap-2"
-	}, prevRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => s.current === 1,
-		onclick: () => goTo(s.current - 1)
-	}, "Previous"), nextRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: allDone,
-		onclick: () => goTo(s.current + 1)
-	}, "Next"))));
+	}, prevButton, nextButton)));
 }

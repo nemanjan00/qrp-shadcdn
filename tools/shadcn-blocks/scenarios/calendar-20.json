@@ -1,0 +1,10 @@
+[
+	{
+		"do": "click",
+		"selector": "[data-day] >> nth=16"
+	},
+	{
+		"do": "click",
+		"selector": "button:has-text(\"10:30\")"
+	}
+]

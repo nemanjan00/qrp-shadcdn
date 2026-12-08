@@ -1,0 +1,3 @@
+[
+	{ "do": "wait", "selector": "[data-slot=progress][aria-valuenow=\"75\"], [data-slot=progress-indicator][style*=\"-25%\"]" }
+]

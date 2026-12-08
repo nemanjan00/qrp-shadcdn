@@ -1,0 +1,4 @@
+[
+	{ "do": "click", "selector": "[data-slot=carousel-item] >> nth=13" },
+	{ "do": "click", "selector": "[data-slot=carousel-item] >> nth=11" }
+]

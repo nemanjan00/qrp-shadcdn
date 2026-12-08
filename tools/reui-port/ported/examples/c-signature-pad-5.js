@@ -1,5 +1,5 @@
 // Ported from ReUI's c-signature-pad-5 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
-import { el, state } from "@nemanjan00/qrp";
+import { el, state, when } from "@nemanjan00/qrp";
 import { ButtonGroup, ButtonGroupText, buttonVariants } from "@nemanjan00/qrp-shadcdn";
 import { Frame, FramePanel, SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadGuide, SignaturePadPlaceholder, SignaturePadSave, getSignaturePadBounds } from "@nemanjan00/qrp-shadcdn/reui";
 const FORMATS = [{
@@ -58,7 +58,7 @@ export default function Pattern() {
 	}, "Clear"))), el("p", {
 		role: "status",
 		class: "sr-only"
-	}, () => s.result && `${s.result.label} ready, ${(new Blob([s.result.value]).size / 1024).toFixed(1)} KB`), () => s.result && Frame({
+	}, () => s.result && `${s.result.label} ready, ${(new Blob([s.result.value]).size / 1024).toFixed(1)} KB`), when(() => s.result, () => Frame({
 		spacing: "sm"
 	}, FramePanel(el("div", {
 		class: "flex flex-col gap-3"
@@ -87,5 +87,5 @@ export default function Pattern() {
 		class: "max-h-32 w-auto self-start"
 	}) : el("p", {
 		class: "text-muted-foreground line-clamp-3 font-mono text-xs break-all"
-	}, () => s.result.value)))));
+	}, () => s.result.value))))));
 }

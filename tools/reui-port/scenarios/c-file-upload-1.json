@@ -1,0 +1,6 @@
+[
+	{ "do": "upload", "selector": "input[type=file]", "files": [{ "name": "avatar.png", "mimeType": "image/png", "size": 2048 }] },
+	{ "do": "upload", "selector": "input[type=file]", "files": [{ "name": "notes.txt", "mimeType": "text/plain", "size": 120 }] },
+	{ "do": "upload", "selector": "input[type=file]", "files": [{ "name": "photo.jpg", "mimeType": "image/jpeg", "size": 4096 }] },
+	{ "do": "click", "selector": "[aria-label='Remove photo.jpg']" }
+]

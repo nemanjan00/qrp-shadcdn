@@ -31,3 +31,4 @@ export * from "./phone-input.js";
 export * from "./event-calendar.js";
 export * from "./gantt.js";
 export * from "./time-picker.js";
+export * from "./data-grid-cell-selection.js";

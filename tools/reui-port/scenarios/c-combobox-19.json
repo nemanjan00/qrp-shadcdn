@@ -1,0 +1,10 @@
+[
+	{ "do": "click", "selector": "[data-slot=combobox-chip-input]" },
+	{ "do": "click", "selector": "[role=option] >> nth=3" },
+	{ "do": "type", "selector": "[data-slot=combobox-chip-input]", "text": "em" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=combobox-chip-remove] >> nth=0" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "press", "key": "Escape" }
+]

@@ -93,6 +93,8 @@ export const Tree: QsComponent<TreeProps>;
 export interface TreeItemProps extends BaseProps {
 	item: TreeItemInstance;
 	style?: unknown;
+	/** A single element child becomes the row (Radix's asChild). */
+	asChild?: boolean;
 }
 
 export const TreeItem: QsComponent<TreeItemProps>;

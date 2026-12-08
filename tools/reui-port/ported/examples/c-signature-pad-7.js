@@ -1,5 +1,5 @@
 // Ported from ReUI's c-signature-pad-7 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
-import { el, state } from "@nemanjan00/qrp";
+import { el, state, when } from "@nemanjan00/qrp";
 import { uid, Button, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, Field, FieldLabel } from "@nemanjan00/qrp-shadcdn";
 import { Badge, SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadControls, SignaturePadGuide, SignaturePadPlaceholder } from "@nemanjan00/qrp-shadcdn/reui";
 export default function Pattern() {
@@ -15,28 +15,30 @@ export default function Pattern() {
 		agreed: false,
 		signedAt: null
 	});
-	const padRef = { current: null };
+	const pad = { api: null };
 	return Card({
 		class: "mx-auto w-full max-w-md"
 	}, CardHeader(CardTitle("Service agreement"), CardDescription("Northwind Studio, 12-month retainer"), CardAction(el("div", {
 		class: "flex items-center gap-2"
-	}, () => s.signedAt && Button({
+	}, when(() => s.signedAt, () => Button({
 		variant: "ghost",
 		size: "xs",
 		onclick: () => {
 			s.signedAt = null;
 			s.strokes = [];
 			s.agreed = false;
-			requestAnimationFrame(() => padRef.current?.focus());
+			requestAnimationFrame(() => pad.api?.focus());
 		}
-	}, "Start over"), Badge({
+	}, "Start over")), Badge({
 		variant: () => s.signedAt ? "success-light" : "warning-light"
 	}, () => s.signedAt ? "Signed" : "Awaiting signature")))), CardContent(el("div", {
 		class: "flex flex-col gap-4"
 	}, el("p", {
 		class: "text-muted-foreground text-sm"
 	}, "By signing you accept the scope, the payment schedule and the 30-day notice period in sections 2 to 5."), SignaturePad({
-		apiRef: padRef,
+		setApi: api => {
+			pad.api = api;
+		},
 		value: () => s.strokes,
 		onValueChange: value => {
 			s.strokes = value;
@@ -45,11 +47,11 @@ export default function Pattern() {
 	}, SignaturePadArea({
 		"aria-label": "Client signature",
 		class: "h-36"
-	}, SignaturePadGuide(), SignaturePadPlaceholder(), () => s.signedAt === null && SignaturePadControls({
+	}, SignaturePadGuide(), SignaturePadPlaceholder(), when(() => s.signedAt === null, () => SignaturePadControls({
 		position: "top-end"
 	}, SignaturePadClear({
 		variant: "ghost"
-	}))), el("div", {
+	})))), el("div", {
 		class: "text-muted-foreground flex justify-between text-xs"
 	}, el("span", {}, "Maya Chen, Client"), el("span", {}, () => s.signedAt ?? "Dated on signing"))), Field({
 		orientation: "horizontal"

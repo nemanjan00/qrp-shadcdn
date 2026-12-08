@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "button:has-text(\"Right\")" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "button:has-text(\"Bottom\")" },
+	{ "do": "click", "selector": "button:has-text(\"Cancel\")" }
+]

@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "button[aria-label=\"Zoom in\"]" },
+	{ "do": "click", "selector": "button[aria-label=\"Zoom out\"]" },
+	{ "do": "click", "selector": "button[aria-label=\"Zoom out\"]" }
+]

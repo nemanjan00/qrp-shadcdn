@@ -175,7 +175,7 @@ export const toastApi = (layer) => {
 	 */
 	toast.promise = (promise, messages = {}) => {
 		const pending = typeof promise === "function" ? promise() : promise;
-		const id = layer.add({ variant: "loading", title: messages.loading, description: messages.description });
+		const id = layer.add({ variant: "loading", title: messages.loading, description: messages.description, promise: true });
 		const resolve = (message, value) => (typeof message === "function" ? message(value) : message);
 		const settle = (variant, message, value) => {
 			if(message === undefined) {

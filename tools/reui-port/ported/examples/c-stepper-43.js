@@ -1,13 +1,10 @@
 // Ported from ReUI's c-stepper-43 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
-import { Button, Collapsible, CollapsibleContent, Separator, cn } from "@nemanjan00/qrp-shadcdn";
+import { Button, Collapsible, CollapsibleContent, Separator, cn, uid } from "@nemanjan00/qrp-shadcdn";
 import { Frame, Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
 import { Check, ChevronRight, CircleDashed } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 
-// React's useId: an id unique to each rendered instance.
-let ids = 0;
-const useId = () => `c-stepper-43-${++ids}`;
 const phases = [{
 	title: "Resolution Planning",
 	tasks: ["Review Ticket", "Find Root Cause", "Draft Plan"]
@@ -71,15 +68,13 @@ const taskIndicators = {
 	loading: running
 };
 export default function Pattern() {
-	const id = useId();
+	const id = uid("c-stepper-43");
 	const s = state({
 		phase: 3,
 		task: 3,
 		open: true
 	});
 	const panelId = `${id}-panel`;
-	const prevRef = { current: null };
-	const nextRef = { current: null };
 	const atStart = () => s.phase === 1 && s.task === 1;
 	// One past the last phase marks every phase and task complete. No tab
 	// is selected then, so the last phase keeps the tablist's tab stop.
@@ -104,8 +99,8 @@ export default function Pattern() {
 		s.phase = toPhase;
 		s.task = toTask;
 		s.open = true;
-		if (toPhase === 1 && toTask === 1) nextRef.current?.focus();
-		if (toPhase > phases.length) prevRef.current?.focus();
+		if (toPhase === 1 && toTask === 1) nextButton.focus();
+		if (toPhase > phases.length) prevButton.focus();
 	}
 	function goPrevious() {
 		if (s.task > 1) goTo(s.phase, s.task - 1);else goTo(s.phase - 1, phases[s.phase - 2].tasks.length);
@@ -113,6 +108,18 @@ export default function Pattern() {
 	function goNext() {
 		if (s.task < phases[s.phase - 1].tasks.length) goTo(s.phase, s.task + 1);else goTo(s.phase + 1, 1);
 	}
+	const prevButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: atStart,
+		onclick: goPrevious
+	}, "Previous");
+	const nextButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: allDone,
+		onclick: goNext
+	}, "Next");
 	return Stepper({
 		value: () => s.phase,
 		onValueChange: selectPhase,
@@ -153,9 +160,9 @@ export default function Pattern() {
 			class: "border-border bg-muted/50 text-muted-foreground data-[state=active]:border-ring/50 data-[state=active]:text-foreground data-[state=completed]:border-success data-[state=completed]:bg-success/10 data-[state=completed]:text-success size-4.5 border leading-none font-medium data-[state=active]:bg-transparent"
 		}, step), StepperTitle({
 			class: "data-[state=inactive]:text-muted-foreground min-w-0 flex-1 truncate leading-5"
-		}, item.title), () => step < s.phase && el("span", {
+		}, item.title), when(() => step < s.phase, () => el("span", {
 			class: "sr-only"
-		}, ", completed"), lucideIcon("chevron-right", ChevronRight, {
+		}, ", completed")), lucideIcon("chevron-right", ChevronRight, {
 			class: () => cn("size-3.5 shrink-0 transition-transform", expanded() ? "text-foreground rotate-90" : "text-ring rtl:rotate-180"),
 			"aria-hidden": "true"
 		})), CollapsibleContent({
@@ -220,15 +227,5 @@ export default function Pattern() {
 		class: "text-sm font-medium"
 	}, "Ticket resolved")))), el("div", {
 		class: "flex justify-start gap-2"
-	}, prevRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: atStart,
-		onclick: goPrevious
-	}, "Previous"), nextRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: allDone,
-		onclick: goNext
-	}, "Next")))));
+	}, prevButton, nextButton))));
 }

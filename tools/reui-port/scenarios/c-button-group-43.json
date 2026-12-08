@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "button:has-text(\"Hold\")" },
+	{ "do": "click", "selector": "button:has-text(\"Sell\")" },
+	{ "do": "click", "selector": "button:has-text(\"Sell\")" }
+]

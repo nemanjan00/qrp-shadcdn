@@ -5,7 +5,7 @@
  * Ported from ReUI (https://reui.io/docs/components/alert, MIT, Keenthemes).
  */
 
-import { part, variants, cn } from "../utils/index.js";
+import { part, variants } from "../utils/index.js";
 
 export const alertVariants = variants([
 	"relative w-full text-sm border has-[>svg]:grid-cols-[calc(var(--spacing)*3)_1fr] grid-cols-[0_1fr] grid gap-y-0.5 items-center [&>svg:not([class*=size-])]:size-4",
@@ -32,30 +32,8 @@ export const alertVariants = variants([
 	}
 });
 
-export const Alert = part("div", "alert", alertVariants, { own: ["variant"], attrs: { role: "alert" } });
-export const AlertTitle = part("div", "alert-title", "col-start-2 line-clamp-1 min-h-4 font-medium tracking-tight");
-const DISPLAY = /^(block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|flow-root|list-item|hidden|table)$/;
-
-/**
- * A later `line-clamp-*` drops an earlier display utility (it sets
- * `display: -webkit-box`), as tailwind-merge does: AlertDescription is `grid`,
- * and `class: "line-clamp-1"` must win.
- * TODO(merge.js): utils/merge.js should let line-clamp override display;
- * then this goes away.
- *
- * @param {string|Function} classes class string or thunk
- * @returns {string|Function}
- */
-const clampWins = (classes) => {
-	if(typeof classes === "function") {
-		return () => clampWins(classes());
-	}
-
-	const tokens = classes.split(" ");
-
-	return tokens.filter((token, index) => !DISPLAY.test(token) ||
-		!tokens.slice(index + 1).some((later) => later.startsWith("line-clamp-"))).join(" ");
-};
-
-export const AlertDescription = part("div", "alert-description", (own) => clampWins(cn("text-muted-foreground col-start-2 grid justify-items-start gap-1 text-sm [&_p]:leading-relaxed", own.class)));
+// `ns: "reui"`: a look restyles these as ReUI's slots, not the stock Alert's of the same name.
+export const Alert = part("div", "alert", alertVariants, { own: ["variant"], attrs: { role: "alert" }, ns: "reui" });
+export const AlertTitle = part("div", "alert-title", "col-start-2 line-clamp-1 min-h-4 font-medium tracking-tight", { ns: "reui" });
+export const AlertDescription = part("div", "alert-description", "text-muted-foreground col-start-2 grid justify-items-start gap-1 text-sm [&_p]:leading-relaxed", { ns: "reui" });
 export const AlertAction = part("div", "alert-action", "flex gap-1.5 max-sm:col-start-2 max-sm:mt-2 max-sm:justify-start sm:col-start-3 sm:row-start-1 sm:justify-end sm:self-center");

@@ -1,0 +1,4 @@
+[
+	{ "do": "click", "selector": "[data-slot=dialog-trigger]" },
+	{ "do": "hover", "selector": "[data-slot=hover-card-trigger] >> nth=0" }
+]

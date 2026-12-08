@@ -1,0 +1,4 @@
+[
+	{ "do": "click", "selector": "button:has-text(\"Toggle details\")" },
+	{ "do": "press", "key": "Enter" }
+]

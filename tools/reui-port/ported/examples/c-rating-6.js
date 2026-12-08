@@ -44,7 +44,7 @@ export default function Pattern() {
 		class: "text-muted-foreground w-3 text-right text-xs"
 	}, row.stars), Progress({
 		value: row.percentage,
-		class: "flex-1 **:data-[slot=progress-indicator]:bg-yellow-400 **:data-[slot=progress-track]:h-1.5"
+		class: "h-1.5 flex-1 **:data-[slot=progress-indicator]:bg-yellow-400"
 	}), el("span", {
 		class: "text-muted-foreground w-7 text-right text-xs"
 	}, row.count)))));

@@ -1,0 +1,7 @@
+{
+	"name": "ai-chat",
+	"title": "AI chat app",
+	"description": "A chat application with conversation history, model picker, a streaming assistant panel and a usage-and-limits sheet.",
+	"screenshot": "templates/ai-chat/screenshot.png",
+	"categories": ["ai", "ai-chat"]
+}

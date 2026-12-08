@@ -21,17 +21,13 @@ const vegetables = [{
 	label: "Spinach",
 	value: "spinach"
 }];
-const allItems = [{
-	label: "Select an option",
-	value: null
-}, ...fruits, ...vegetables];
 export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
-	}, Select({
-		items: allItems
-	}, SelectTrigger(SelectValue()), SelectContent({
-		alignItemWithTrigger: false
+	}, Select(SelectTrigger(SelectValue({
+		placeholder: "Select an option"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(SelectLabel("Fruits"), fruits.map(item => SelectItem({
 		value: item.value
 	}, item.label))), SelectSeparator(), SelectGroup(SelectLabel("Vegetables"), vegetables.map(item => SelectItem({

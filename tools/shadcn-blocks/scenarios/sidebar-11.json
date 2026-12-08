@@ -1,0 +1,10 @@
+[
+	{
+		"do": "click",
+		"selector": "button[aria-expanded=false]:visible >> nth=0"
+	},
+	{
+		"do": "click",
+		"selector": "[data-slot=sidebar-trigger]"
+	}
+]

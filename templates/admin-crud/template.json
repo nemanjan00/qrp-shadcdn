@@ -1,0 +1,7 @@
+{
+	"name": "admin-crud",
+	"title": "Admin CRUD",
+	"description": "An administration console: user directory with roles, invites, a lead record sheet, editable task and price grids, and a type-to-confirm danger zone.",
+	"screenshot": "templates/admin-crud/screenshot.png",
+	"categories": ["admin", "crud", "data-grid"]
+}

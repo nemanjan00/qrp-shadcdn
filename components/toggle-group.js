@@ -11,10 +11,10 @@
  * https://ui.shadcn.com/docs/components/toggle-group
  */
 
-import { el } from "@nemanjan00/qrp";
+import { el, state } from "@nemanjan00/qrp";
 import { createContext } from "@nemanjan00/qrp/context";
 import { parseArgs, pick, cn, read, controllable } from "../utils/index.js";
-import { members, joinGroup, tabStop, isDisabled, roveTarget, bound } from "../utils/roving.js";
+import { members, joinGroup, isDisabled, roveTarget, bound } from "../utils/roving.js";
 import { toggleVariants } from "./toggle.js";
 
 /** The group controller items read: value, type, look (variant/size/spacing), item set. */
@@ -41,7 +41,7 @@ const asList = (value) => {
  * @param {("default"|"sm"|"lg")} [props.size]
  * @param {number} [props.spacing] gap between items in spacing units (default 0)
  * @param {boolean} [props.disabled]
- * @param {("horizontal"|"vertical")} [props.orientation] arrow-key axis (default both)
+ * @param {("horizontal"|"vertical")} [props.orientation] arrow-key axis (default both; `data-orientation` defaults to "horizontal" like shadcn)
  */
 export const ToggleGroup = (...args) => {
 	const { props, children } = parseArgs(args);
@@ -51,8 +51,11 @@ export const ToggleGroup = (...args) => {
 	const fallback = own.defaultValue !== undefined ? own.defaultValue : (multiple ? [] : "");
 	const value = controllable(bound(own, "value"), fallback, own.onValueChange);
 	const items = members();
+	// The item focused last, for the roving tab stop when nothing is pressed.
+	const roving = state({ focused: null });
 
 	const group = {
+		roving,
 		multiple,
 		spacing,
 		items,
@@ -74,11 +77,12 @@ export const ToggleGroup = (...args) => {
 
 	const root = el("div", Object.assign({
 		"data-slot": "toggle-group",
-		role: "group",
+		// Radix: a single-select group is a radiogroup, a multi-select one a toolbar.
+		role: multiple ? "toolbar" : "radiogroup",
 		"data-variant": own.variant,
 		"data-size": own.size,
 		"data-spacing": String(spacing),
-		"data-orientation": own.orientation
+		"data-orientation": own.orientation || "horizontal"
 	}, rest, {
 		class: cn("group/toggle-group flex w-fit items-center gap-[--spacing(var(--gap))] rounded-md data-[spacing=default]:data-[variant=outline]:shadow-xs", own.class)
 	}), ...children);
@@ -122,6 +126,14 @@ export const ToggleGroupItem = (...args) => {
 		}
 	});
 
+	node.addEventListener("focus", () => {
+		const group = ToggleGroupContext.find(node).value;
+
+		if(group) {
+			group.roving.focused = itemValue;
+		}
+	});
+
 	return ToggleGroupContext.watch(node, (group) => {
 		join(group && group.items);
 
@@ -156,6 +168,11 @@ export const ToggleGroupItem = (...args) => {
 			node.removeAttribute("aria-pressed");
 		}
 
-		node.tabIndex = tabStop(group.items.list(), (item) => pressed.includes(item.getAttribute("data-value"))) === node ? 0 : -1;
+		// The tab stop: a pressed item (WAI-ARIA radio group), else the one focused last, else the first.
+		const enabled = group.items.list().filter((item) => !isDisabled(item));
+		const valueOf = (item) => item.getAttribute("data-value");
+		const stop = enabled.find((item) => pressed.includes(valueOf(item))) || enabled.find((item) => valueOf(item) === group.roving.focused) || enabled[0];
+
+		node.tabIndex = stop === node ? 0 : -1;
 	});
 };

@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[data-slot=alert-dialog-trigger]" },
+	{ "do": "click", "selector": "[role=checkbox]" },
+	{ "do": "click", "selector": "[data-slot=alert-dialog-cancel]" }
+]

@@ -3,7 +3,7 @@
 import { el } from "@nemanjan00/qrp";
 import { Field, FieldDescription, FieldLabel } from "@nemanjan00/qrp-shadcdn";
 import { TimePicker, TimePickerClear, TimePickerColumns, TimePickerConfirm, TimePickerContent, TimePickerFooter, TimePickerTrigger, TimePickerValue } from "@nemanjan00/qrp-shadcdn/reui";
-import { Clock } from "lucide";
+import { Clock as LucideClock } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {
 	return el("div", {
@@ -23,7 +23,7 @@ export default function Pattern() {
 		"data-icon": "inline-end",
 		"aria-hidden": "true",
 		class: "text-muted-foreground flex"
-	}, lucideIcon("clock", Clock, {
+	}, lucideIcon("clock", LucideClock, {
 		"aria-hidden": "true"
 	}))), TimePickerContent(TimePickerColumns(), TimePickerFooter(TimePickerClear(), TimePickerConfirm()))), FieldDescription({
 		id: "doors-open-description"

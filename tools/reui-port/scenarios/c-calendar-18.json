@@ -1,0 +1,4 @@
+[
+	{ "do": "click", "selector": "button:has-text(\"2 weeks\")" },
+	{ "do": "click", "selector": "button:has-text(\"Tomorrow\")" }
+]

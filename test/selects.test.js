@@ -9,7 +9,7 @@ import {
 } from "../components/command.js";
 import {
 	Combobox, ComboboxInput, ComboboxContent, ComboboxEmpty, ComboboxList, ComboboxItem, ComboboxChips, ComboboxChip,
-	ComboboxChipsInput, ComboboxValue, ComboboxGroup, ComboboxLabel, ComboboxCollection, comboboxInput
+	ComboboxChipsInput, ComboboxValue, ComboboxGroup, ComboboxLabel, ComboboxCollection, ComboboxTrigger, comboboxInput
 } from "../components/combobox.js";
 import { NativeSelect, NativeSelectOption, NativeSelectOptGroup, nativeSelectInput } from "../components/native-select.js";
 
@@ -81,7 +81,7 @@ test("Select: keyboard — ArrowDown opens on selection, arrows skip disabled, E
 
 	assert.ok(document.activeElement === items[1], "opens focused on the selected option");
 	assert.equal(items[1].getAttribute("aria-selected"), "true");
-	assert.ok(items[1].querySelector("[data-slot=select-item-indicator]").style.visibility !== "hidden", "indicator shown");
+	assert.ok(items[1].querySelector("[data-qs-role=select-item-indicator]").style.visibility !== "hidden", "indicator shown");
 
 	keydown(document.activeElement, "ArrowDown");
 	assert.ok(document.activeElement === items[3], "disabled Blueberry is skipped");
@@ -226,6 +226,57 @@ test("CommandDialog: opens a palette in a dialog with sr-only title", async () =
 	document.body.replaceChildren();
 });
 
+test("Command: cmdk label names the input; list sizer; item values, check mark and checked", () => {
+	const s = state({ on: false });
+
+	document.body.append(Command({ label: "Search" }, CommandInput(), CommandList(
+		CommandGroup({ heading: "Fruits" }, CommandItem("Apple"), CommandItem({ checked: () => s.on }, "Pear"), CommandItem("Plum", CommandShortcut("P")))
+	)));
+
+	const root = slot("command");
+	const label = root.firstElementChild;
+	const input = slot("command-input");
+	const items = slots("command-item");
+
+	assert.equal(label.tagName, "LABEL");
+	assert.equal(label.textContent, "Search");
+	assert.equal(label.getAttribute("for"), input.id);
+	assert.equal(input.getAttribute("aria-labelledby"), label.id);
+	assert.ok(input.closest("[data-slot=input-group]"));
+	assert.ok(slot("command-list").querySelector(":scope > [cmdk-list-sizer]"));
+	assert.equal(slot("command-list").getAttribute("aria-activedescendant"), items[0].id);
+	assert.equal(slot("command-group").dataset.value, "Fruits");
+	assert.deepEqual(items.map((i) => i.dataset.value), ["Apple", "Pear", "PlumP"]);
+	assert.ok(items.every((i) => i.lastElementChild.classList.contains("lucide-check")));
+	assert.equal(items[0].hasAttribute("data-checked"), false);
+	assert.equal(items[1].dataset.checked, "false");
+	s.on = true;
+	assert.equal(items[1].dataset.checked, "true");
+	document.body.replaceChildren();
+});
+
+test("CommandDialog: takes a ready Command as is; sr-only header in place labels the dialog", async () => {
+	const s = state({ open: false });
+
+	document.body.append(CommandDialog({ open: [s, "open"], showCloseButton: false },
+		Command({ class: "mine" }, CommandInput(), CommandList(CommandItem("Calendar")))));
+
+	const header = slot("dialog-header");
+
+	assert.ok(header && header.parentNode === document.body, "header renders in place, like shadcn's");
+	s.open = true;
+
+	const content = slot("dialog-content");
+
+	assert.equal(slots("command").length, 1, "no Command wrapped around the caller's");
+	assert.ok(content.querySelector("[data-slot=command]").classList.contains("mine"));
+	assert.equal(content.querySelector("[data-slot=dialog-close]"), null);
+	assert.equal(document.getElementById(content.getAttribute("aria-describedby")).textContent, "Search for a command to run...");
+	s.open = false;
+	await tick();
+	document.body.replaceChildren();
+});
+
 const frameworks = ["Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro"];
 
 test("Combobox: typing opens and filters, Enter picks, input shows the label", async () => {
@@ -272,7 +323,7 @@ test("Combobox: trigger toggles, arrows navigate, click picks; clear empties", a
 	const input = document.querySelector("[data-combobox-input]");
 
 	assert.equal(input.value, "Remix");
-	slot("combobox-trigger").click();
+	document.querySelector("[data-combobox-trigger]").click();
 
 	const items = slots("combobox-item");
 
@@ -444,4 +495,101 @@ test("a11y: Select trigger is named by its value unless labelled; Command separa
 
 	assert.equal(Sep().getAttribute("role"), "none");
 	host.remove();
+});
+
+test("a11y: a Select trigger built detached with an id waits for its <label for>", async () => {
+	const { Select: S, SelectTrigger: T, SelectValue: V, SelectContent: C, SelectItem: I, Label: L } = await import("../index.js");
+	// Built inside closed overlay content: the label is not in the page yet.
+	const holder = document.createElement("div");
+
+	holder.append(L({ for: "late-trigger" }, "Fruit"), S(T({ id: "late-trigger" }, V({ placeholder: "z" })), C(I({ value: "a" }, "Apple"))));
+	await new Promise((resolve) => queueMicrotask(resolve));
+	document.body.append(holder);
+
+	const trigger = holder.querySelector("[data-slot=select-trigger]");
+
+	assert.equal(trigger.hasAttribute("aria-labelledby"), false, "the label names it once shown");
+	holder.remove();
+});
+
+test("Select: Radix item shape — aria-selected only while the checked option has focus; the group is labelled", async () => {
+	const s = state({ fruit: "banana" });
+
+	document.body.append(fruits({ value: [s, "fruit"] }));
+	keydown(slot("select-trigger"), "ArrowDown");
+
+	const items = slots("select-item");
+	const group = slot("select-group");
+
+	assert.equal(group.getAttribute("aria-labelledby"), slot("select-label").id);
+	assert.equal(items[1].getAttribute("aria-labelledby"), items[1].querySelector("[data-qs-role=select-item-text]").id);
+	assert.equal(items[1].getAttribute("aria-selected"), "true");
+	keydown(document.activeElement, "ArrowDown");
+	assert.equal(items[1].getAttribute("aria-selected"), "false", "checked but not focused");
+	assert.equal(items[1].dataset.state, "checked");
+	assert.equal(items[0].querySelector("[data-qs-role=select-item-indicator]").children.length, 0, "the check is mounted on the selected option only");
+	keydown(document.activeElement, "Escape");
+	await tick();
+	document.body.replaceChildren();
+});
+
+test("Combobox: a trigger with no input anywhere is the combobox (Base UI)", async () => {
+	document.body.append(Combobox({ items: ["Low", "High"] },
+		ComboboxTrigger("Priority"),
+		ComboboxContent(ComboboxList((item) => ComboboxItem({ value: item }, item)))
+	));
+
+	const trigger = slot("combobox-trigger");
+
+	assert.equal(trigger.getAttribute("role"), "combobox");
+	assert.equal(trigger.getAttribute("aria-haspopup"), "dialog");
+	assert.equal(trigger.getAttribute("tabindex"), "0");
+	trigger.click();
+	await tick();
+	assert.ok(slot("combobox-content").isConnected);
+	document.body.replaceChildren();
+});
+
+test("Select: position item-aligned opens in a fixed wrapper over the trigger, without anchored placement", async () => {
+	const s = state({ fruit: "banana" });
+
+	document.body.append(Select({ value: [s, "fruit"] },
+		SelectTrigger(SelectValue({ placeholder: "Fruit" })),
+		SelectContent({ position: "item-aligned" },
+			SelectItem({ value: "apple" }, "Apple"),
+			SelectItem({ value: "banana" }, "Banana"),
+			SelectItem({ value: "grapes", disabled: true }, "Grapes"))));
+
+	slot("select-trigger").click();
+
+	const content = slot("select-content");
+	const wrapper = content.parentElement;
+
+	assert.ok(wrapper !== document.body, "content sits in its own wrapper");
+	assert.ok(wrapper.parentElement === document.body);
+	assert.equal(wrapper.style.position, "fixed");
+	assert.equal(wrapper.style.maxHeight, `${window.innerHeight - 20}px`);
+	await tick();
+	assert.equal(content.hasAttribute("data-side"), false, "no popper side");
+	assert.equal(content.style.position, "");
+	assert.ok(document.activeElement === slots("select-item")[1], "focus on the selected option");
+
+	keydown(document.activeElement, "Escape");
+	await tick(20);
+	assert.equal(wrapper.isConnected, false, "the wrapper leaves with the content");
+	assert.equal(slot("select-content"), null);
+	document.body.replaceChildren();
+});
+
+test("Select: a disabled option is not focusable (no tabindex), like Radix", () => {
+	document.body.append(Select(SelectTrigger(SelectValue()), SelectContent(
+		SelectItem({ value: "a" }, "A"), SelectItem({ value: "b", disabled: true }, "B"))));
+
+	slot("select-trigger").click();
+
+	const [enabled, disabled] = slots("select-item");
+
+	assert.equal(enabled.getAttribute("tabindex"), "-1");
+	assert.equal(disabled.hasAttribute("tabindex"), false);
+	document.body.replaceChildren();
 });

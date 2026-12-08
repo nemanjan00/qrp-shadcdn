@@ -76,9 +76,16 @@ export default function Pattern() {
 		author: "Nimbus",
 		text: () => REPLY.slice(0, s.length)
 	}];
-	const paragraphs = (turn) => (typeof turn.text === "function" ? turn.text() : turn.text).split("\n\n").map(paragraph => el("p", {
-		class: "whitespace-pre-wrap"
-	}, paragraph));
+	const PARAGRAPH = "whitespace-pre-wrap";
+	/* A settled turn's paragraphs are static; the streaming turn keys its
+	   paragraphs by position, so a chunk only updates the last one's text. */
+	const paragraphs = (turn) => {
+		if (typeof turn.text !== "function") {
+			return turn.text.split("\n\n").map(paragraph => el("p", { class: PARAGRAPH }, paragraph));
+		}
+		const parts = () => turn.text().split("\n\n");
+		return list(() => parts().map((_, index) => index), index => index, index => el("p", { class: PARAGRAPH }, () => parts()[index]));
+	};
 	return (
 	/*
 	 * The frame owns the height and the scroller fills it. Without a bounded
@@ -126,7 +133,7 @@ export default function Pattern() {
 				align: isUser ? "end" : "start"
 			}, BubbleContent({
 				class: "space-y-2"
-			}, typeof turn.text === "function" ? () => paragraphs(turn) : paragraphs(turn), () => isStreaming() ? Spinner({
+			}, paragraphs(turn), () => isStreaming() ? Spinner({
 				class: "size-3",
 				"aria-hidden": "true"
 			}) : null)))));

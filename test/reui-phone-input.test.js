@@ -55,6 +55,20 @@ test("typing formats national digits and emits E.164; typing +44 switches countr
 	field.root.remove();
 });
 
+test("defaultValue seeds an uncontrolled input; onValueChange and onChange both fire", () => {
+	const values = [];
+	const aliased = [];
+	const field = mount({ defaultValue: "+31612345678", onValueChange: (value) => values.push(value), onChange: (value) => aliased.push(value) });
+
+	assert.equal(field.tel.value, "+31 6 12345678");
+	assert.equal(field.hidden.value, "NL");
+	type(field.tel, "+3161234567");
+	assert.equal(values[values.length - 1], "+3161234567");
+	assert.deepEqual(aliased, values);
+	assert.equal(field.tel.value, "+31 6 1234567");
+	field.root.remove();
+});
+
 test("a [state, key] value is written and an outside change resets the input", () => {
 	const s = state({ phone: "+12125551234" });
 	const field = mount({ value: [s, "phone"] });

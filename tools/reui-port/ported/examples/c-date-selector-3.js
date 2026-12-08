@@ -31,7 +31,9 @@ export default function Pattern() {
 	};
 	return Dialog({
 		open: [s, "open"]
-	}, DialogTrigger(Button({
+	}, DialogTrigger({
+		"data-slot": "dialog-trigger"
+	}, Button({
 		variant: "outline",
 		class: "w-56 justify-start"
 	}, lucideIcon("calendar", Calendar, {}), displayText)), DialogContent({
@@ -45,7 +47,9 @@ export default function Pattern() {
 			s.internalValue = value;
 		},
 		showInput: true
-	})), DialogFooter(DialogClose(Button({
+	})), DialogFooter(DialogClose({
+		"data-slot": "dialog-close"
+	}, Button({
 		variant: "outline"
 	}, "Cancel")), Button({
 		onclick: handleApply

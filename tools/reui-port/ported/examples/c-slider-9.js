@@ -8,7 +8,7 @@ export default function Pattern() {
 	}, Label({
 		class: "text-sm font-medium"
 	}, "Storage"), Slider({
-		defaultValue: 15,
+		defaultValue: [15],
 		max: 35,
 		min: 5
 	}), el("span", {

@@ -1,0 +1,3 @@
+[
+	{ "do": "type", "selector": "input[data-input-otp]", "text": "a1B2" }
+]

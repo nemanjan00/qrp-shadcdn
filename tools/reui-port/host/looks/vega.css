@@ -1,0 +1,7 @@
+/* The qrp side under the vega look (REUI_STYLE=vega): the default host
+   stylesheet, then qrp-shadcdn's vega theme, its classes and its fonts. */
+
+@import "../host.css";
+@import "../../../../styles/vega.css";
+
+@source "../../../../styles/data/vega.js";

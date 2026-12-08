@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "label button" },
+	{ "do": "type", "selector": "input", "text": "!" },
+	{ "do": "click", "selector": "label button" }
+]

@@ -10,8 +10,48 @@ import { part, parseArgs, pick, roleMarker } from "../utils/index.js";
 import { modalRoot } from "./dialog.js";
 import { buttonVariants } from "./button.js";
 
-export const AlertDialog = modalRoot("alert-dialog", { role: "alertdialog", outside: false });
-export const AlertDialogTrigger = roleMarker("alert-dialog-trigger");
+// Radix moves focus to the Cancel button on open (the safe choice), not to the
+// first focusable. The modal's focus trap has already focused the first one by
+// the time the observer runs; only an attribute is watched.
+const focusCancelOnOpen = (content) => {
+	if(typeof MutationObserver === "undefined") {
+		return;
+	}
+
+	const observer = new MutationObserver(() => {
+		const cancel = content.querySelector("[data-slot=alert-dialog-cancel]");
+		const focusInside = content.contains(document.activeElement);
+
+		if(content.getAttribute("data-state") === "open" && cancel && focusInside && !content.dataset.qsFocused) {
+			content.dataset.qsFocused = "";
+			cancel.focus({ preventScroll: true });
+		} else if(content.getAttribute("data-state") !== "open") {
+			delete content.dataset.qsFocused;
+		}
+	});
+
+	observer.observe(content, { attributes: true, attributeFilter: ["data-state"] });
+};
+
+export const AlertDialog = modalRoot("alert-dialog", { role: "alertdialog", outside: false, prepare: focusCancelOnOpen });
+const markTrigger = roleMarker("alert-dialog-trigger");
+
+/**
+ * Marks its single element child as the trigger (the child keeps its own
+ * `data-slot`). `asChild: true` is Radix's merge: the child takes the
+ * trigger's `data-slot`, as shadcn's `<AlertDialogTrigger asChild>` renders.
+ */
+export const AlertDialogTrigger = (...args) => {
+	const { props, children } = parseArgs(args);
+	const [own, rest] = pick(props, ["asChild"]);
+	const node = markTrigger(rest, ...children);
+
+	if(own.asChild && node.getAttribute("data-qs-role") === "alert-dialog-trigger") {
+		node.setAttribute("data-slot", "alert-dialog-trigger");
+	}
+
+	return node;
+};
 
 export const AlertDialogContent = part("div", "alert-dialog-content", "group/alert-dialog-content fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg duration-200 data-[size=sm]:max-w-xs data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[size=default]:sm:max-w-lg", {
 	own: ["size"],

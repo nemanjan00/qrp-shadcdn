@@ -1,0 +1,8 @@
+[
+	{ "do": "click", "selector": "button:text-is('Top Left')" },
+	{ "do": "click", "selector": "button:text-is('Top Center')" },
+	{ "do": "click", "selector": "button:text-is('Top Right')" },
+	{ "do": "click", "selector": "button:text-is('Bottom Left')" },
+	{ "do": "click", "selector": "button:text-is('Bottom Center')" },
+	{ "do": "click", "selector": "button:text-is('Bottom Right')" }
+]

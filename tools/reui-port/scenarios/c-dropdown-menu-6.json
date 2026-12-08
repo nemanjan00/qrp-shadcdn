@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "[data-slot=dropdown-menu-trigger]" },
+	{ "do": "click", "selector": "[data-slot=dropdown-menu-checkbox-item] >> nth=2" },
+	{ "do": "click", "selector": "[data-slot=dropdown-menu-trigger]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" }
+]

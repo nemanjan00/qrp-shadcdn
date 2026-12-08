@@ -11,8 +11,8 @@
  */
 
 import { el } from "@nemanjan00/qrp";
-import { parseArgs, cn, read } from "../utils/index.js";
-import { GanttContext, createGanttState, memo, isCallbackKey, OPTION_KEYS, VIEW_CONFIG_KEYS, DEFAULT_VIEW_CONFIG, warnOnce } from "./gantt.core.js";
+import { parseArgs, cn } from "../utils/index.js";
+import { GanttContext, createGanttState, memo, isCallbackKey, readSource, OPTION_KEYS, VIEW_CONFIG_KEYS, DEFAULT_VIEW_CONFIG, warnOnce } from "./gantt.core.js";
 
 import * as lib from "./gantt.lib.js";
 import * as recurrence from "./gantt.recurrence.js";
@@ -53,7 +53,7 @@ export const Gantt = (...args) => {
 			options[key] = props[key];
 		} else if(VIEW_CONFIG_KEYS.includes(key)) {
 			view[key] = props[key];
-		} else if(!["class", "calendar", "apiRef"].includes(key)) {
+		} else if(!["class", "calendar", "apiRef", "setApi"].includes(key)) {
 			rest[key] = props[key];
 		}
 	});
@@ -64,7 +64,7 @@ export const Gantt = (...args) => {
 
 	const engine = props.calendar || createGanttState(options);
 	const viewConfig = memo(() => Object.keys(view).reduce((acc, key) => {
-		const resolved = isCallbackKey(key) ? view[key] : read(view[key]);
+		const resolved = isCallbackKey(key) ? view[key] : readSource(view[key]);
 
 		if(resolved !== undefined) {
 			acc[key] = resolved;
@@ -75,6 +75,11 @@ export const Gantt = (...args) => {
 		Object.keys(a).every((key) => Object.is(a[key], b[key])));
 	const gantt = Object.assign({}, engine, { viewConfig, view });
 
+	if(props.setApi) {
+		props.setApi(engine.api);
+	}
+
+	// React-style `apiRef` (`{ current }` or a function), kept for ReUI parity.
 	if(props.apiRef) {
 		if(typeof props.apiRef === "function") {
 			props.apiRef(engine.api);

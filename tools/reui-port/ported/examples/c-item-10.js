@@ -3,7 +3,7 @@
 import { el } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarImage, Button, Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemHeader, ItemTitle, Progress } from "@nemanjan00/qrp-shadcdn";
 import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
-import { Folder } from "lucide";
+import { Folder as LucideFolder } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {
 	return el("div", {
@@ -12,7 +12,7 @@ export default function Pattern() {
 		variant: "outline"
 	}, ItemHeader(el("div", {
 		class: "flex items-center gap-2"
-	}, lucideIcon("folder", Folder, {
+	}, lucideIcon("folder", LucideFolder, {
 		class: "text-muted-foreground size-3.5",
 		"aria-hidden": "true"
 	}), el("span", {

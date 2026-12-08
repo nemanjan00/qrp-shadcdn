@@ -107,6 +107,10 @@ test("cn resolves Tailwind conflicts last-wins, per variant prefix", () => {
 	assert.equal(cn("w-4 h-4", "size-6"), "size-6");
 	assert.equal(cn("-mt-2", "mt-4"), "mt-4");
 	assert.equal(cn("foo bar", "foo"), "bar foo", "duplicates collapse, unknown classes kept");
+	assert.equal(cn("col-start-2 row-span-2 row-start-1"), "col-start-2 row-span-2 row-start-1", "a grid start leaves an earlier span alone");
+	assert.equal(cn("row-start-1", "row-span-2"), "row-span-2", "a span covers start and end");
+	assert.equal(cn("leading-none font-semibold", "text-2xl"), "font-semibold text-2xl", "a font size sets line-height too");
+	assert.equal(cn("text-2xl", "leading-none"), "text-2xl leading-none");
 });
 
 test("merge: corners, arbitrary values, shadow color, inset-shadow, important and variant order", () => {
@@ -126,5 +130,35 @@ test("merge: corners, arbitrary values, shadow color, inset-shadow, important an
 		["p-4! p-2!", "p-2!"],
 		["hover:md:p-2 md:hover:p-4", "md:hover:p-4"],
 		["[&>svg]:hover:p-2 hover:[&>svg]:p-4", "[&>svg]:hover:p-2 hover:[&>svg]:p-4"]
+	].forEach(([input, expected]) => assert.equal(cn(input), expected, input));
+});
+
+test("merge: line-clamp, arbitrary properties, logical border sides, gradient stops (as tailwind-merge)", () => {
+	[
+		["grid gap-1 line-clamp-1", "gap-1 line-clamp-1"],
+		["overflow-hidden line-clamp-2", "line-clamp-2"],
+		["line-clamp-1 grid", "line-clamp-1 grid"],
+		["overflow-x-hidden line-clamp-1", "overflow-x-hidden line-clamp-1"],
+		["[--x:1] [--x:2]", "[--x:2]"],
+		["[--x:1] [--xy:2]", "[--x:1] [--xy:2]"],
+		["hover:[--x:1] [--x:2]", "hover:[--x:1] [--x:2]"],
+		["md:hover:[--x:1] hover:md:[--x:2]", "hover:md:[--x:2]"],
+		["[--a:url(x:y)] [--a:2]", "[--a:2]"],
+		["[mask-type:alpha] [mask-type:luminance]", "[mask-type:luminance]"],
+		["border-s-0 border-input", "border-s-0 border-input"],
+		["border-e-0 border-input", "border-e-0 border-input"],
+		["border-s-[3px] border-s-0", "border-s-0"],
+		["border-s-0 border-x", "border-x"],
+		["border-x border-s-0", "border-x border-s-0"],
+		["border-e-0 border", "border"],
+		["border-input border-s-red-500", "border-input border-s-red-500"],
+		["border-s-red-500 border-input", "border-input"],
+		["to-ring/80 to-success", "to-success"],
+		["to-ring/80 data-[state=completed]:to-ring to-success", "data-[state=completed]:to-ring to-success"],
+		["to-70% to-success", "to-70% to-success"],
+		["to-50% to-[30%]", "to-[30%]"],
+		["to-[var(--x)] to-red-500", "to-red-500"],
+		["from-ring/30 from-50%", "from-ring/30 from-50%"],
+		["via-50% via-20%", "via-20%"]
 	].forEach(([input, expected]) => assert.equal(cn(input), expected, input));
 });

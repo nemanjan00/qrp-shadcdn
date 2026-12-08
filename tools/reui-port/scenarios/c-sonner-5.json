@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "button:text-is('Persistent')" },
+	{ "do": "click", "selector": "[data-sonner-toast] [data-close-button]" },
+	{ "do": "click", "selector": "button:text-is('2s Duration')" }
+]

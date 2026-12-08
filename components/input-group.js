@@ -87,7 +87,7 @@ export const InputGroupButton = (...args) => {
 	}), ...children);
 };
 
-export const InputGroupText = part("span", "input-group-text", "flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4");
+export const InputGroupText = part("span", "input-group-text", "flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4", { name: "InputGroupText" });
 
 // Input / Textarea classes with the group's overrides already merged: no own
 // border, radius, shadow, background or focus ring — the group draws those.

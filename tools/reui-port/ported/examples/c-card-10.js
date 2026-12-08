@@ -55,7 +55,7 @@ export default function Pattern() {
 	}, "New")), el("div", {
 		class: "absolute right-0 bottom-0 left-0 space-y-2 p-6"
 	}, el("h3", {
-		class: "text-2xl font-semibold text-white"
+		class: "text-2xl font-bold text-white"
 	}, "Author Profile"), el("p", {
 		class: "text-white"
 	}, "Profile card showcasing the author’s avatar, name, and estimated reading time for each post.")))));

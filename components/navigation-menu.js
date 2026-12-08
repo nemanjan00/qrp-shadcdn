@@ -23,7 +23,7 @@
  */
 
 import { el, effect, untracked, onDispose } from "@nemanjan00/qrp";
-import { part, parseArgs, pick, cn, variants, controllable, animateOut, uid } from "../utils/index.js";
+import { part, parseArgs, pick, cn, variants, controllable, animateOut, uid, applyProps } from "../utils/index.js";
 import { ChevronDownIcon } from "../icons/index.js";
 
 const OPEN_DELAY = 200;
@@ -35,7 +35,9 @@ const itemParts = new WeakMap();
 
 export const navigationMenuTriggerStyle = variants("group inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium transition-[color,box-shadow] outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-accent/50 data-[state=open]:text-accent-foreground data-[state=open]:hover:bg-accent data-[state=open]:focus:bg-accent");
 
-export const NavigationMenuList = part("ul", "navigation-menu-list", "group flex flex-1 list-none items-center justify-center gap-1");
+export const NavigationMenuList = part("ul", "navigation-menu-list", "group flex flex-1 list-none items-center justify-center gap-1", {
+	attrs: { "data-orientation": "horizontal" }
+});
 
 export const NavigationMenuTrigger = (...args) => {
 	const { props, children } = parseArgs(args);
@@ -46,8 +48,9 @@ export const NavigationMenuTrigger = (...args) => {
 		"data-slot": "navigation-menu-trigger",
 		"data-state": "closed",
 		"aria-expanded": "false"
-	}, rest, { class: cn(navigationMenuTriggerStyle(), "group", own.class) }), ...children, " ", ChevronDownIcon({
-		class: "relative top-[1px] ml-1 size-3 transition duration-300 group-data-[state=open]:rotate-180"
+	}, rest, { class: cn(navigationMenuTriggerStyle(), "group group/navigation-menu-trigger", own.class) }), ...children, " ", ChevronDownIcon({
+		class: "relative top-px ml-1 size-3 transition duration-300 group-data-popup-open/navigation-menu-trigger:rotate-180 group-data-open/navigation-menu-trigger:rotate-180",
+		"aria-hidden": "true"
 	}));
 };
 
@@ -70,27 +73,36 @@ export const NavigationMenuItem = (...args) => {
 	if(trigger && content) {
 		content.remove();
 		content.id = content.id || uid("navigation-menu-content");
+		trigger.id = trigger.id || uid("navigation-menu-trigger");
 		trigger.setAttribute("aria-controls", content.id);
+		content.setAttribute("aria-labelledby", trigger.id);
+		content.setAttribute("data-orientation", "horizontal");
 		itemParts.set(item, { trigger, content, value: own.value === undefined ? null : String(own.value) });
 	}
 
 	return item;
 };
 
+const LINK = "flex flex-col gap-1 rounded-sm p-2 text-sm transition-all outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 data-[active=true]:bg-accent/50 data-[active=true]:text-accent-foreground data-[active=true]:hover:bg-accent data-[active=true]:focus:bg-accent [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground";
+
 /**
  * `NavigationMenuLink({ href, active, onSelect })` — a link that closes the
  * menu when followed; `active` marks the current page (`aria-current`).
+ * `asChild: true` with a single element child (`el("a", { href }, …)`, a
+ * router link) makes that child the link, like shadcn's `asChild`.
  */
 export const NavigationMenuLink = (...args) => {
 	const { props, children } = parseArgs(args);
-	const [own, rest] = pick(props, ["class", "active", "onSelect"]);
-	const link = el("a", Object.assign({
+	const [own, rest] = pick(props, ["class", "active", "onSelect", "asChild"]);
+	const attrs = Object.assign({
 		"data-slot": "navigation-menu-link",
 		"data-active": own.active ? "true" : null,
 		"aria-current": own.active ? "page" : null
-	}, rest, {
-		class: cn("flex flex-col gap-1 rounded-sm p-2 text-sm transition-all outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 data-[active=true]:bg-accent/50 data-[active=true]:text-accent-foreground data-[active=true]:hover:bg-accent data-[active=true]:focus:bg-accent [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground", own.class)
-	}), ...children);
+	}, rest);
+	const only = own.asChild && children.length === 1 && children[0] instanceof Element ? children[0] : null;
+	const link = only
+		? applyProps(only, Object.assign(attrs, { class: cn(LINK, own.class) }))
+		: el("a", Object.assign(attrs, { class: cn(LINK, own.class) }), ...children);
 
 	link.addEventListener("click", () => {
 		const select = new CustomEvent("navigation-select", { cancelable: true });
@@ -125,11 +137,13 @@ export const NavigationMenuIndicator = (...args) => {
 export const NavigationMenuViewport = (...args) => {
 	const { props } = parseArgs(args);
 	const [own, rest] = pick(props, ["class"]);
-	const viewport = el("div", Object.assign({ "data-slot": "navigation-menu-viewport", "data-state": "closed" }, rest, {
+	// The viewport itself is hidden while closed (Radix doesn't mount it); its
+	// positioning wrapper stays, as in shadcn.
+	const viewport = el("div", Object.assign({ "data-slot": "navigation-menu-viewport", "data-state": "closed", "data-orientation": "horizontal", hidden: true }, rest, {
 		class: cn("origin-top-center relative mt-1.5 h-[var(--radix-navigation-menu-viewport-height)] w-full overflow-hidden rounded-md border bg-popover text-popover-foreground shadow data-[state=closed]:animate-out data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:zoom-in-90 md:w-[var(--radix-navigation-menu-viewport-width)]", own.class)
 	}));
 
-	return el("div", { class: "absolute top-full left-0 isolate z-50 flex justify-center", hidden: true }, viewport);
+	return el("div", { class: "absolute top-full left-0 isolate z-50 flex justify-center" }, viewport);
 };
 
 const sizeViewport = (viewport, content) => {
@@ -192,7 +206,7 @@ const presenter = (root, items, wrapper) => {
 			}
 
 			if(viewport) {
-				wrapper.hidden = false;
+				viewport.hidden = false;
 				viewport.setAttribute("data-state", "open");
 				viewport.append(content);
 				sizeViewport(viewport, content);
@@ -207,7 +221,7 @@ const presenter = (root, items, wrapper) => {
 			viewport.setAttribute("data-state", "closed");
 			animateOut(viewport).then(() => {
 				if(viewport.getAttribute("data-state") === "closed") {
-					wrapper.hidden = true;
+					viewport.hidden = true;
 				}
 			});
 		}

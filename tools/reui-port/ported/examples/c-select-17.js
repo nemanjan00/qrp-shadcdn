@@ -27,16 +27,13 @@ export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
 	}, Select({
-		defaultValue: statuses[1],
-		items: statuses
-	}, SelectTrigger(SelectValue(item => el("span", {
-		class: "flex items-center gap-2"
-	}, el("span", {
-		class: cn("size-1.5 rounded-full", item?.color)
-	}), el("span", {}, item?.label)))), SelectContent({
-		alignItemWithTrigger: false
+		defaultValue: statuses[1].value
+	}, SelectTrigger(SelectValue({
+		placeholder: "Select status"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(statuses.map(status => SelectItem({
-		value: status
+		value: status.value
 	}, el("span", {
 		class: "flex items-center gap-2"
 	}, el("span", {

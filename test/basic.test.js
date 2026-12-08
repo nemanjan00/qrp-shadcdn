@@ -134,6 +134,16 @@ test("Avatar swaps fallback for image on load", () => {
 	assert.equal(fallback.hidden, true);
 });
 
+test("Avatar as an asChild trigger (slot renamed) still swaps its fallback", () => {
+	const avatar = Avatar(AvatarImage({ src: "x.png", alt: "" }), AvatarFallback("CN"));
+	const img = avatar.querySelector("img");
+	const fallback = avatar.querySelector("[data-slot=avatar-fallback]");
+
+	avatar.setAttribute("data-slot", "tooltip-trigger");
+	img.dispatchEvent(new Event("load"));
+	assert.equal(fallback.hidden, true);
+});
+
 test("a11y: AvatarImage defaults alt to \"\" (decorative); caller alt wins", async () => {
 	const { AvatarImage: Img } = await import("../index.js");
 

@@ -1,4 +1,6 @@
 [
+	{ "do": "hover", "selector": "[data-slot=emoji-picker-trigger]", "capture": false },
+	{ "do": "wait", "selector": "[data-slot=emoji-picker-trigger][aria-label='Page icon: Bullseye']" },
 	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]" },
 	{ "do": "type", "selector": "input[role=combobox]", "text": "rocket" },
 	{ "do": "press", "key": "Enter" },

@@ -12,8 +12,10 @@ export const Avatar = part("span", "avatar", "group/avatar relative flex size-8 
 	data: (own) => ({ "data-size": own.size || "default" })
 });
 
+// An Avatar used as an asChild trigger takes the trigger's data-slot, so the
+// image's own parent stands in for the root.
 const fallbackOf = (img) => {
-	const root = img.closest("[data-slot=avatar]");
+	const root = img.closest("[data-slot=avatar]") || img.parentElement;
 
 	return root ? root.querySelector("[data-slot=avatar-fallback]") : null;
 };

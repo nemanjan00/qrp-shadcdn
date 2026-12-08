@@ -1,0 +1,8 @@
+/* The qrp side under the lyra look (REUI_STYLE=lyra): the default host
+   stylesheet, then qrp-shadcdn's lyra theme, its classes and its fonts. */
+
+@import "../host.css";
+@import "../../../../styles/lyra.css";
+@import "@fontsource-variable/jetbrains-mono";
+
+@source "../../../../styles/data/lyra.js";

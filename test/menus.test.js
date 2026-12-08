@@ -435,3 +435,78 @@ test("DropdownMenu: items from list() and when() navigate, select and stay in sy
 	assert.deepEqual(picked, ["beta"]);
 	await cleanup();
 });
+
+test("NavigationMenu: asChild link adopts its element child; content is labelled by its trigger; the closed viewport is hidden", async () => {
+	const anchor = document.createElement("a");
+
+	anchor.href = "#docs";
+	anchor.textContent = "Docs";
+	document.body.append(NavigationMenu(
+		NavigationMenuList(
+			NavigationMenuItem(NavigationMenuTrigger("Getting started"), NavigationMenuContent(NavigationMenuLink({ href: "#intro" }, "Introduction"))),
+			NavigationMenuItem(NavigationMenuLink({ asChild: true, active: true }, anchor))
+		)
+	));
+
+	const trigger = slot("navigation-menu-trigger");
+	const viewport = slot("navigation-menu-viewport");
+
+	assert.ok(slot("navigation-menu-link") === anchor, "the child is the link, not wrapped");
+	assert.equal(anchor.getAttribute("aria-current"), "page");
+	assert.equal(slot("navigation-menu-list").dataset.orientation, "horizontal");
+	assert.equal(viewport.hidden, true);
+
+	trigger.click();
+	assert.equal(viewport.hidden, false);
+
+	const panel = viewport.querySelector("[data-slot=navigation-menu-content]");
+
+	assert.equal(panel.getAttribute("aria-labelledby"), trigger.id);
+	assert.equal(trigger.getAttribute("aria-controls"), panel.id);
+	await cleanup();
+});
+
+test("DropdownMenu: a submenu renders in place after its trigger, a Portal one in <body>; radio checks mount while checked", async () => {
+	const s = state({ side: "top" });
+
+	document.body.append(DropdownMenu(
+		DropdownMenuTrigger(Button("Open")),
+		DropdownMenuContent(
+			DropdownMenuSub(DropdownMenuSubTrigger("Inline"), DropdownMenuSubContent(DropdownMenuItem("Deep"))),
+			DropdownMenuSub(DropdownMenuSubTrigger("Portaled"), DropdownMenuPortal(DropdownMenuSubContent(DropdownMenuItem("Far")))),
+			DropdownMenuRadioGroup({ value: [s, "side"] },
+				DropdownMenuRadioItem({ value: "top" }, "Top"),
+				DropdownMenuRadioItem({ value: "bottom" }, "Bottom"))
+		)
+	));
+	press(document.querySelector("button"), "ArrowDown");
+
+	const content = slot("dropdown-menu-content");
+	const inline = itemText("Inline");
+
+	press(inline, "ArrowRight");
+
+	const deep = itemText("Deep");
+
+	assert.ok(inline.nextElementSibling.contains(deep), "inline submenu follows its trigger");
+	assert.ok(content.contains(deep));
+	assert.ok(document.activeElement === deep);
+	press(deep, "ArrowDown");
+	assert.ok(document.activeElement === deep, "keys inside the submenu don't move the parent");
+	press(deep, "ArrowLeft");
+	await tick(300);
+	assert.equal(inline.nextElementSibling === null || !inline.nextElementSibling.contains(deep), true, "the wrapper leaves with the submenu");
+
+	press(itemText("Portaled"), "ArrowRight");
+
+	const far = itemText("Far");
+
+	assert.equal(content.contains(far), false);
+	assert.ok(far.closest("[data-slot=dropdown-menu-sub-content]").parentNode === document.body);
+
+	const indicator = (name) => itemText(name).querySelector("[data-slot=dropdown-menu-radio-item-indicator]");
+
+	assert.ok(indicator("Top").querySelector("svg.lucide-check"));
+	assert.equal(indicator("Bottom").children.length, 0);
+	await cleanup();
+});

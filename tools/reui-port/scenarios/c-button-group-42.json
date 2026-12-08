@@ -1,0 +1,4 @@
+[
+	{ "do": "hover", "selector": "button:has-text(\"Limit\")" },
+	{ "do": "click", "selector": "button:has-text(\"Limit\")" }
+]

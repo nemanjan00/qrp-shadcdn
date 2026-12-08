@@ -1,0 +1,4 @@
+[
+	{ "do": "click", "selector": "[role=checkbox] >> nth=1" },
+	{ "do": "click", "selector": "button:has-text(\"Notification settings\")" }
+]

@@ -1,0 +1,4 @@
+[
+	{ "do": "type", "selector": "input", "text": "abc1" },
+	{ "do": "type", "selector": "input", "text": "2345!" }
+]

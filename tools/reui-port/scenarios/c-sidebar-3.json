@@ -1,0 +1,12 @@
+[
+	{ "do": "click", "selector": "[data-slot=sidebar-group-label]:has-text('Getting started')" },
+	{ "do": "click", "selector": "[data-slot=sidebar-menu-button]:has-text('Data grid')" },
+	{ "do": "click", "selector": "[data-slot=sidebar-group-label]:has-text('Components')" },
+	{ "do": "type", "selector": "[data-slot=sidebar-input]", "text": "col" },
+	{ "do": "type", "selector": "[data-slot=sidebar-input]", "text": "zz" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "press", "key": "Backspace" }
+]

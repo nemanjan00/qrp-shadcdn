@@ -3,7 +3,7 @@
 import { el } from "@nemanjan00/qrp";
 import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from "@nemanjan00/qrp-shadcdn";
 import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
-import { Code, Database, Globe, Server } from "lucide";
+import { Code as LucideCode, Database as LucideDatabase, Globe as LucideGlobe, Server as LucideServer } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 // Attribute keys follow the current OpenTelemetry semantic conventions.
 const ROOT = {
@@ -96,9 +96,7 @@ function SpanRow({
 		variant: "warning-light"
 	}, share, "%", el("span", {
 		class: "sr-only"
-	}, " of the request time")) : null)), TraceCollapsibleContent({
-		keepMounted: true
-	}, span.children ? Trace(span.children.map(child => SpanRow({
+	}, " of the request time")) : null)), TraceCollapsibleContent(span.children ? Trace(span.children.map(child => SpanRow({
 		span: child
 	}))) : el("dl", {
 		class: "flex flex-col gap-1 font-mono text-xs"
@@ -115,12 +113,12 @@ function SpanGlyph({
 }) {
 	switch (icon) {
 		case "server":
-			return lucideIcon("server", Server, {});
+			return lucideIcon("server", LucideServer, {});
 		case "database":
-			return lucideIcon("database", Database, {});
+			return lucideIcon("database", LucideDatabase, {});
 		case "http":
-			return lucideIcon("globe", Globe, {});
+			return lucideIcon("globe", LucideGlobe, {});
 		case "code":
-			return lucideIcon("code", Code, {});
+			return lucideIcon("code", LucideCode, {});
 	}
 }

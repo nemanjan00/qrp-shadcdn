@@ -73,19 +73,13 @@ export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
 	}, Select({
-		defaultValue: mappedUsers[2],
-		items: mappedUsers
-	}, SelectTrigger(SelectValue(item => el("span", {
-		class: "flex items-center gap-2"
-	}, Avatar({
-		class: "size-5"
-	}, AvatarImage({
-		src: item?.avatar,
-		alt: item?.label
-	}), AvatarFallback(item?.initials)), el("span", {}, item?.label)))), SelectContent({
-		alignItemWithTrigger: false
+		defaultValue: mappedUsers[2].value
+	}, SelectTrigger(SelectValue({
+		placeholder: "Select a user"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(SelectLabel("Select a user"), mappedUsers.map(user => SelectItem({
-		value: user
+		value: user.value
 	}, el("span", {
 		class: "flex items-center gap-2"
 	}, Avatar({

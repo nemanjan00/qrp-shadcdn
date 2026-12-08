@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "label[for=ticket-subject]" },
+	{ "do": "type", "selector": "#ticket-subject", "text": "Login fails" },
+	{ "do": "type", "selector": "#ticket-message", "text": "Since today." }
+]

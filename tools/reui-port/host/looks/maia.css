@@ -1,0 +1,8 @@
+/* The qrp side under the maia look (REUI_STYLE=maia): the default host
+   stylesheet, then qrp-shadcdn's maia theme, its classes and its fonts. */
+
+@import "../host.css";
+@import "../../../../styles/maia.css";
+@import "@fontsource-variable/figtree";
+
+@source "../../../../styles/data/maia.js";

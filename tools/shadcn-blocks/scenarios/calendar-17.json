@@ -1,0 +1,10 @@
+[
+	{
+		"do": "click",
+		"selector": "[data-day] >> nth=12"
+	},
+	{
+		"do": "click",
+		"selector": "button[aria-label=\"Go to the Next Month\"] >> nth=0"
+	}
+]

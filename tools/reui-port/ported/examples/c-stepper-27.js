@@ -1,5 +1,5 @@
 // Ported from ReUI's c-stepper-27 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
-import { el, state } from "@nemanjan00/qrp";
+import { el, state, when } from "@nemanjan00/qrp";
 import { Button, cn } from "@nemanjan00/qrp-shadcdn";
 import { Stepper, StepperContent, StepperDescription, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperSeparator, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
 import { Check } from "lucide";
@@ -62,8 +62,6 @@ export default function Pattern() {
 	const s = state({
 		current: 3
 	});
-	const prevRef = { current: null };
-	const nextRef = { current: null };
 	// One past the last step marks every step complete. No tab is selected
 	// then, so the last one keeps the tablist's tab stop.
 	const allDone = () => s.current > checkpoints.length;
@@ -71,9 +69,21 @@ export default function Pattern() {
 		s.current = step;
 		// The pressed button disables itself at either end, so focus moves to
 		// its partner.
-		if (step === 1) nextRef.current?.focus();
-		if (step > checkpoints.length) prevRef.current?.focus();
+		if (step === 1) nextButton.focus();
+		if (step > checkpoints.length) prevButton.focus();
 	}
+	const prevButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => s.current === 1,
+		onclick: () => goTo(s.current - 1)
+	}, "Previous");
+	const nextButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: allDone,
+		onclick: () => goTo(s.current + 1)
+	}, "Next");
 	return Stepper({
 		value: () => s.current,
 		onValueChange: value => {
@@ -96,11 +106,8 @@ export default function Pattern() {
 			loading: true,
 			class: "relative min-w-0 flex-1 items-stretch"
 		}, StepperSeparator({
-			// tailwind-merge drops `to-ring/30` for a later `to-ring/40`; utils/merge.js
-			// doesn't know the gradient-stop color group, so the example leaves it out.
-			// TODO(merge.js): resolve `to-*` gradient colors like tailwind-merge.
-			class: () => cn(step + 1 < s.current ? null : "to-ring/30", "from-ring/30 data-[state=completed]:from-ring/40 pointer-events-none absolute inset-x-0 top-7.75 -z-1 m-0 bg-transparent bg-linear-to-r from-50% to-50% mask-[linear-gradient(to_right,transparent_calc(50%_-_0.0625rem),#000_0_calc(50%_+_0.0625rem),transparent_0),radial-gradient(circle,transparent_var(--cutout),#000_0)] mask-intersect mask-size-[0.34375rem_100%,100%_100%] mask-repeat-space [--cutout:0.6875rem] group-data-[orientation=horizontal]/stepper-nav:h-1.5 data-[state=completed]:[--cutout:0rem] @max-lg:-top-px rtl:bg-linear-to-l", step + 1 < s.current && "to-ring/40")
-		}), () => step + 1 === s.current && !allDone() && el("span", {
+			class: () => cn("from-ring/30 to-ring/30 data-[state=completed]:from-ring/40 pointer-events-none absolute inset-x-0 top-7.75 -z-1 m-0 bg-transparent bg-linear-to-r from-50% to-50% mask-[linear-gradient(to_right,transparent_calc(50%_-_0.0625rem),#000_0_calc(50%_+_0.0625rem),transparent_0),radial-gradient(circle,transparent_var(--cutout),#000_0)] mask-intersect mask-size-[0.34375rem_100%,100%_100%] mask-repeat-space [--cutout:0.6875rem] group-data-[orientation=horizontal]/stepper-nav:h-1.5 data-[state=completed]:[--cutout:0rem] @max-lg:-top-px rtl:bg-linear-to-l", step + 1 < s.current && "to-ring/40")
+		}), when(() => step + 1 === s.current && !allDone(), () => el("span", {
 			"aria-hidden": "true",
 			class: "bg-background from-info/40 to-info pointer-events-none absolute start-1/2 -end-1/10 top-7.75 ms-1.75 h-1.5 bg-linear-to-r @max-lg:-top-px rtl:bg-linear-to-l"
 		}, el("svg", {
@@ -108,7 +115,7 @@ export default function Pattern() {
 			class: "fill-info absolute -end-1.75 top-1/2 h-4 w-3.5 -translate-y-1/2 rtl:-scale-x-100"
 		}, el("path", {
 			d: "M12.4 5.07C14.53 6.47 14.53 9.53 12.4 10.93L5.6 15.4C3.21 16.97 0 15.29 0 12.47V3.53C0 .71 3.21-.97 5.6.6Z"
-		}))), StepperTrigger({
+		})))), StepperTrigger({
 			tabIndex: () => (allDone() && step === checkpoints.length ? 0 : undefined),
 			class: "relative w-full flex-col gap-4"
 		}, StepperDescription({
@@ -119,9 +126,9 @@ export default function Pattern() {
 			class: "size-4 bg-transparent data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"
 		})), StepperTitle({
 			class: "mx-1 @max-lg:sr-only"
-		}, checkpoint.title), () => step < s.current && el("span", {
+		}, checkpoint.title), when(() => step < s.current, () => el("span", {
 			class: "sr-only"
-		}, ", completed")));
+		}, ", completed"))));
 	})), StepperPanel({
 		class: "mt-6 text-center"
 	}, checkpoints.map((checkpoint, index) => StepperContent({
@@ -138,15 +145,5 @@ export default function Pattern() {
 		class: "text-muted-foreground text-sm"
 	}, "Signed for at dock 7 of the Breda warehouse.")), el("div", {
 		class: "mt-3 flex justify-center gap-2"
-	}, prevRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => s.current === 1,
-		onclick: () => goTo(s.current - 1)
-	}, "Previous"), nextRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: allDone,
-		onclick: () => goTo(s.current + 1)
-	}, "Next"))));
+	}, prevButton, nextButton)));
 }

@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "input[role=combobox]" },
+	{ "do": "type", "selector": "input[role=combobox]", "text": "Item 4" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" }
+]

@@ -1,22 +1,48 @@
 import { chromium } from "playwright";
 import { snapshotDom, DEFAULT_OPTIONS } from "../normalize/index.js";
+import remoteImages from "../remote-images/index.js";
 
 // Fixed clock and viewport so dates, "now" markers and layout match on both sides.
 const FIXED_TIME = new Date("2026-01-15T10:00:00Z");
 const VIEWPORT = { width: 1280, height: 900 };
 const READY_TIMEOUT = 15000;
-// A modal's backdrop is stock styling that covers the whole page: base-vega's
-// is bg-black/10 + backdrop-blur, new-york's bg-black/50, so every pixel
-// behind an open Dialog differed (c-event-calendar-3: 84%). Its presence is
-// still compared in the DOM; for the screenshot it is made see-through on
-// both sides so what the example renders behind it is compared instead.
-const SCREENSHOT_STYLE = "[data-slot=dialog-overlay], [data-slot=alert-dialog-overlay], [data-slot=sheet-overlay] { background: transparent !important; backdrop-filter: none !important; }";
+// A modal's backdrop is stock styling that covers the whole page: radix-vega's
+// default is bg-black/10 + backdrop-blur-xs, new-york's bg-black/50, so every
+// pixel behind an open Dialog differed (c-event-calendar-3: 84%). Its
+// presence is still compared in the DOM; for the screenshot only those stock
+// defaults are made see-through, so what the example renders behind them is
+// compared instead. The selectors need the default class: an overlay whose
+// example overrides the background (cn drops the default) is shot as drawn.
+// vaul's Drawer overlay is the same stock backdrop (c-drawer-1: 26%).
+const STOCK_OVERLAY_SLOTS = ["dialog-overlay", "alert-dialog-overlay", "sheet-overlay", "drawer-overlay"];
+const STOCK_OVERLAY = STOCK_OVERLAY_SLOTS.flatMap((slot) => [
+	`[data-slot=${slot}].bg-black\\/10`,
+	`[data-slot=${slot}].bg-black\\/50`
+]).join(", ");
+const STOCK_OVERLAY_BLUR = STOCK_OVERLAY_SLOTS
+	.map((slot) => `[data-slot=${slot}].supports-backdrop-filter\\:backdrop-blur-xs`).join(", ");
+const SCREENSHOT_STYLE = `${STOCK_OVERLAY} { background: transparent !important; } ${STOCK_OVERLAY_BLUR} { backdrop-filter: none !important; }`;
+// A step's capture must not depend on how loaded the machine is. Page timers
+// are Playwright's clock (setFixedTime installs it), which runs them in real
+// time and freezes only Date; a capture takes ~0.3s idle but seconds under
+// load, so a timer the step started could fire before the capture on one
+// side and after it on the other (c-sidebar-5: a refresh shows a skeleton for
+// 900ms, and under load the qrp capture landed after it; c-message-scroller-5
+// loads for 700ms). A setTimeout of at least HOLD_TIMER_MS started by a step
+// (from its action until its capture is done) that comes due while the
+// capture runs is held and run right after it: the capture shows what the
+// step did, before its long timers, as an idle machine always did. Shorter
+// timers (transitions, debounces) and intervals run as before, timers set at
+// page load are never held, and a capture that waits for timer-driven content
+// (waitForStreams) releases the hold first. A "wait" step runs unheld, so a
+// scenario reaches the later state with an explicit wait.
+const HOLD_TIMER_MS = 500;
 
 /**
  * A scenario step. Selectors should use data-slot / role / text so the same
  * step works on the React and the qrp side.
  * @typedef {object} Step
- * @property {"click"|"hover"|"press"|"type"|"focus"|"drag"|"upload"|"wait"} do
+ * @property {"click"|"contextmenu"|"hover"|"press"|"type"|"focus"|"drag"|"upload"|"wait"} do
  * @property {string} [selector]
  * @property {string} [key]  for "press"
  * @property {string} [text]  for "type"
@@ -34,6 +60,9 @@ const perform = (page, step) => {
 	const target = step.selector ? page.locator(step.selector).first() : null;
 	switch (step.do) {
 		case "click": return target.click();
+		// A right click: opens a ContextMenu (Radix listens for the
+		// `contextmenu` event, which a ContextMenu key press does not send).
+		case "contextmenu": return target.click({ button: "right" });
 		case "hover": return target.hover();
 		case "focus": return target.focus();
 		case "type": return target.pressSequentially(step.text);
@@ -71,6 +100,13 @@ const waitForStreams = (page) => {
 	return page.evaluate(() => {
 		window.__streamWatch = null;
 	}).then(() => page.waitForFunction(({ quiet, traceQuiet }) => {
+		// Everything waited for below is driven by timers: let any the step
+		// started run (see HOLD_TIMER_MS).
+		const release = () => {
+			if (window.__harnessTimers) {
+				window.__harnessTimers.release();
+			}
+		};
 		const running = document.querySelector("[data-slot=trace-line][data-status=running]");
 		// A MessageScroller transcript streaming a reply (c-message-scroller-2)
 		// marks its log aria-busy until the reply is done: same artifact.
@@ -86,12 +122,14 @@ const waitForStreams = (page) => {
 		// on how fast each side settles: a timing artifact. Wait (bounded)
 		// until nothing in it is loading.
 		if (document.querySelector("[data-slot=cascader-empty][data-state=loading], [data-slot=cascader-item][data-state=loading], [data-slot=cascader-item-chevron][data-state=loading], [data-slot=cascader-item-expander][data-state=loading]")) {
+			release();
 			window.__streamWatch = null;
 			return false;
 		}
 		if (!document.querySelector("[data-slot=code-block]") && !running && !busyLog && !status) {
 			return true;
 		}
+		release();
 		const root = document.getElementById("example-root");
 		const text = (root ? root.textContent : "") + (status ? `|${status.textContent}` : "");
 		const last = window.__streamWatch;
@@ -133,9 +171,14 @@ const settle = (page) => {
 			// at whatever offset each side's frame happened to reach: a timing
 			// artifact. Wait (bounded, ~120 frames: the page clock is fixed, so
 			// frames are counted) until no scroll offset moves for 3 frames.
+			// An Embla carousel glides with an inline transform on its track
+			// (rAF-driven, not a scroll offset): a step's capture landed mid-glide
+			// at a different point each run (c-carousel-2: 2-4% of pixels), so
+			// the track's transform counts as an offset too.
 			const offsets = () => Array.from(document.querySelectorAll("*"))
 				.filter((node) => node.scrollTop || node.scrollLeft)
-				.map((node) => `${node.scrollTop},${node.scrollLeft}`).join("|") + `|${window.scrollY}`;
+				.map((node) => `${node.scrollTop},${node.scrollLeft}`).join("|") + `|${window.scrollY}|` +
+				Array.from(document.querySelectorAll("[data-slot=carousel-content] > *")).map((node) => node.style.transform).join("|");
 			const quiet = (last, still, frames) => requestAnimationFrame(() => {
 				const now = offsets();
 				const calm = now === last ? still + 1 : 0;
@@ -194,19 +237,21 @@ const browser = {
 					: page.waitForTimeout(50).then(poll));
 				return poll();
 			};
+			const timers = (action) => page.evaluate((name) => window.__harnessTimers[name](), action);
 			const capture = (step) => {
 				// Settle first too: rows can arrive while settling (a spinner's
 				// removal ends its animation) and only then request their images.
-				return settle(page).then(imagesIdle).then(() => settle(page))
+				return timers("hold").then(() => settle(page)).then(imagesIdle).then(() => settle(page))
 					.then(() => page.evaluate(snapshotDom, DEFAULT_OPTIONS))
 					.then((dom) => page.screenshot({ style: SCREENSHOT_STYLE }).then((screenshot) => {
 						states.push({ step, dom, screenshot });
-					}));
+					}))
+					.then(() => timers("release"));
 			};
 			// Examples simulate latency and failures with Math.random (ReUI's
 			// c-autocomplete-9 fails 2% of searches): seed it like the clock, so a
 			// run is the same every time on both sides (mulberry32, fixed seed).
-			return page.addInitScript(() => {
+			return page.addInitScript((holdMs) => {
 				let seed = 0x5eed1234;
 				// react-dom draws two numbers at load for its internal key suffixes
 				// (`__reactFiber$…`); they would shift the example's sequence by two
@@ -245,8 +290,65 @@ const browser = {
 					t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
 					return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 				};
-			})
+				// The step timer hold (see HOLD_TIMER_MS): `arm` when a step
+				// starts, `hold` when its capture starts, `release` when done.
+				// Page timers are Playwright's fake clock (setFixedTime installs
+				// it, running in real time), which replaces window.setTimeout
+				// after this script runs; so the hold wraps the clock's own
+				// addTimer/clearTimer, on first use. Without the clock (a
+				// Playwright change) there is nothing to hold and steps run as
+				// before.
+				const hold = { armed: false, on: false, due: [], cleared: new Set(), patched: false };
+				const patch = () => {
+					const controller = window.__pwClock && window.__pwClock.controller;
+					if (hold.patched || !controller) {
+						return;
+					}
+					hold.patched = true;
+					const addTimer = controller.addTimer.bind(controller);
+					const clearTimer = controller.clearTimer.bind(controller);
+					controller.addTimer = (options) => {
+						if (!hold.armed || options.type !== "Timeout" || typeof options.func !== "function" || !(Number(options.delay) >= holdMs)) {
+							return addTimer(options);
+						}
+						const entry = { id: 0, run: () => options.func(...(options.args || [])) };
+						entry.id = addTimer({ ...options, args: [], func: () => (hold.on ? hold.due.push(entry) : entry.run()) });
+						return entry.id;
+					};
+					controller.clearTimer = (id, type) => {
+						if (hold.armed) {
+							hold.cleared.add(Number(id));
+						}
+						return clearTimer(id, type);
+					};
+				};
+				window.__harnessTimers = {
+					arm: () => {
+						patch();
+						hold.armed = true;
+					},
+					hold: () => {
+						hold.on = true;
+					},
+					release: () => {
+						hold.armed = false;
+						hold.on = false;
+						// A throwing callback surfaces as the page error it would have been.
+						hold.due.splice(0).filter((entry) => !hold.cleared.has(entry.id)).forEach((entry) => {
+							try {
+								entry.run();
+							} catch (error) {
+								queueMicrotask(() => {
+									throw error;
+								});
+							}
+						});
+						hold.cleared.clear();
+					}
+				};
+			}, HOLD_TIMER_MS)
 				.then(() => page.clock.setFixedTime(FIXED_TIME))
+				.then(() => remoteImages.stub(page))
 				.then(() => page.goto(`${baseUrl}/?example=${encodeURIComponent(name)}`))
 				.then(() => page.waitForSelector("body[data-ready]", { timeout: READY_TIMEOUT }))
 				// Base UI preloads avatar images off-document (`new Image()`), which
@@ -255,8 +357,9 @@ const browser = {
 				.then(() => capture(null))
 				.then(() => steps.reduce((previous, step) => {
 					return previous
+						.then(() => timers("arm"))
 						.then(() => perform(page, step))
-						.then(() => (step.capture === false ? null : capture(step)));
+						.then(() => (step.capture === false ? timers("release") : capture(step)));
 				}, Promise.resolve()))
 				.catch((error) => {
 					errors.push(`harness: ${error.message.split("\n")[0]}`);

@@ -1,0 +1,5 @@
+[
+	{ "do": "type", "selector": "input", "text": "abc" },
+	{ "do": "type", "selector": "input", "text": "DEF12!" },
+	{ "do": "click", "selector": "button[aria-label]" }
+]

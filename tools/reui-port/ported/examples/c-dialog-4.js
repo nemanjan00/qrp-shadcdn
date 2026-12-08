@@ -6,14 +6,14 @@ export default function Pattern() {
 	return el("div", {
 		class: "flex items-center justify-center"
 	}, Dialog(DialogTrigger({
-		render: Button({
-			variant: "outline"
-		})
-	}, "No Close Button"), DialogContent({
+		asChild: true
+	}, Button({
+		variant: "outline"
+	}, "No Close Button")), DialogContent({
 		showCloseButton: false
 	}, DialogHeader(DialogTitle("No Close Button"), DialogDescription("This dialog doesn't have a close button in the top-right corner.")), DialogFooter(DialogClose({
-		render: Button({
-			variant: "outline"
-		})
-	}, "Close")))));
+		asChild: true
+	}, Button({
+		variant: "outline"
+	}, "Close"))))));
 }

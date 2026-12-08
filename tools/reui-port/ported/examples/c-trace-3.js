@@ -3,7 +3,7 @@
 import { el } from "@nemanjan00/qrp";
 import { Bubble, BubbleContent, Message, MessageContent, Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from "@nemanjan00/qrp-shadcdn";
 import { CodeBlock } from "@nemanjan00/qrp-shadcdn/reui";
-import { ChartLine, ChevronRight, Database } from "lucide";
+import { ChartLine as LucideChartLine, ChevronRight as LucideChevronRight, Database as LucideDatabase } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const QUERIES = [{
 	id: "by-day",
@@ -31,7 +31,7 @@ const DASHBOARDS = [{
 }];
 
 // The work folds into one row above the answer and the sources sit below it.
-// keepMounted keeps an opened query open when the summary folds.
+// keeps an opened query open when the summary folds.
 export default function Pattern() {
 	return el("div", {
 		class: "flex w-full max-w-md flex-col gap-6 text-sm"
@@ -44,16 +44,14 @@ export default function Pattern() {
 		class: "flex flex-col gap-4"
 	}, Trace(TraceCollapsible({
 		defaultOpen: true
-	}, TraceCollapsibleTrigger(TraceLine(TraceTitle("Worked for 38s"), TraceDescription(QUERIES.length, " queries"))), TraceCollapsibleContent({
-		keepMounted: true
-	}, Trace(QUERIES.map(query => TraceCollapsible(TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("database", Database, {})), TraceTitle(query.title), TraceDescription(query.description))), TraceCollapsibleContent(CodeBlock({
+	}, TraceCollapsibleTrigger(TraceLine(TraceTitle("Worked for 38s"), TraceDescription(QUERIES.length, " queries"))), TraceCollapsibleContent(Trace(QUERIES.map(query => TraceCollapsible(TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("database", LucideDatabase, {})), TraceTitle(query.title), TraceDescription(query.description))), TraceCollapsibleContent(CodeBlock({
 		code: query.sql,
 		language: "sql",
 		label: query.title,
 		wrap: true
 	})))))))), el("p", {
 		class: "leading-relaxed text-pretty"
-	}, "Signups fell 41% because verification emails to Gmail bounced for 4 hours after the DKIM record broke."), Trace(TraceCollapsible(TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("chart-line", ChartLine, {})), TraceTitle("Used ", DASHBOARDS.length, " dashboards"))), TraceCollapsibleContent(Trace(DASHBOARDS.map(dashboard => el("a", {
+	}, "Signups fell 41% because verification emails to Gmail bounced for 4 hours after the DKIM record broke."), Trace(TraceCollapsible(TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("chart-line", LucideChartLine, {})), TraceTitle("Used ", DASHBOARDS.length, " dashboards"))), TraceCollapsibleContent(Trace(DASHBOARDS.map(dashboard => el("a", {
 		href: dashboard.href
-	}, TraceLine(TraceTitle(dashboard.title), TraceIcon(lucideIcon("chevron-right", ChevronRight, {})))))))))))));
+	}, TraceLine(TraceTitle(dashboard.title), TraceIcon(lucideIcon("chevron-right", LucideChevronRight, {})))))))))))));
 }

@@ -3,7 +3,7 @@
 import { el } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Button, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@nemanjan00/qrp-shadcdn";
 import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
-import { Bell } from "lucide";
+import { Bell as LucideBell } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const notifications = [{
 	id: "1",
@@ -37,19 +37,19 @@ export default function Pattern() {
 	return el("div", {
 		class: "flex items-center justify-center"
 	}, DropdownMenu(DropdownMenuTrigger({
-		render: Button({
-			variant: "outline",
-			size: "icon",
-			class: "relative"
-		})
-	}, lucideIcon("bell", Bell, {
+		asChild: true
+	}, Button({
+		variant: "outline",
+		size: "icon",
+		class: "relative"
+	}, lucideIcon("bell", LucideBell, {
 		"aria-hidden": "true"
 	}), Badge({
 		variant: "destructive",
 		size: "sm",
 		class: "absolute -top-1.5 -right-2 rounded-full px-1",
 		"aria-hidden": "true"
-	}, "8")), DropdownMenuContent({
+	}, "8"))), DropdownMenuContent({
 		class: "w-80",
 		align: "end",
 		sideOffset: 8

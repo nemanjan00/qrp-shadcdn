@@ -80,6 +80,7 @@ const dialog: DocumentFragment = Dialog({ open: [s, "open"], onOpenChange: (open
 	DialogContent({ showCloseButton: false }, DialogTitle("Title"), DialogFooter(DialogClose(Button("Close"))))
 );
 
+Dialog(DialogTrigger({ asChild: true }, Button("Open")), DialogContent(DialogClose({ asChild: true }, Button("Cancel"))));
 AlertDialog(AlertDialogContent({ size: "sm" }, AlertDialogAction({ onclick: () => {} }, "OK")));
 Sheet(SheetContent({ side: "left" }, "Menu"));
 Drawer({ direction: "right" }, DrawerContent("Body"));
@@ -177,6 +178,7 @@ mount(document.body, () => Toaster({ position: "top-center", richColors: true })
 const id: string | number = toast("Saved", { description: "now", action: { label: "Undo", onClick: () => {} } });
 
 toast.success("ok");
+toast.success("left", { position: "top-left", classNames: { icon: "text-green-500", success: "ring-2" } });
 toast.promise(Promise.resolve(1), { loading: "…", success: (n) => `got ${n}`, error: "no" });
 toast.dismiss(id);
 notify.info("from qrp");
@@ -362,6 +364,7 @@ void parseNumber("1,234.5", "en-US");
 NumberFieldGroup({ size: "xl" });
 const piState = state({ phone: "+12125551234" });
 PhoneInput({ value: [piState, "phone"], defaultCountry: "US", variant: "lg", placeholder: "Phone", onChange: (value: string) => void value });
+PhoneInput({ defaultValue: "+31612345678", onValueChange: (value: string) => void value });
 void PHONE_INPUT_COUNTRY_LABELS.US;
 // @ts-expect-error — unknown variant
 PhoneInput({ variant: "xl" });
@@ -408,6 +411,7 @@ const spState = state({ strokes: [] as SignaturePadStroke[] });
 const spApi: { current: SignaturePadApi | null } = { current: null };
 SignaturePad({ value: [spState, "strokes"], apiRef: spApi, pointerTypes: ["pen"], format: "json" }, SignaturePadArea({ variant: "muted" }, SignaturePadControls({ position: "top-end" }, SignaturePadUndo(), SignaturePadClear(), SignaturePadSave({ format: "svg", onSave: (value: string) => void value }))));
 void SignaturePadPreview({ strokes: () => spState.strokes }); void signaturePadToSVG(spState.strokes, { padding: 4 });
+SignaturePad({ setApi: (api: SignaturePadApi) => api.clear() });
 // @ts-expect-error — unknown area variant
 SignaturePadArea({ variant: "loud" });
 const tpState = state({ time: "09:00" as string | null });
@@ -473,6 +477,8 @@ EventCalendar({ defaultEvents: ecEvents, defaultView: "week", apiRef: ecApi, int
 	renderEvent: ({ occurrence }) => occurrence.event.title, onEventClick: (occurrence, e) => e.preventDefault() },
 EventCalendarNav({ showViewSwitcher: false }), EventCalendarToolbar("tools"), EventCalendarContent());
 createEventCalendar({ defaultEvents: ecEvents }).api.findOverlapping({ start: new Date(), end: new Date() }).length;
+const ecCalendar = createEventCalendar({ defaultEvents: ecEvents, defaultView: "month" });
+EventCalendar({ calendar: ecCalendar, apiRef: (api: EventCalendarApi) => api.setView("week") }, EventCalendarContent());
 parseRRuleString("FREQ=WEEKLY;BYDAY=MO").freq;
 // @ts-expect-error — unknown view
 EventCalendar({ defaultView: "year" });
@@ -506,3 +512,9 @@ Csc({ items: cscItems, multiple: true, max: 2, value: () => cscState.value, onVa
 getCascaderPath(buildCascaderIndex(cscItems), "a1").map((node) => node.label);
 // @ts-expect-error — items is required
 Csc({ multiple: true });
+TooltipTrigger({ asChild: false }, "i"); ResizablePanelGroup({ onLayoutChange: (layout) => layout.a }, ResizablePanel({ defaultSize: "25%", minSize: "120px" }, "a"));
+import { PieChart as PolarPie, Pie as PolarPieSeries, Cell as PolarCell, ChartLabel as PolarLabel, Sector as PolarSector, CollapsibleTrigger as CTrigger } from "../index.js"; ChartContainer({ config }, PolarPie(PolarPieSeries({ data: [{ n: "a", v: 1 }], dataKey: "v", nameKey: "n", activeShape: (sector) => PolarSector({ ...sector, outerRadius: sector.outerRadius + 10 }) }, PolarCell({ fill: "red" }), PolarLabel({ content: ({ viewBox }) => String(viewBox.cx) })))); CTrigger({ asChild: true }, "x");
+DateSelector({ value: [dsState, "value"], defaultValue: { period: "year", operator: "is", year: 2020 }, onValueChange: (value: DateSelectorValue) => void value.period });
+import { createFileUpload, formatBytes as fuFormatBytes } from "../index.js"; const fu = createFileUpload({ multiple: true, maxFiles: 3, accept: "image/*", onFilesChange: (files) => files.map((item) => item.id) }); fu.input({ class: "sr-only" }); fu.state.files.length; fuFormatBytes(1024);
+import { DataGridCellSelection as DGCS, type DataGridCellSelectionApi } from "../reui/index.js"; DGCS({ setApi: (api: DataGridCellSelectionApi | null) => api && api.focusCell("1", "name", { edit: true }) });
+Gantt({ scale: [{ scale: "week" }, "scale"], collapsedGroups: () => ["team"], selectedRows: [{ rows: [] }, "rows"], setApi: (api: GanttApi) => api.setScale("month") });

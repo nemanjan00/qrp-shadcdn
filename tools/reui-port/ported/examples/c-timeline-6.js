@@ -99,7 +99,7 @@ export default function Pattern() {
 		defaultOpen: true,
 		class: "group/collapsible"
 	}, CollapsibleTrigger(el("button", {
-		// Base UI's trigger is a <button> around its children (not asChild).
+		// Radix's CollapsibleTrigger (no asChild) is a <button> around its children.
 		type: "button",
 		"data-slot": "collapsible-trigger",
 		class: "flex w-full"
@@ -115,7 +115,7 @@ export default function Pattern() {
 	}), AvatarFallback(step.user.name.charAt(0))), el("span", {
 		class: "text-muted-foreground text-xs font-medium"
 	}, step.user.name)), lucideIcon("chevron-right", ChevronRight, {
-		class: "text-muted-foreground size-4 transition-transform duration-200 group-data-open/collapsible:rotate-90"
+		class: "text-muted-foreground size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
 	})))), CollapsibleContent(FramePanel(el("p", {
 		class: "text-muted-foreground text-sm leading-relaxed"
 	}, step.description))))))))));

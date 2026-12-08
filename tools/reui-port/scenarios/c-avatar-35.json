@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[data-slot=dropdown-menu-trigger], [data-qs-role=dropdown-menu-trigger]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Escape" }
+]

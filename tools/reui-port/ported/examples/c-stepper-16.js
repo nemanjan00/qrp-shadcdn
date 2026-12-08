@@ -80,8 +80,6 @@ export default function Pattern() {
 	const s = state({
 		current: 3
 	});
-	const prevRef = { current: null };
-	const nextRef = { current: null };
 	// One past the last step marks every step complete. No tab is selected
 	// then, so the last one keeps the tablist's tab stop.
 	const allDone = () => s.current > stops.length;
@@ -89,9 +87,21 @@ export default function Pattern() {
 		s.current = step;
 		// The pressed button disables itself at either end, so focus moves to
 		// its partner.
-		if (step === 1) nextRef.current?.focus();
-		if (step > stops.length) prevRef.current?.focus();
+		if (step === 1) nextButton.focus();
+		if (step > stops.length) prevButton.focus();
 	}
+	const prevButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => s.current === 1,
+		onclick: () => goTo(s.current - 1)
+	}, "Previous");
+	const nextButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: allDone,
+		onclick: () => goTo(s.current + 1)
+	}, "Next");
 	return el("div", {
 		class: "@container mx-auto w-full max-w-lg"
 	}, Stepper({
@@ -145,10 +155,7 @@ export default function Pattern() {
 			class: "text-muted-foreground hover:text-foreground size-3.5",
 			"aria-hidden": "true"
 		}))), TooltipContent(status)).childNodes]), step < stops.length && StepperSeparator({
-			// tailwind-merge drops `to-ring/80` for a later `to-success`; utils/merge.js
-			// doesn't know the gradient-stop color group, so the example leaves it out.
-			// TODO(merge.js): resolve `to-*` gradient colors like tailwind-merge.
-			class: () => cn("from-ring/80 data-[state=completed]:from-success pointer-events-none absolute start-1.75 top-4.5 m-0 -translate-x-1/2 bg-transparent bg-linear-to-b to-70% mask-[radial-gradient(circle_closest-side,#000_90%,transparent)] mask-size-[0.1875rem_0.3125rem] mask-center group-data-[orientation=vertical]/stepper-nav:h-3.5 group-data-[orientation=vertical]/stepper-nav:w-0.75 rtl:translate-x-1/2", step + 1 < s.current ? "to-success" : "to-ring/80 data-[state=completed]:to-ring")
+			class: () => cn("from-ring/80 to-ring/80 data-[state=completed]:from-success pointer-events-none absolute start-1.75 top-4.5 m-0 -translate-x-1/2 bg-transparent bg-linear-to-b to-70% mask-[radial-gradient(circle_closest-side,#000_90%,transparent)] mask-size-[0.1875rem_0.3125rem] mask-center group-data-[orientation=vertical]/stepper-nav:h-3.5 group-data-[orientation=vertical]/stepper-nav:w-0.75 rtl:translate-x-1/2", step + 1 < s.current ? "to-success" : "data-[state=completed]:to-ring")
 		}));
 	})), Separator({
 		"aria-hidden": "true",
@@ -173,15 +180,5 @@ export default function Pattern() {
 		class: "text-muted-foreground text-sm"
 	}, "All ", stops.length, " stops delivered"))), el("div", {
 		class: "flex justify-start gap-2"
-	}, prevRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => s.current === 1,
-		onclick: () => goTo(s.current - 1)
-	}, "Previous"), nextRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: allDone,
-		onclick: () => goTo(s.current + 1)
-	}, "Next")))));
+	}, prevButton, nextButton))));
 }

@@ -118,6 +118,23 @@ test("a controlled pad follows a [state, key] tuple both ways", () => {
 	pad.root.remove();
 });
 
+test("setApi hands back the API; apiRef stays as an alias", () => {
+	const seen = {};
+	const box = { current: null };
+	const pad = mount({ defaultValue: [STROKE], setApi: (api) => {
+		seen.api = api;
+	}, apiRef: box });
+
+	assert.ok(seen.api === box.current);
+	assert.equal(seen.api.isEmpty, false);
+	seen.api.clear();
+	assert.equal(pad.strokes(), 0);
+	assert.equal(seen.api.canUndo, true);
+	seen.api.undo();
+	assert.equal(pad.strokes(), 1);
+	pad.root.remove();
+});
+
 test("a disabled or read-only pad ignores pointers and leaves the tab order", () => {
 	const disabled = mount({ disabled: true });
 

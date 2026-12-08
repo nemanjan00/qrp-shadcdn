@@ -23,7 +23,7 @@
 
 import { el, state } from "@nemanjan00/qrp";
 import { createContext } from "@nemanjan00/qrp/context";
-import { parseArgs, pick, cn } from "../utils/index.js";
+import { parseArgs, pick, cn, applyProps } from "../utils/index.js";
 import { ChevronDownIcon, MinusIcon, PlusIcon } from "../icons/index.js";
 
 const DEFAULT_INDENT = 20;
@@ -335,17 +335,29 @@ export const Tree = (...args) => {
  */
 export const TreeItem = (...args) => {
 	const { props, children } = parseArgs(args);
-	const [own, rest] = pick(props, ["class", "item", "as", "style"]);
+	const [own, rest] = pick(props, ["class", "item", "as", "asChild", "style"]);
 	const item = own.item;
 	const itemProps = typeof item.getProps === "function" ? item.getProps() : {};
-	const tag = own.as || "button";
-	const node = el(tag, Object.assign(tag === "button" ? { type: "button" } : {}, {
+	// asChild: a single element child becomes the row (Radix Slot), taking the
+	// row's slot, state attributes, props and classes.
+	const only = own.asChild && children.length === 1 && children[0] instanceof Element ? children[0] : null;
+	const tag = only ? null : own.as || "button";
+	const attrs = Object.assign(tag === "button" ? { type: "button" } : {}, {
 		"data-slot": "tree-item",
 		"data-focus": () => String(item.isFocused()),
 		"data-folder": () => String(item.isFolder())
-	}, rest, itemProps, own.style === undefined ? {} : { style: own.style }, {
+	}, rest, itemProps, own.style === undefined || only ? {} : { style: own.style }, {
 		class: cn(ITEM_CLASS, own.class)
-	}), ...children);
+	});
+	const node = only ? applyProps(only, attrs) : el(tag, attrs, ...children);
+
+	if(only && own.style) {
+		if(typeof own.style === "string") {
+			node.style.cssText += own.style;
+		} else {
+			Object.assign(node.style, own.style);
+		}
+	}
 
 	if(typeof item.registerElement === "function") {
 		item.registerElement(node);

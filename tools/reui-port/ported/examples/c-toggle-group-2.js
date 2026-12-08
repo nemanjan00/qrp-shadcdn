@@ -6,8 +6,9 @@ export default function Pattern() {
 	return el("div", {
 		class: "flex items-center justify-center"
 	}, ToggleGroup({
+		type: "single",
 		variant: "outline",
-		defaultValue: ["all"]
+		defaultValue: "all"
 	}, ToggleGroupItem({
 		value: "all",
 		"aria-label": "Toggle all"

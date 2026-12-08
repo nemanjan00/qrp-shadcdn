@@ -80,3 +80,4 @@ export * from "./components/data-table.js";
 export * from "./components/sidebar.js";
 export * from "./components/questionnaire.js";
 export * from "./components/trace.js";
+export * from "./components/file-upload.js";

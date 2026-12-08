@@ -156,6 +156,20 @@ test("multiple mode toggles values in and out", async () => {
 	host.remove();
 });
 
+test("a plain multiple value seeds the state instead of reading as a [state, key] pair", async () => {
+	const seen = [];
+	const host = mount(EmojiPicker({
+		data: DATA, multiple: true, value: ["😀", "🚀"], emojiVersion: 15, recentStorageKey: null, skinToneStorageKey: null,
+		onValueChange: (value) => seen.push(value)
+	}, EmojiPickerPanel()));
+
+	await settle();
+	cells(host)[0].click();
+	await settle();
+	assert.deepEqual(seen, [["🚀"]]);
+	host.remove();
+});
+
 test("a trigger opens the popup content and a pick closes it", async () => {
 	const s = state({ value: null, open: false });
 	const host = mount(EmojiPicker({

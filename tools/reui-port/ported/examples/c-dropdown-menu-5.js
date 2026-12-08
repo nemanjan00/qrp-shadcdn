@@ -6,11 +6,11 @@ export default function Pattern() {
 	return el("div", {
 		class: "flex items-center justify-center"
 	}, DropdownMenu(DropdownMenuTrigger({
-		render: Button({
-			variant: "outline",
-			class: "w-fit"
-		})
-	}, "With Submenu"), DropdownMenuContent({
+		asChild: true
+	}, Button({
+		variant: "outline",
+		class: "w-fit"
+	}, "With Submenu")), DropdownMenuContent({
 		class: "w-40"
 	}, DropdownMenuGroup(DropdownMenuItem("Team"), DropdownMenuSub(DropdownMenuSubTrigger("Invite users"), DropdownMenuPortal(DropdownMenuSubContent({
 		class: "w-32"

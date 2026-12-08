@@ -1,5 +1,5 @@
 // Ported from ReUI's c-date-selector-2 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
-import { el, state, when, effect, untracked } from "@nemanjan00/qrp";
+import { el, state, list, effect, untracked } from "@nemanjan00/qrp";
 import { Button, Popover, PopoverContent, PopoverTrigger, Separator } from "@nemanjan00/qrp-shadcdn";
 import { DateSelector, formatDateValue } from "@nemanjan00/qrp-shadcdn/reui";
 import { Calendar } from "lucide";
@@ -8,11 +8,17 @@ export default function Pattern() {
 	const s = state({
 		value: undefined,
 		open: false,
-		internalValue: undefined
+		internalValue: undefined,
+		// Bumped on every open: the popup's DateSelector is rebuilt per open,
+		// as React remounts the content.
+		session: 0
 	});
 	const displayText = () => (s.value ? formatDateValue(s.value) : "") || "Select a date";
 
 	// useEffect([open, value]): reopening starts from the applied value.
+	// Created before the Popover, so a new session is built before the
+	// popup moves focus into it.
+	let wasOpen = false;
 	effect(() => {
 		const open = s.open;
 		const value = s.value;
@@ -20,6 +26,10 @@ export default function Pattern() {
 			if (open) {
 				s.internalValue = value;
 			}
+			if (open && !wasOpen) {
+				s.session += 1;
+			}
+			wasOpen = open;
 		});
 	});
 
@@ -33,7 +43,9 @@ export default function Pattern() {
 	};
 	return Popover({
 		open: [s, "open"]
-	}, PopoverTrigger(Button({
+	}, PopoverTrigger({
+		"data-slot": "popover-trigger"
+	}, Button({
 		variant: "outline",
 		class: "w-56 justify-start"
 	}, lucideIcon("calendar", Calendar, {}), displayText)), PopoverContent({
@@ -42,8 +54,8 @@ export default function Pattern() {
 		sideOffset: 4
 	}, el("div", {
 		class: "p-3"
-	}, // The popup unmounts when closed: a fresh DateSelector per open.
-	when(() => s.open, () => DateSelector({
+	}, // Kept through the close (focus returns to the trigger from inside it).
+	list(() => [s.session], session => session, () => DateSelector({
 		value: () => s.internalValue,
 		onChange: value => {
 			s.internalValue = value;

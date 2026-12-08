@@ -28,8 +28,9 @@ export default function Pattern() {
 	return el("div", {
 		class: "mx-auto mb-auto w-full max-w-lg"
 	}, Accordion({
-		multiple: false,
-		defaultValue: ["details"],
+		type: "single",
+		collapsible: true,
+		defaultValue: "details",
 		class: "space-y-2 border-none"
 	}, mainItems.map(item => AccordionItem({
 		value: item.value,
@@ -39,8 +40,9 @@ export default function Pattern() {
 	}, item.trigger), AccordionContent({
 		class: "text-muted-foreground h-auto"
 	}, item.isNested ? Accordion({
-		multiple: false,
-		defaultValue: ["sub-item-1"],
+		type: "single",
+		collapsible: true,
+		defaultValue: "sub-item-1",
 		class: "space-y-2 border-none"
 	}, nestedItems.map(subItem => AccordionItem({
 		value: subItem.value,

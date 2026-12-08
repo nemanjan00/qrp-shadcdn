@@ -1765,6 +1765,10 @@ export const ColorPickerInput = (...args) => {
 			commit();
 
 			if(link.ctx()) {
+				/* Radix hands focus back to the popover's trigger on close, not to
+				   the field it was opened from: the layer restores to what had
+				   focus at open, so that is the swatch button. */
+				button.focus({ preventScroll: true });
 				link.ctx().setOpen(true);
 			}
 		}
@@ -2612,7 +2616,7 @@ export const ColorPickerChannelInput = (...args) => {
 };
 
 /* Full height, so the fields read as cells of one control. */
-const divider = () => Separator({ orientation: "vertical", decorative: false, "aria-hidden": "true" });
+const divider = () => Separator({ orientation: "vertical", "aria-hidden": "true" });
 
 /* The inline-start addon insets its button on the left only; this repeats
    the inset on the right. */

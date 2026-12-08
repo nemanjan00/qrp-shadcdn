@@ -1,0 +1,4 @@
+[
+	{ "do": "click", "selector": "button[aria-label*=\"January 22\"]" },
+	{ "do": "click", "selector": "button[aria-label*=\"January 17\"]" }
+]

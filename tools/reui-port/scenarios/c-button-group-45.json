@@ -1,0 +1,4 @@
+[
+	{ "do": "hover", "selector": "button:has-text(\"Staging\")" },
+	{ "do": "click", "selector": "button:has-text(\"Production\")" }
+]

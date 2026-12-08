@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@nemanjan00/qrp-shadcdn/theme.css";
+@import "@fontsource-variable/inter";
+
+/* Tailwind only generates the classes it finds. The components' and blocks'
+   classes live in the npm package (a downloaded template) or, inside the
+   qrp-shadcdn repository, in its source folders; a missing path is skipped. */
+@source "../node_modules/@nemanjan00/qrp-shadcdn";
+@source "../../../components";
+@source "../../../reui";
+@source "../../../utils";
+@source "../../../icons";
+@source "../../../blocks";
+@source "./";
+
+@theme inline {
+	--font-sans: "Inter Variable", sans-serif;
+}
+
+@layer base {
+	html {
+		@apply font-sans;
+	}
+}

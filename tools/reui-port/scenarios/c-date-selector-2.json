@@ -2,13 +2,9 @@
 	{ "do": "click", "selector": "button >> text=Select a date" },
 	{ "do": "hover", "selector": "button[data-day=\"1/22/2026\"]" },
 	{ "do": "click", "selector": "button[data-day=\"1/22/2026\"]" },
-	{ "do": "click", "selector": "button >> text=Apply" },
-	{ "do": "click", "selector": "button >> text=01/22/2026" },
+	{ "do": "click", "selector": "[data-slot=tabs-trigger][aria-label=between]" },
 	{ "do": "click", "selector": "[data-slot=tabs-trigger][aria-label=Quarter]" },
 	{ "do": "click", "selector": "[data-slot=scroll-area] button >> text=Q3 >> nth=2" },
-	{ "do": "click", "selector": "button >> text=Cancel" },
-	{ "do": "click", "selector": "button >> text=01/22/2026" },
 	{ "do": "click", "selector": "[data-slot=tabs-trigger][aria-label=Year]" },
-	{ "do": "click", "selector": "[data-slot=scroll-area] button >> text=2016" },
-	{ "do": "click", "selector": "button >> text=Apply" }
+	{ "do": "press", "key": "Escape" }
 ]

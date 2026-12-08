@@ -25,13 +25,13 @@ export default function Pattern() {
 	}, NavigationMenu(NavigationMenuList(NavigationMenuItem(NavigationMenuTrigger("Components"), NavigationMenuContent(el("ul", {
 		class: "grid w-[400px] gap-2 md:w-[500px] md:grid-cols-2"
 	}, components.map(component => el("li", {}, NavigationMenuLink({
-		render: el("a", {
-			href: component.href
-		}),
+		asChild: true,
 		class: "flex flex-col items-start gap-2 p-3"
+	}, el("a", {
+		href: component.href
 	}, el("div", {
 		class: "text-sm leading-none font-medium"
 	}, component.title), el("p", {
 		class: "text-muted-foreground line-clamp-2 text-sm leading-snug"
-	}, component.description))))))))));
+	}, component.description)))))))))));
 }

@@ -1,0 +1,9 @@
+[
+	{ "do": "click", "selector": "input[role=combobox]" },
+	{ "do": "type", "selector": "input[role=combobox]", "text": "s" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=input-group-addon] button" },
+	{ "do": "click", "selector": "[role=option] >> nth=4" }
+]

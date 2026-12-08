@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "button:text-is('Send Icon')" },
+	{ "do": "click", "selector": "button:text-is('Download Icon')" },
+	{ "do": "click", "selector": "button:text-is('Bookmark Icon')" }
+]

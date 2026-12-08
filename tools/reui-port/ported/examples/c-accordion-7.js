@@ -3,11 +3,11 @@
 import { el } from "@nemanjan00/qrp";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@nemanjan00/qrp-shadcdn";
 import { Badge, Frame, FramePanel } from "@nemanjan00/qrp-shadcdn/reui";
-import { HelpCircle, Lock, Settings } from "lucide";
+import { HelpCircle as LucideHelpCircle, Lock as LucideLock, Settings as LucideSettings } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const items = [{
 	value: "account",
-	icon: lucideIcon("settings", Settings, {
+	icon: lucideIcon("settings", LucideSettings, {
 		class: "text-muted-foreground size-4"
 	}),
 	trigger: "Account Settings",
@@ -15,14 +15,14 @@ const items = [{
 	content: "Manage your account preferences, security settings, and personal information. You can also configure two-factor authentication here."
 }, {
 	value: "privacy",
-	icon: lucideIcon("lock", Lock, {
+	icon: lucideIcon("lock", LucideLock, {
 		class: "text-muted-foreground size-4"
 	}),
 	trigger: "Privacy & Security",
 	content: "Control who can see your profile and what data we collect. View our latest security audits and transparency reports."
 }, {
 	value: "support",
-	icon: lucideIcon("help-circle", HelpCircle, {
+	icon: lucideIcon("help-circle", LucideHelpCircle, {
 		class: "text-muted-foreground size-4"
 	}),
 	trigger: "Help & Support",
@@ -35,8 +35,9 @@ export default function Pattern() {
 		stacked: true,
 		spacing: "sm"
 	}, items.map(item => FramePanel(Accordion({
-		multiple: false,
-		defaultValue: [items[0].value],
+		type: "single",
+		collapsible: true,
+		defaultValue: items[0].value,
 		class: "border-none"
 	}, AccordionItem({
 		value: item.value,

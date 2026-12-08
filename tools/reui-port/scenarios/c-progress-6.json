@@ -1,0 +1,5 @@
+[
+	{ "do": "press", "selector": "[role=slider]", "key": "ArrowRight" },
+	{ "do": "press", "key": "End" },
+	{ "do": "press", "key": "Home" }
+]

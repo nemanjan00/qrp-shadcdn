@@ -3,7 +3,7 @@
 import { el } from "@nemanjan00/qrp";
 import { Button, Card, CardContent } from "@nemanjan00/qrp-shadcdn";
 import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
-import { ArrowRight, Bell } from "lucide";
+import { ArrowRight as LucideArrowRight, Bell as LucideBell } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {
 	return Card({
@@ -22,13 +22,13 @@ export default function Pattern() {
 		class: "flex flex-col items-center gap-4 p-6 pt-0"
 	}, Badge({
 		variant: "outline"
-	}, lucideIcon("bell", Bell, {
+	}, lucideIcon("bell", LucideBell, {
 		"aria-hidden": "true"
 	}), "Trending"), el("p", {
 		class: "text-foreground text-center text-sm"
 	}, "Making your design process faster and easier. Design tools for your team."), Button({
 		class: "w-fit"
-	}, "Get Started", lucideIcon("arrow-right", ArrowRight, {
+	}, "Get Started", lucideIcon("arrow-right", LucideArrowRight, {
 		"aria-hidden": "true"
 	})))));
 }

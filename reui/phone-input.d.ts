@@ -7,7 +7,11 @@ export type PhoneInputVariant = "sm" | "default" | "lg";
 export interface PhoneInputProps {
 	/** E.164 value (`"+12125551234"`): plain, thunk, or a `[state, key]` tuple (written on change). */
 	value?: Controllable<string | undefined>;
+	/** Initial E.164 value when uncontrolled. */
+	defaultValue?: string;
 	/** Called with the E.164 value, or "" when empty. */
+	onValueChange?: (value: string) => void;
+	/** Alias of `onValueChange` (react-phone-number-input's name). */
 	onChange?: (value: string) => void;
 	/** Two-letter country code selected when the value doesn't say. */
 	defaultCountry?: string;

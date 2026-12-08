@@ -4,7 +4,7 @@
  * https://ui.shadcn.com/docs/components/item
  */
 
-import { part, parseArgs, cn, variants, watchTree } from "../utils/index.js";
+import { part, parseArgs, pick, applyProps, cn, variants, watchTree } from "../utils/index.js";
 import { Separator } from "./separator.js";
 
 // shadcn's base has `border-transparent`, which its outline variant overrides
@@ -78,11 +78,28 @@ export const ItemSeparator = (...args) => {
 	return Separator(Object.assign({}, props, { "data-slot": "item-separator", orientation: "horizontal", class: cn("my-0", props.class) }));
 };
 
-/** `Item({ variant: "default" | "outline" | "muted", size: "default" | "sm", as })`. */
-export const Item = part("div", "item", itemVariants, {
-	own: ["variant", "size"],
-	data: (own) => ({ "data-variant": own.variant || "default", "data-size": own.size || "default" })
-});
+const itemData = (own) => ({ "data-variant": own.variant || "default", "data-size": own.size || "default" });
+const ItemBase = part("div", "item", itemVariants, { own: ["variant", "size"], data: itemData });
+
+/**
+ * `Item({ variant: "default" | "outline" | "muted", size: "default" | "sm", as })`.
+ * `asChild: true` makes a single element child the row (shadcn's asChild): it
+ * takes the item's slot, data attributes, classes and props, e.g.
+ * `Item({ asChild: true }, el("a", { href: "#" }, …))`.
+ */
+export const Item = (...args) => {
+	const { props, children } = parseArgs(args);
+	const [own, rest] = pick(props, ["asChild"]);
+	const only = own.asChild && children.length === 1 && children[0] instanceof Element ? children[0] : null;
+
+	if(!only) {
+		return ItemBase(rest, ...children);
+	}
+
+	const [style, others] = pick(rest, ["variant", "size", "class", "as"]);
+
+	return applyProps(only, Object.assign({}, others, { "data-slot": "item" }, itemData(style), { class: itemVariants(style) }));
+};
 
 /** `ItemMedia({ variant: "default" | "icon" | "image" }, …)`. */
 export const ItemMedia = part("div", "item-media", itemMediaVariants, {

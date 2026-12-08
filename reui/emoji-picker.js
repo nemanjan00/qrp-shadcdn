@@ -19,7 +19,7 @@
 
 import { el, state, effect, untracked, scoped, onDispose, onChange, list, when, batch } from "@nemanjan00/qrp";
 import { createContext } from "@nemanjan00/qrp/context";
-import { parseArgs, pick, cn, read, uid, applyProps, fragmentOf } from "../utils/index.js";
+import { parseArgs, pick, cn, read, uid, applyProps, fragmentOf, controllable } from "../utils/index.js";
 import { PopoverContent } from "../components/popover.js";
 import { popupRoot } from "../utils/popup.js";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel } from "../components/dropdown-menu.js";
@@ -845,7 +845,7 @@ const INPUT_GROUP_BUTTON_ICON_XS = "flex items-center gap-2 text-sm shadow-none 
 const TABS_CLASS = "group/tabs flex gap-2 data-horizontal:flex-col";
 const TABS_LIST_CLASS = "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-9 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none gap-1 bg-transparent";
 const TABS_TRIGGER_CLASS = [
-	"relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+	"relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 	"group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
 	"data-active:bg-background data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground",
 	"after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100"
@@ -939,13 +939,13 @@ const toValues = (value) => {
 
 const isTuple = (source) => Array.isArray(source) && source.length === 2 && typeof source[1] === "string" && source[0] && typeof source[0] === "object";
 
-/* A controlled prop: a thunk, a `[state, "key"]` pair, or a plain value. */
-const readControl = (source) => (isTuple(source) ? source[0][source[1]] : read(source));
+/* controllable() for a controlled prop: `[state, "key"]` binds, a thunk
+   drives, and a plain value (null and arrays such as ["😀", "🎉"] included)
+   is held, as React's `value={null}` is; undefined is uncontrolled. */
+const controlOf = (source, fallback, onChange) => {
+	const plain = source !== undefined && typeof source !== "function" && !isTuple(source);
 
-const writeControl = (source, value) => {
-	if(isTuple(source)) {
-		source[0][source[1]] = value;
-	}
+	return controllable(plain ? () => source : source, fallback, onChange);
 };
 
 const normalizeCustom = (emoji) => ({
@@ -995,9 +995,6 @@ const createPicker = (own) => {
 	const listId = `${id}-list`;
 	const size = () => SIZES[prop("size", "default")] || SIZES.default;
 	const ui = state({
-		uncontrolled: toValues(own.defaultValue),
-		open: Boolean(own.defaultOpen),
-		query: "",
 		active: null,
 		focused: false,
 		activeSection: null,
@@ -1031,8 +1028,13 @@ const createPicker = (own) => {
 	picker.labels = () => picker.i18n().labels;
 	picker.functions = () => picker.i18n().functions;
 
-	/* Values. A plain `value` (null included) is controlled, as in React. */
-	picker.values = () => (own.value === undefined ? ui.uncontrolled : toValues(readControl(own.value)));
+	/* Values, open state and query: controlOf() (a plain value is held,
+	   `[state, "key"]` binds, a thunk drives). */
+	const valueControl = controlOf(own.value, multiple ? toValues(own.defaultValue) : (own.defaultValue || null), own.onValueChange);
+	const openControl = controlOf(own.open, Boolean(own.defaultOpen), own.onOpenChange);
+	const queryControl = controlOf(own.query, "", own.onQueryChange);
+
+	picker.values = () => toValues(valueControl.get());
 	picker.valueMode = () => own.value !== undefined || own.defaultValue !== undefined || multiple || Boolean(own.name);
 	picker.commitValues = (next) => {
 		const current = untracked(picker.values);
@@ -1041,19 +1043,11 @@ const createPicker = (own) => {
 			return;
 		}
 
-		if(own.value === undefined) {
-			ui.uncontrolled = next;
-		} else {
-			writeControl(own.value, multiple ? next : (next[0] || null));
-		}
-
-		if(own.onValueChange) {
-			own.onValueChange(multiple ? next : (next[0] || null));
-		}
+		valueControl.set(multiple ? next : (next[0] || null));
 	};
 
 	/* Open state. */
-	picker.isOpen = () => Boolean(own.open === undefined ? ui.open : readControl(own.open));
+	picker.isOpen = () => Boolean(openControl.get());
 	picker.setOpen = (next) => {
 		if(next && untracked(picker.disabled)) {
 			return;
@@ -1063,30 +1057,13 @@ const createPicker = (own) => {
 			return;
 		}
 
-		if(own.open === undefined) {
-			ui.open = Boolean(next);
-		} else {
-			writeControl(own.open, Boolean(next));
-		}
-
-		if(own.onOpenChange) {
-			own.onOpenChange(Boolean(next));
-		}
+		openControl.set(Boolean(next));
 	};
 
 	/* Query. */
-	picker.query = () => (own.query === undefined ? ui.query : (readControl(own.query) || ""));
+	picker.query = () => queryControl.get() || "";
 	picker.setQuery = (next) => batch(() => {
-		if(own.query === undefined) {
-			ui.query = next;
-		} else {
-			writeControl(own.query, next);
-		}
-
-		if(own.onQueryChange) {
-			own.onQueryChange(next);
-		}
-
+		queryControl.set(next);
 		ui.active = null;
 		ui.announcement = "";
 	});
@@ -1153,13 +1130,14 @@ const createPicker = (own) => {
 
 	picker.findByValue = (value) => byValue().get(bare(value));
 
-	/* Recent. */
+	/* Recent. A bound or driven list; otherwise localStorage or memory. */
+	const recentControl = own.recent === undefined ? null : controlOf(own.recent, [], null);
 	const recentStorageKey = () => (own.recentStorageKey === undefined ? "reui-emoji-picker-recent" : own.recentStorageKey);
 	const storedRecent = memo(() => [own.recent === undefined ? readStored(recentStorageKey()) : null], parseRecent);
 
 	picker.recentEntries = () => {
 		if(own.recent !== undefined) {
-			return readControl(own.recent) || [];
+			return recentControl.get() || [];
 		}
 
 		if(recentStorageKey()) {
@@ -1182,12 +1160,13 @@ const createPicker = (own) => {
 		return ordered.flatMap((entry) => (ids.has(entry.id) ? [ids.get(entry.id)] : [])).slice(0, limit);
 	});
 
-	/* Skin tone. */
+	/* Skin tone. A bound or driven tone; otherwise localStorage or memory. */
+	const toneControl = own.skinTone === undefined ? null : controlOf(own.skinTone, 0, null);
 	const skinToneStorageKey = () => (own.skinToneStorageKey === undefined ? "reui-emoji-picker-skin-tone" : own.skinToneStorageKey);
 
 	picker.skinTone = () => {
 		if(own.skinTone !== undefined) {
-			return readControl(own.skinTone) || 0;
+			return toneControl.get() || 0;
 		}
 
 		if(skinToneStorageKey()) {
@@ -1206,7 +1185,7 @@ const createPicker = (own) => {
 				ui.memoryTone = tone;
 			}
 		} else {
-			writeControl(own.skinTone, tone);
+			toneControl.set(tone);
 		}
 
 		if(own.onSkinToneChange) {
@@ -1331,7 +1310,7 @@ const createPicker = (own) => {
 				ui.memoryRecent = next;
 			}
 		} else {
-			writeControl(own.recent, next);
+			recentControl.set(next);
 		}
 
 		if(own.onRecentChange) {
@@ -1515,7 +1494,10 @@ const createPicker = (own) => {
 
 	/* Every open and close starts the grid over: no stale search, no stale highlight. */
 	onChange(picker.isOpen, () => batch(() => {
-		ui.query = "";
+		if(own.query === undefined) {
+			queryControl.set("");
+		}
+
 		ui.active = null;
 		ui.focused = false;
 		ui.jump = null;
@@ -2216,17 +2198,14 @@ const makeSkinTone = (known, args) => {
 	const [own, rest] = pick(props, ["class", "variant", "size"]);
 	const trigger = el("button", { type: "button", "data-slot": "emoji-picker-skin-tone", id: uid("emoji-picker-tone") });
 	const menu = state({ open: false });
-	/* Base UI sizes a menu to its trigger (`w-(--anchor-width)`), floored by min-w-40. */
-	const content = DropdownMenuContent({ align: "end", class: "w-(--qrp-anchor-width) min-w-40" });
+	const content = DropdownMenuContent({ align: "end", class: "min-w-40" });
 	const fragment = DropdownMenu({ open: [menu, "open"] }, DropdownMenuTrigger(trigger), content);
 
-	/* qrp's menu writes the orientation Base UI leaves implicit; the menu is named by its trigger. */
-	content.removeAttribute("aria-orientation");
+	/* The menu is named by its trigger. */
 	content.setAttribute("aria-labelledby", trigger.id);
 
 	whenPicker(trigger, (picker) => {
 		const labels = () => picker.labels();
-		const labelId = uid("emoji-picker-tone-label");
 
 		applyProps(trigger, Object.assign({
 			disabled: () => picker.disabled(),
@@ -2258,13 +2237,13 @@ const makeSkinTone = (known, args) => {
 				onSelect: () => picker.setSkinTone(tone)
 			},
 			el("span", { "data-slot": "dropdown-menu-radio-item-indicator", class: "pointer-events-none absolute right-2 flex items-center justify-center" },
-				when(checked, () => el("span", { "aria-hidden": "true", "data-state": "checked" }, CheckIcon()))),
+				when(checked, () => el("span", { "data-state": "checked" }, CheckIcon()))),
 			toneGlyph(tone),
 			() => labels().skinTones[tone]);
 		};
 
-		appendTo(content, [el("div", { role: "group", "data-slot": "dropdown-menu-group", "aria-labelledby": labelId },
-			DropdownMenuLabel({ id: labelId, "aria-hidden": "true", class: "px-2 py-1.5 text-xs font-medium text-muted-foreground data-inset:pl-8" }, () => labels().skinTone),
+		appendTo(content, [el("div", { role: "group", "data-slot": "dropdown-menu-group" },
+			DropdownMenuLabel({ class: "px-2 py-1.5 text-xs font-medium text-muted-foreground data-inset:pl-8" }, () => labels().skinTone),
 			el("div", { role: "group", "data-slot": "dropdown-menu-radio-group" }, ...TONES.map(item)))]);
 	}, known);
 
@@ -2306,23 +2285,17 @@ const makeCategories = (known, args) => {
 
 			return ui.activeSection || (all[0] ? all[0].id : "");
 		};
-		/* The roving tab stop follows the current tab while focus is elsewhere,
-		   and the last tab focused or clicked; a search (no current tab) leaves
-		   it where it was. */
-		onChange(current, (next) => {
-			if(next && !node.contains(document.activeElement) && untracked(tabs).some((tab) => tab.id === next)) {
-				ui.tabHighlight = next;
-			}
-		});
-
+		/* The roving tab stop (Radix RovingFocusGroup, as Tabs hands it out):
+		   the current tab; with none (a search), the tab focused last, else the
+		   first. */
 		const stop = () => {
 			const ids = tabs().map((tab) => tab.id);
 
-			if(ui.tabHighlight && ids.includes(ui.tabHighlight)) {
-				return ui.tabHighlight;
+			if(ids.includes(current())) {
+				return current();
 			}
 
-			return ids.includes(current()) ? current() : ids[0];
+			return ui.tabHighlight && ids.includes(ui.tabHighlight) ? ui.tabHighlight : ids[0];
 		};
 		const ids = new Map();
 		const tabId = (key) => {
@@ -2346,13 +2319,14 @@ const makeCategories = (known, args) => {
 				"aria-label": () => (tab() ? tab().label : null),
 				title: () => (tab() ? tab().label : null),
 				"aria-selected": () => String(selected()),
-				"aria-disabled": () => String(disabled()),
+				// Radix Tabs: a native disabled plus data-disabled, and data-state.
+				disabled: () => disabled(),
 				"data-disabled": () => (disabled() ? "" : null),
+				"data-state": () => (selected() ? "active" : "inactive"),
 				tabindex: () => (stop() === key ? "0" : "-1"),
 				"data-orientation": "horizontal",
 				"data-slot": "emoji-picker-category",
 				"data-category": key,
-				"data-active": () => (selected() ? "" : null),
 				class: cn(TABS_TRIGGER_CLASS, TAB_CLASS),
 				onfocus: () => {
 					ui.tabHighlight = key;
@@ -2382,7 +2356,7 @@ const makeCategories = (known, args) => {
 		}, list(() => tabs().map((tab) => tab.id), (key) => key, trigger));
 
 		tablist.addEventListener("keydown", (event) => {
-			const buttons = [...tablist.querySelectorAll("[role=tab]")].filter((button) => button.getAttribute("aria-disabled") !== "true");
+			const buttons = [...tablist.querySelectorAll("[role=tab]")].filter((button) => !button.disabled);
 			const index = buttons.indexOf(document.activeElement);
 
 			if(index < 0 || !buttons.length) {

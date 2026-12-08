@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "button:has-text(\"Dashboard\")" },
+	{ "do": "click", "selector": "button:has-text(\"Analytics\")" },
+	{ "do": "click", "selector": "text=Historical" },
+	{ "do": "click", "selector": "button:has-text(\"Team\")" }
+]

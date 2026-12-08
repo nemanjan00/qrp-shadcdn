@@ -1,0 +1,10 @@
+[
+	{
+		"do": "click",
+		"selector": "[data-slot=popover-trigger] >> nth=0"
+	},
+	{
+		"do": "click",
+		"selector": "[data-day] >> nth=12"
+	}
+]

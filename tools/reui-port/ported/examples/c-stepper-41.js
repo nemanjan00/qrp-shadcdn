@@ -1,13 +1,10 @@
 // Ported from ReUI's c-stepper-41 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
-import { el, state } from "@nemanjan00/qrp";
-import { Button, Separator } from "@nemanjan00/qrp-shadcdn";
+import { el, state, when } from "@nemanjan00/qrp";
+import { Button, Separator, uid } from "@nemanjan00/qrp-shadcdn";
 import { Frame, FramePanel, Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
 import { Check, CircleDashed } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 
-// React's useId: an id unique to each rendered instance.
-let ids = 0;
-const useId = () => `c-stepper-41-${++ids}`;
 const steps = [{
 	title: "Resolution",
 	detail: "Weighing a rollback against a hotfix."
@@ -78,13 +75,11 @@ const indicators = {
 export default function Pattern() {
 	// The primitive derives tab ids from the step number alone and points
 	// aria-controls at a panel nothing renders, so both are scoped here.
-	const id = useId();
+	const id = uid("c-stepper-41");
 	const panelId = `${id}-panel`;
 	const s = state({
 		current: 3
 	});
-	const prevRef = { current: null };
-	const nextRef = { current: null };
 	// One past the last step marks every step complete. No tab is selected
 	// then, so the last one keeps the tablist's tab stop.
 	const allDone = () => s.current > steps.length;
@@ -92,9 +87,21 @@ export default function Pattern() {
 		s.current = step;
 		// The pressed button disables itself at either end, so focus moves to
 		// its partner.
-		if (step === 1) nextRef.current?.focus();
-		if (step > steps.length) prevRef.current?.focus();
+		if (step === 1) nextButton.focus();
+		if (step > steps.length) prevButton.focus();
 	}
+	const prevButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => s.current === 1,
+		onclick: () => goTo(s.current - 1)
+	}, "Previous");
+	const nextButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: allDone,
+		onclick: () => goTo(s.current + 1)
+	}, "Next");
 	return Stepper({
 		value: () => s.current,
 		onValueChange: value => {
@@ -133,10 +140,10 @@ export default function Pattern() {
 			class: "data-[state=inactive]:text-muted-foreground min-w-0 flex-1 truncate leading-5 data-[state=active]:text-blue-500"
 		}, item.title), el("span", {
 			class: "sr-only"
-		}, ", ", status), () => step === s.current && el("span", {
+		}, ", ", status), when(() => step === s.current, () => el("span", {
 			"aria-hidden": "true",
 			class: "pointer-events-none absolute start-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-e-full bg-blue-500"
-		})));
+		}))));
 	}))), Separator({
 		"aria-hidden": "true",
 		class: "@md:hidden"
@@ -168,15 +175,5 @@ export default function Pattern() {
 		class: "text-muted-foreground text-sm text-pretty"
 	}, "The incident is approved, summarized and closed.")))), el("div", {
 		class: "flex justify-start gap-2"
-	}, prevRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => s.current === 1,
-		onclick: () => goTo(s.current - 1)
-	}, "Previous"), nextRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: allDone,
-		onclick: () => goTo(s.current + 1)
-	}, "Next")))));
+	}, prevButton, nextButton))));
 }

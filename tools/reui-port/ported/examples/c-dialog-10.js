@@ -6,10 +6,10 @@ export default function Pattern() {
 	return el("div", {
 		class: "flex items-center justify-center"
 	}, Dialog(DialogTrigger({
-		render: Button({
-			variant: "outline"
-		})
-	}, "Session Expired"), DialogContent({
+		asChild: true
+	}, Button({
+		variant: "outline"
+	}, "Session Expired")), DialogContent({
 		showCloseButton: false
 	}, DialogHeader(DialogTitle("Session Expired"), DialogDescription("Your session has timed out due to inactivity. Please sign in again to continue where you left off.")), DialogFooter(Button({
 		class: "w-full"

@@ -1,5 +1,5 @@
 // Ported from ReUI's c-signature-pad-6 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
-import { el, state } from "@nemanjan00/qrp";
+import { el, state, when } from "@nemanjan00/qrp";
 import { uid, Button, Field, FieldLabel, Input, Tabs, TabsContent, TabsList, TabsTrigger } from "@nemanjan00/qrp-shadcdn";
 import { Badge, SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadControls, SignaturePadGuide, SignaturePadPlaceholder } from "@nemanjan00/qrp-shadcdn/reui";
 export default function Pattern() {
@@ -64,7 +64,7 @@ export default function Pattern() {
 		onclick: () => s.adopted = s.mode
 	}, "Adopt and sign"), el("div", {
 		role: "status"
-	}, () => s.adopted && Badge({
+	}, when(() => s.adopted, () => Badge({
 		variant: "success-light"
-	}, () => s.adopted === "draw" ? "Drawn" : "Typed", " signature adopted"))));
+	}, () => s.adopted === "draw" ? "Drawn" : "Typed", " signature adopted")))));
 }

@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "[data-slot=select-trigger]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "[data-slot=select-trigger]" },
+	{ "do": "click", "selector": "[role=option] >> text=Grapes" }
+]

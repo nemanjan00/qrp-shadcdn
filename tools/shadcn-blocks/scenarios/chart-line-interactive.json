@@ -1,0 +1,6 @@
+[
+	{
+		"do": "click",
+		"selector": "[data-slot=card-header] button >> nth=1"
+	}
+]

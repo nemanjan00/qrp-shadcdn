@@ -14,7 +14,7 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGro
 import { Popover, PopoverTrigger, PopoverContent } from "../components/popover.js";
 import { Calendar } from "../components/calendar.js";
 import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon, CalendarIcon } from "../icons/index.js";
-import { ganttPart, ganttLazy, memo, dynamic } from "./gantt.core.js";
+import { ganttPart, ganttLazy, memo, dynamic, pressClosedTooltip } from "./gantt.core.js";
 import { getGanttDateRange, toZoned, getRangeKey } from "./gantt.lib.js";
 
 export const GANTT_SCALES = ["day", "week", "month", "quarter", "year"];
@@ -79,29 +79,7 @@ const navTooltip = (content, button) => {
 
 	button.id = button.id || uid("gantt-nav");
 
-	// Base UI closes the tooltip on a press and keeps it shut until the
-	// pointer leaves; the stock Tooltip would reopen on the pending hover.
-	const ui = state({ open: false, pressed: false });
-
-	button.addEventListener("pointerdown", () => {
-		ui.open = false;
-		ui.pressed = true;
-	}, true);
-	button.addEventListener("pointerleave", () => {
-		ui.pressed = false;
-	});
-
-	return Tooltip({
-		delayDuration: NAV_TOOLTIP_DELAY,
-		open: () => ui.open,
-		onOpenChange: (next) => {
-			if(next && ui.pressed) {
-				return;
-			}
-
-			ui.open = next;
-		}
-	}, TooltipTrigger(button), TooltipContent({ side: "bottom" }, content));
+	return pressClosedTooltip(button, content, { delayDuration: NAV_TOOLTIP_DELAY, side: "bottom" });
 };
 
 const NAV_OWN = ["class", "tooltip"];
@@ -191,6 +169,7 @@ export const GanttScaleSwitcher = (...args) => {
 		const labels = () => gantt.settings().i18n.labels;
 		const nav = navButton(gantt);
 		const ui = state({ open: false, tip: false, hovering: false });
+		const hover = { moved: false };
 		const scale = () => gantt.getState().scale;
 		const button = Button(Object.assign({
 			variant: nav.variant,
@@ -199,10 +178,20 @@ export const GanttScaleSwitcher = (...args) => {
 			"data-slot": "gantt-scale-switcher",
 			"aria-label": () => labels().selectView,
 			class: cn("gap-1", own.class),
-			onpointerenter: () => {
-				ui.hovering = true;
+			// Radix's hover open is the first pointer MOVE over the trigger, and a
+			// press spends it until the pointer leaves: focus returning on menu
+			// close (Escape) with the cursor still resting there opens nothing.
+			onpointermove: () => {
+				if(!hover.moved) {
+					hover.moved = true;
+					ui.hovering = true;
+				}
+			},
+			onpointerdown: () => {
+				ui.hovering = false;
 			},
 			onpointerleave: () => {
+				hover.moved = false;
 				ui.hovering = false;
 			}
 		}, rest), ...(children.length ? children : [
@@ -231,15 +220,11 @@ export const GanttScaleSwitcher = (...args) => {
 			gantt.api.setScale(next);
 		};
 
-		// Base UI's Menu wires its own a11y: the popup is labelled by the
-		// trigger, the group by its (aria-hidden) label, every item has an id
-		// and there is no aria-orientation. Mirror that here.
-		const labelId = uid("gantt-scale-label");
-		const content = DropdownMenuContent({ align: "start", class: "min-w-36", "aria-labelledby": button.id },
-			DropdownMenuGroup({ "aria-labelledby": labelId },
-				DropdownMenuLabel({ id: labelId, "aria-hidden": "true", class: "text-muted-foreground font-normal" }, () => labels().selectView),
+		const content = DropdownMenuContent({ align: "start", class: "min-w-36" },
+			// The label stays inside the group, associated with its items.
+			DropdownMenuGroup(
+				DropdownMenuLabel({ class: "text-muted-foreground font-normal" }, () => labels().selectView),
 				...scales.map((value) => DropdownMenuItem({
-					id: uid("gantt-scale-item"),
 					"data-active": () => (scale() === value ? "true" : null),
 					onSelect: () => selectScale(value)
 				}, () => labels().scales[value]))
@@ -254,8 +239,6 @@ export const GanttScaleSwitcher = (...args) => {
 				}
 			}
 		}, DropdownMenuTrigger(button), content);
-
-		content.removeAttribute("aria-orientation");
 
 		return menu;
 	});

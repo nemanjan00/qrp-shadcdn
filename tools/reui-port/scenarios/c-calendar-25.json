@@ -1,0 +1,3 @@
+[
+	{ "do": "click", "selector": "[data-slot=popover-trigger]" }
+]

@@ -483,7 +483,7 @@ export const TimePicker = (...args) => {
 	const value = controllable(own.value, initialValue, own.onValueChange);
 	const openState = controllable(own.open, Boolean(own.defaultOpen), own.onOpenChange);
 	const local = state({ draft: null });
-	const boxes = { goal: null, focusTarget: null, columns: null };
+	const boxes = { goal: null, focusTarget: null, columns: null, trigger: null };
 	const flag = (input) => Boolean(read(input));
 
 	const disabled = () => flag(own.disabled);
@@ -513,6 +513,15 @@ export const TimePicker = (...args) => {
 	const setOpen = (next) => {
 		if(next && disabled()) {
 			return;
+		}
+
+		/* Radix's onCloseAutoFocus: a close with focus still in the popover
+		   hands it to the popover trigger, even when the popover was opened
+		   from the text input (Alt+ArrowDown). */
+		const content = !next && boxes.columns ? boxes.columns.closest("[data-slot=popover-content]") : null;
+
+		if(content && boxes.trigger && content.contains(content.ownerDocument.activeElement)) {
+			boxes.trigger.focus({ preventScroll: true });
 		}
 
 		openState.set(next);
@@ -599,7 +608,10 @@ export const TimePicker = (...args) => {
 		registerColumns: (node) => {
 			boxes.columns = node;
 		},
-		getColumns: () => boxes.columns
+		getColumns: () => boxes.columns,
+		registerTrigger: (node) => {
+			boxes.trigger = node;
+		}
 	};
 
 	tp.api = publicApi(tp);
@@ -744,6 +756,7 @@ export const TimePickerTrigger = (...args) => {
 		}), ...content);
 
 		tp.registerFocusTarget(button);
+		tp.registerTrigger(button);
 
 		return PopoverTrigger(button);
 	});
@@ -916,18 +929,22 @@ export const TimePickerInput = (...args) => {
 
 		tp.registerFocusTarget(input);
 
-		return InputGroup({
-			"data-slot": "time-picker-input",
-			"data-disabled": () => (tp.disabled() ? "" : null),
-			class: own.class
-		}, input, InputGroupAddon({ align: "inline-end" }, PopoverTrigger(InputGroupButton({
+		const trigger = InputGroupButton({
 			size: "icon-xs",
 			disabled: () => tp.disabled(),
 			"aria-label": tp.i18n().labels.openPicker,
 			/* Base UI's popover trigger always carries an id. */
 			id: uid("time-picker-input-trigger"),
 			"data-slot": "time-picker-input-trigger"
-		}, clockIcon()))));
+		}, clockIcon());
+
+		tp.registerTrigger(trigger);
+
+		return InputGroup({
+			"data-slot": "time-picker-input",
+			"data-disabled": () => (tp.disabled() ? "" : null),
+			class: own.class
+		}, input, InputGroupAddon({ align: "inline-end" }, PopoverTrigger(trigger)));
 	});
 };
 

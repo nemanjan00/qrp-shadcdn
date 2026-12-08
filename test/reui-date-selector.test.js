@@ -140,3 +140,30 @@ test("DateSelector: a [state, key] value binds both ways", () => {
 	assert.equal(field(node).value, "Q3 2021", "a state write replaces the selection");
 	document.body.replaceChildren();
 });
+
+test("DateSelector: [state, key], defaultValue and onValueChange next to ReUI's onChange", () => {
+	const s = state({ due: undefined });
+	const bound = DateSelector({ value: [s, "due"] });
+
+	document.body.append(bound);
+	assert.equal(s.due.period, "day", "the mount value is written to the bound key");
+	dayButton(bound, thisMonth(20)).click();
+	assert.equal(s.due.startDate.getDate(), 20);
+	document.body.replaceChildren();
+
+	const seen = [];
+	const old = [];
+	const free = DateSelector({
+		defaultValue: { period: "year", operator: "is", year: 2020 },
+		onValueChange: (value) => seen.push(value),
+		onChange: (value) => old.push(value)
+	});
+
+	document.body.append(free);
+	assert.equal(field(free).value, "2020", "defaultValue seeds the selection");
+	assert.equal(seen.length, 1, "onValueChange once on mount");
+	buttons(free, "2021")[0].click();
+	assert.equal(seen.at(-1).year, 2021);
+	assert.equal(old.length, seen.length, "onChange still called");
+	document.body.replaceChildren();
+});

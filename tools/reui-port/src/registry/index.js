@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const STYLE = "base-vega";
+const STYLE = "radix-vega";
 // Only base-nova's index lists the examples; every name in it resolves for any style.
 const REGISTRY_URL = "https://reui.io/r/base-nova/registry.json";
 const CACHE = join(dirname(fileURLToPath(import.meta.url)), "../../snapshots/registry.json");

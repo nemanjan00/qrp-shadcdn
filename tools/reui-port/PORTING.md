@@ -15,7 +15,7 @@ plus the repo gates from the qrp-shadcdn root: `npm test`, `npm run lint`,
 
 1. **Read the source.** It is in
    `reference/src/components/reui/<name>.tsx` (or a folder). It is ReUI's
-   `base-vega` build, the exact class strings the comparison checks. Find its
+   `radix-vega` build, the exact class strings the comparison checks. Find its
    examples with
    `grep -l 'components/reui/<name>' reference/src/components/examples/*.tsx`.
 2. **Write `reui/<name>.js`** in the package root (the `reui/` folder next to
@@ -29,7 +29,7 @@ plus the repo gates from the qrp-shadcdn root: `npm test`, `npm run lint`,
      and `utils/popup.js`.
    - Dynamic children through `list()` and `when()`.
    - Class strings copied verbatim from the TSX.
-   - **Base UI parts become qrp-shadcdn parts.** A Base UI `Popover`,
+   - **Radix parts become qrp-shadcdn parts.** A Radix `Popover`,
      `Select`, `Menu` and so on map to the existing qrp-shadcdn component of
      the same role. Don't rebuild one inline.
    - **React-only libraries:**

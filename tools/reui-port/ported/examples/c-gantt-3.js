@@ -91,7 +91,7 @@ function buildBars(anchor) {
 }
 export default function Pattern() {
 	const bars = buildBars(new Date());
-	const apiRef = { current: null };
+	const gantt = { api: null };
 	// How many backlog initiatives have been scheduled so far.
 	const s = state({
 		scheduled: 0
@@ -101,7 +101,7 @@ export default function Pattern() {
 	// The "next" one is derived from the live events, not a captured counter,
 	// so it stays correct even if the button is clicked in quick succession.
 	const addInitiative = () => {
-		const api = apiRef.current;
+		const api = gantt.api;
 		if (!api) return;
 		const scheduledIds = new Set(api.getEvents().map(event => event.id));
 		const index = BACKLOG.findIndex(item => !scheduledIds.has(`bar-${item.id}`));
@@ -134,7 +134,9 @@ export default function Pattern() {
 		defaultEvents: bars,
 		resources: RESOURCES,
 		defaultScale: "quarter",
-		apiRef: apiRef,
+		setApi: (api) => {
+			gantt.api = api;
+		},
 		treePanel: {
 			width: 200
 		},

@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "button[aria-label=\"Increase Volume\"]" },
+	{ "do": "click", "selector": "button:has-text(\"55%\")" },
+	{ "do": "click", "selector": "button[aria-label=\"Decrease Volume\"]" }
+]

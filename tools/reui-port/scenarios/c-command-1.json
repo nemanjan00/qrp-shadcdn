@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "[data-slot=command-input]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "type", "selector": "[data-slot=command-input]", "text": "bill" },
+	{ "do": "type", "selector": "[data-slot=command-input]", "text": "zzz" }
+]

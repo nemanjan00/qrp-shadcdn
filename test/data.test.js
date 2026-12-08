@@ -14,7 +14,7 @@ const tick = (ms = 5) => new Promise((resolve) => setTimeout(resolve, ms));
 const day = (root, iso) => root.querySelector(`[data-date="${iso}"]`);
 
 test("Calendar: renders the month grid with weekday headers and today", () => {
-	const cal = Calendar({ defaultMonth: new Date(2025, 5, 1), today: new Date(2025, 5, 12) });
+	const cal = Calendar({ mode: "single", defaultMonth: new Date(2025, 5, 1), today: new Date(2025, 5, 12) });
 
 	assert.equal(cal.dataset.slot, "calendar");
 	assert.equal(cal.querySelectorAll("th").length, 7);
@@ -23,6 +23,35 @@ test("Calendar: renders the month grid with weekday headers and today", () => {
 	assert.equal(day(cal, "2025-06-12").closest("td").dataset.today, "true");
 	assert.equal(day(cal, "2025-07-05").closest("td").dataset.outside, "true", "outside days shown by default");
 	assert.equal(day(cal, "2025-06-12").getAttribute("tabindex"), "0", "today is the tab stop");
+});
+
+test("Calendar: without mode or selection it is a display (react-day-picker's plain cells)", () => {
+	const cal = Calendar({ defaultMonth: new Date(2025, 5, 1), today: new Date(2025, 5, 12) });
+	const cell = cal.querySelector("td[data-today=true]");
+
+	assert.equal(cal.querySelectorAll("td button").length, 0);
+	assert.equal(cell.getAttribute("aria-label").startsWith("Today, "), true);
+});
+
+test("Calendar: labels translate the aria labels (prop over the locale object's)", () => {
+	const cal = Calendar({
+		mode: "single",
+		selected: new Date(2025, 5, 3),
+		defaultMonth: new Date(2025, 5, 1),
+		locale: { code: "es", labels: { labelNav: "Barra de navegación", labelNext: "Ir al mes siguiente" } },
+		labels: {
+			labelNext: (month) => `Siguiente: ${month.getMonth()}`,
+			labelDayButton: (date, modifiers) => `${date.getDate()}${modifiers.selected ? ", seleccionado" : ""}`,
+			labelGrid: () => "junio"
+		}
+	});
+	const [prev, next] = cal.querySelectorAll("nav button");
+
+	assert.equal(cal.querySelector("nav").getAttribute("aria-label"), "Barra de navegación");
+	assert.equal(next.getAttribute("aria-label"), "Siguiente: 6");
+	assert.equal(prev.getAttribute("aria-label"), "Go to the Previous Month", "unset labels keep the English default");
+	assert.equal(day(cal, "2025-06-03").getAttribute("aria-label"), "3, seleccionado");
+	assert.equal(cal.querySelector("table").getAttribute("aria-label"), "junio");
 });
 
 test("Calendar: single selection binds to [state, key] and toggles off", () => {
@@ -51,6 +80,29 @@ test("Calendar: range selection marks start, middle and end", () => {
 	assert.equal(day(cal, "2025-06-21").dataset.rangeMiddle, "false");
 });
 
+test("Calendar: range clicks follow react-day-picker (first click is a one-day range, min and max restart)", () => {
+	const s = state({ range: undefined });
+	const cal = Calendar({ mode: "range", selected: [s, "range"], defaultMonth: new Date(2025, 5, 1) });
+
+	day(cal, "2025-06-10").click();
+	assert.equal(s.range.to.getDate(), 10, "the first click selects one day");
+	day(cal, "2025-06-14").click();
+	day(cal, "2025-06-12").click();
+	assert.deepEqual([s.range.from.getDate(), s.range.to.getDate()], [10, 12], "a click inside a complete range moves its end");
+	day(cal, "2025-06-05").click();
+	assert.deepEqual([s.range.from.getDate(), s.range.to.getDate()], [5, 12], "a click before it moves its start");
+
+	const bounded = state({ range: undefined });
+	const limited = Calendar({ mode: "range", min: 2, max: 5, selected: [bounded, "range"], defaultMonth: new Date(2025, 5, 1) });
+
+	day(limited, "2025-06-10").click();
+	assert.equal(bounded.range.to, undefined, "with min the end stays open");
+	day(limited, "2025-06-11").click();
+	assert.deepEqual([bounded.range.from.getDate(), bounded.range.to], [11, undefined], "shorter than min restarts");
+	day(limited, "2025-06-20").click();
+	assert.deepEqual([bounded.range.from.getDate(), bounded.range.to], [20, undefined], "longer than max restarts");
+});
+
 test("Calendar: multiple mode, disabled matcher, onSelect", () => {
 	const picked = [];
 	const cal = Calendar({
@@ -68,7 +120,7 @@ test("Calendar: multiple mode, disabled matcher, onSelect", () => {
 });
 
 test("Calendar: navigation, numberOfMonths, dropdown caption, startMonth bound", () => {
-	const cal = Calendar({ defaultMonth: new Date(2025, 0, 1), numberOfMonths: 2, startMonth: new Date(2025, 0, 1) });
+	const cal = Calendar({ mode: "single", defaultMonth: new Date(2025, 0, 1), numberOfMonths: 2, startMonth: new Date(2025, 0, 1) });
 
 	assert.equal(cal.querySelectorAll("table").length, 2);
 
@@ -78,7 +130,7 @@ test("Calendar: navigation, numberOfMonths, dropdown caption, startMonth bound",
 	next.click();
 	assert.ok(day(cal, "2025-03-15"), "now showing February + March");
 
-	const dropdowns = Calendar({ captionLayout: "dropdown", defaultMonth: new Date(2025, 5, 1) });
+	const dropdowns = Calendar({ mode: "single", captionLayout: "dropdown", defaultMonth: new Date(2025, 5, 1) });
 	const selects = dropdowns.querySelectorAll("select");
 
 	assert.equal(selects.length, 2);
@@ -88,7 +140,7 @@ test("Calendar: navigation, numberOfMonths, dropdown caption, startMonth bound",
 });
 
 test("Calendar: arrow keys move focus, crossing into the next month", () => {
-	const cal = Calendar({ defaultMonth: new Date(2025, 5, 1), today: new Date(2025, 5, 30) });
+	const cal = Calendar({ mode: "single", defaultMonth: new Date(2025, 5, 1), today: new Date(2025, 5, 30) });
 
 	document.body.append(cal);
 	day(cal, "2025-06-30").focus();
@@ -190,7 +242,7 @@ test("Carousel: structure, orientation classes, api", () => {
 		CarouselPrevious(), CarouselNext());
 
 	assert.equal(carousel.getAttribute("aria-roledescription"), "carousel");
-	assert.ok(carousel.querySelector("[data-slot=carousel-track]").className.includes("-ml-4"));
+	assert.ok(carousel.querySelector("[data-qs-role=carousel-track]").className.includes("-ml-4"));
 
 	const item = carousel.querySelector("[data-slot=carousel-item]");
 
@@ -203,7 +255,7 @@ test("Carousel: structure, orientation classes, api", () => {
 
 	const vertical = Carousel({ orientation: "vertical" }, CarouselContent(CarouselItem("x")));
 
-	assert.ok(vertical.querySelector("[data-slot=carousel-track]").className.includes("flex-col"));
+	assert.ok(vertical.querySelector("[data-qs-role=carousel-track]").className.includes("flex-col"));
 });
 
 const CONFIG = {
@@ -277,12 +329,12 @@ test("Chart tooltip and legend use the config labels", () => {
 			ChartLegend({ content: ChartLegendContent() }),
 			Line({ dataKey: "desktop" }), Line({ dataKey: "mobile" })));
 	const svg = container.querySelector("svg");
-	const legend = container.querySelector("[data-slot=chart-legend-content]");
+	const legend = container.querySelector("[data-qs-role=chart-legend-content]");
 
 	assert.deepEqual([...legend.children].map((item) => item.textContent), ["Desktop", "Mobile"]);
 	svg.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
 
-	const tip = container.querySelector("[data-slot=chart-tooltip-content]");
+	const tip = container.querySelector("[data-qs-role=chart-tooltip-content]");
 
 	assert.ok(tip, "keyboard focus shows the tooltip");
 	assert.ok(tip.textContent.includes("January"));
@@ -290,7 +342,7 @@ test("Chart tooltip and legend use the config labels", () => {
 	assert.ok(tip.textContent.includes("186"));
 	assert.equal(container.querySelectorAll("[data-slot=chart-active-dots] circle").length, 2);
 	svg.dispatchEvent(new Event("pointerleave"));
-	assert.equal(container.querySelector("[data-slot=chart-tooltip-content]"), null);
+	assert.equal(container.querySelector("[data-qs-role=chart-tooltip-content]"), null);
 });
 
 test("ChartSparkline wraps qrp spark", () => {
@@ -322,6 +374,27 @@ test("a11y: chart surface is named from the config labels; caller label wins", a
 	const named = C({ config }, B({ data: rows, "aria-label": "Visitors" }, R({ dataKey: "desktop" })));
 
 	await new Promise((resolve) => setTimeout(resolve, 5));
-	assert.equal(chart.querySelector("[data-slot=chart-surface]").getAttribute("aria-label"), "Bar chart: Desktop, Mobile");
-	assert.equal(named.querySelector("[data-slot=chart-surface]").getAttribute("aria-label"), "Visitors");
+	assert.equal(chart.querySelector("svg.recharts-surface").getAttribute("aria-label"), "Bar chart: Desktop, Mobile");
+	assert.equal(named.querySelector("svg.recharts-surface").getAttribute("aria-label"), "Visitors");
+});
+
+test("Resizable: unit strings, default scaling, inner wrapper, onLayoutChange, cascading resize", () => {
+	const layouts = [];
+	const group = ResizablePanelGroup({ onLayoutChange: (layout) => layouts.push(layout) },
+		ResizablePanel({ id: "a", defaultSize: "20%", class: "p-2" }, "a"),
+		ResizableHandle(),
+		ResizablePanel({ id: "b", defaultSize: "20", minSize: 10 }, "b"),
+		ResizableHandle(),
+		ResizablePanel({ id: "c", defaultSize: 40, minSize: 10 }, "c"));
+	const [a] = group.querySelectorAll("[data-slot=resizable-panel]");
+	const [first] = group.querySelectorAll("[data-slot=resizable-handle]");
+
+	assert.equal(a.className, "", "class goes on the inner wrapper (v4)");
+	assert.equal(a.firstElementChild.className, "p-2");
+	assert.equal(a.firstElementChild.textContent, "a");
+	assert.deepEqual(layouts.at(-1), { a: 25, b: 25, c: 50 }, "80% of defaults scaled to fill");
+	assert.equal(first.getAttribute("aria-valuemax"), "80", "100 minus the minimums after it");
+	first.dispatchEvent(new KeyboardEvent("keydown", { key: "End" }));
+	assert.deepEqual(layouts.at(-1), { a: 80, b: 10, c: 10 }, "pushes past the neighbour");
+	assert.equal(ResizablePanel({ defaultSize: "200px" }).querySelector("div").textContent, "");
 });

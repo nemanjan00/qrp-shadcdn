@@ -65,4 +65,4 @@ export const badgeVariants = variants([
  * @param {("default"|"full")} [props.radius] `full` is a pill
  * @param {string} [props.as] tag to render instead of `span` (ReUI's `render`)
  */
-export const Badge = part("span", "badge", badgeVariants, { own: ["variant", "size", "radius"] });
+export const Badge = part("span", "badge", badgeVariants, { own: ["variant", "size", "radius"], ns: "reui" });

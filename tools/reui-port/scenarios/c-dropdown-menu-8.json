@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "[data-slot=dropdown-menu-trigger]" },
+	{ "do": "hover", "selector": "[data-slot=dropdown-menu-sub-trigger] >> nth=0" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "Escape" }
+]

@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "input[role=combobox]" },
+	{ "do": "click", "selector": "[role=option] >> nth=2" },
+	{ "do": "click", "selector": "button[type=submit]" },
+	{ "do": "press", "key": "Escape" }
+]

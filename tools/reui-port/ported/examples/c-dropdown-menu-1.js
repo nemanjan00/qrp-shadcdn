@@ -6,11 +6,11 @@ export default function Pattern() {
 	return el("div", {
 		class: "flex items-center justify-center"
 	}, DropdownMenu(DropdownMenuTrigger({
-		render: Button({
-			variant: "outline",
-			class: "w-fit"
-		})
-	}, "Open"), DropdownMenuContent(DropdownMenuGroup(DropdownMenuLabel("My Account"), DropdownMenuItem("Profile"), DropdownMenuItem("Billing"), DropdownMenuItem("Settings")), DropdownMenuSeparator(), DropdownMenuGroup(DropdownMenuItem("GitHub"), DropdownMenuItem("Support"), DropdownMenuItem({
+		asChild: true
+	}, Button({
+		variant: "outline",
+		class: "w-fit"
+	}, "Open")), DropdownMenuContent(DropdownMenuGroup(DropdownMenuLabel("My Account"), DropdownMenuItem("Profile"), DropdownMenuItem("Billing"), DropdownMenuItem("Settings")), DropdownMenuSeparator(), DropdownMenuGroup(DropdownMenuItem("GitHub"), DropdownMenuItem("Support"), DropdownMenuItem({
 		disabled: true
 	}, "API")))));
 }

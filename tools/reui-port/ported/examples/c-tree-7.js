@@ -98,16 +98,17 @@ export default function Pattern() {
 		const id = item.getId();
 		const isLeaf = !item.isFolder();
 		return TreeItem({
-			item: item
-		}, TreeItemLabel({
+			item: item,
+			asChild: true
+		}, el("div", {}, TreeItemLabel({
 			class: "not-in-data-[folder=true]:ps-5"
 		}, el("span", {
 			class: "flex items-center gap-2"
 		}, isLeaf && Checkbox({
 			checked: () => s.checked.has(id),
 			onCheckedChange: () => togglePermission(id),
-			class: "size-3.5",
+			class: "size-3.5 shrink-0",
 			onclick: e => e.stopPropagation()
-		}), item.getItemName())));
+		}), item.getItemName()))));
 	})));
 }

@@ -26,22 +26,12 @@ const items = [{
 export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
-	}, Select({
-		items: items,
-		multiple: true,
-		defaultValue: []
-	}, SelectTrigger({
+	}, Select(SelectTrigger({
 		class: "w-full"
-	}, SelectValue(value => {
-		if (value.length === 0) {
-			return "Select fruits";
-		}
-		if (value.length === 1) {
-			return items.find(item => item.value === value[0])?.label;
-		}
-		return `${value.length} fruits selected`;
+	}, SelectValue({
+		placeholder: "Select fruits"
 	})), SelectContent({
-		alignItemWithTrigger: false
+		position: "popper"
 	}, SelectGroup(items.map(item => SelectItem({
 		value: item.value
 	}, item.label))))));

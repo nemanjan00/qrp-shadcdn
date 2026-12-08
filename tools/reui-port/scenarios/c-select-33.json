@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[data-slot=select-trigger]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" }
+]

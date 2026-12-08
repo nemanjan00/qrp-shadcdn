@@ -4,7 +4,7 @@ import { el } from "@nemanjan00/qrp";
 import { Card } from "@nemanjan00/qrp-shadcdn";
 export default function Pattern() {
 	return Card({
-		class: "group/card relative h-96 w-full max-w-xs overflow-hidden border-0 p-0!"
+		class: "group/card relative h-96 w-full max-w-xs overflow-hidden border-0 p-0"
 	}, el("img", {
 		src: "https://picsum.photos/1000/800?grayscale&random=62",
 		alt: "Background",
@@ -16,7 +16,7 @@ export default function Pattern() {
 	}), el("div", {
 		class: "relative flex h-full flex-col justify-end p-6"
 	}, el("h3", {
-		class: "text-xl font-bold text-white"
+		class: "text-2xl font-bold text-white"
 	}, "Image Scale Effect"), el("p", {
 		class: "mt-2 text-sm text-white/90"
 	}, "This card features a smooth image scaling effect and background overlay on hover.")));

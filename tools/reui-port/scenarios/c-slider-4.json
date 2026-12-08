@@ -1,0 +1,7 @@
+[
+	{ "do": "focus", "selector": "[role=slider] >> nth=0" },
+	{ "do": "press", "key": "ArrowUp" },
+	{ "do": "press", "key": "Home" },
+	{ "do": "focus", "selector": "[role=slider] >> nth=2" },
+	{ "do": "press", "key": "ArrowDown" }
+]

@@ -1,5 +1,5 @@
 // Ported from ReUI's c-stepper-26 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
-import { el, state } from "@nemanjan00/qrp";
+import { el, state, when } from "@nemanjan00/qrp";
 import { Button, cn } from "@nemanjan00/qrp-shadcdn";
 import { Stepper, StepperContent, StepperDescription, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
 import { Check } from "lucide";
@@ -60,8 +60,6 @@ export default function Pattern() {
 	const s = state({
 		current: 2
 	});
-	const prevRef = { current: null };
-	const nextRef = { current: null };
 	// One past the last step marks every step complete. No tab is selected
 	// then, so the last one keeps the tablist's tab stop.
 	const allDone = () => s.current > checkpoints.length;
@@ -69,9 +67,21 @@ export default function Pattern() {
 		s.current = step;
 		// The pressed button disables itself at either end, so focus moves to
 		// its partner.
-		if (step === 1) nextRef.current?.focus();
-		if (step > checkpoints.length) prevRef.current?.focus();
+		if (step === 1) nextButton.focus();
+		if (step > checkpoints.length) prevButton.focus();
 	}
+	const prevButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => s.current === 1,
+		onclick: () => goTo(s.current - 1)
+	}, "Previous");
+	const nextButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: allDone,
+		onclick: () => goTo(s.current + 1)
+	}, "Next");
 	return Stepper({
 		value: () => s.current,
 		onValueChange: value => {
@@ -111,11 +121,11 @@ export default function Pattern() {
 			class: "group-data-[state=active]/step:bg-foreground flex-1 rounded-e-full"
 		}))), StepperTitle({
 			class: "mx-1 data-[state=active]:font-semibold @max-lg:sr-only"
-		}, checkpoint.title), () => step < s.current && el("span", {
+		}, checkpoint.title), when(() => step < s.current, () => el("span", {
 			class: "sr-only"
-		}, ", completed"), () => step === s.current && el("span", {
+		}, ", completed")), when(() => step === s.current, () => el("span", {
 			class: "sr-only"
-		}, ", in progress")));
+		}, ", in progress"))));
 	})), el("div", {
 		class: "mt-6 flex flex-col gap-3 text-center"
 	}, StepperPanel(checkpoints.map((checkpoint, index) => StepperContent({
@@ -132,15 +142,5 @@ export default function Pattern() {
 		class: "text-muted-foreground text-sm"
 	}, "Signed for at dock 4 of the Duisburg warehouse."))), el("div", {
 		class: "flex justify-center gap-2"
-	}, prevRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => s.current === 1,
-		onclick: () => goTo(s.current - 1)
-	}, "Previous"), nextRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: allDone,
-		onclick: () => goTo(s.current + 1)
-	}, "Next"))));
+	}, prevButton, nextButton)));
 }

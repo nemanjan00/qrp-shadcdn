@@ -6,10 +6,10 @@ export default function Pattern() {
 	return el("div", {
 		class: "flex w-full items-center justify-center p-12"
 	}, el("div", {
-		class: "flex flex-wrap justify-center gap-2"
-	}, ["inline-start", "left", "top", "bottom", "right", "inline-end"].map(side => ContextMenu(ContextMenuTrigger({
+		class: "grid grid-cols-2 gap-2"
+	}, ["left", "top", "bottom", "right"].map(side => ContextMenu(ContextMenuTrigger({
 		class: "text-muted-foreground rounded-lg flex aspect-[2/0.5] items-center justify-center border border-dashed p-4 text-sm capitalize"
-	}, side.replace("-", " ")), ContextMenuContent({
+	}, side), ContextMenuContent({
 		side: side
 	}, ContextMenuGroup(ContextMenuItem("Back"), ContextMenuItem("Forward"), ContextMenuItem("Reload")))))));
 }

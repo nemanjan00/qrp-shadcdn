@@ -1,6 +1,6 @@
 // Ported from ReUI's c-signature-pad-4 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
-import { el, state, onDispose } from "@nemanjan00/qrp";
-import { Button, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger, Separator, buttonVariants, cn, uid } from "@nemanjan00/qrp-shadcdn";
+import { el, state, onDispose, when } from "@nemanjan00/qrp";
+import { Button, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger, Separator, cn } from "@nemanjan00/qrp-shadcdn";
 import { Badge, SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadGuide, SignaturePadPlaceholder, SignaturePadRedo, SignaturePadUndo } from "@nemanjan00/qrp-shadcdn/reui";
 import { CircleCheck, Download, Image, PenTool, Play } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
@@ -79,20 +79,12 @@ const DOWNLOADS = [{
 	format: "svg",
 	label: "SVG vector"
 }];
-/* Base UI's trigger renders the Button itself (`render`), keeping the
-   trigger's slot and id and mirroring `disabled` as data-disabled. The
-   children go in as one array: a single element child would itself become
-   the trigger (qrp-shadcdn's asChild). */
-const menuTrigger = (props, ...children) => {
-	const { variant, size, class: className, disabled, ...rest } = props;
-	return DropdownMenuTrigger({
-		...rest,
-		id: uid("menu-trigger"),
-		disabled,
-		"data-disabled": () => (disabled && disabled() ? "" : undefined),
-		class: buttonVariants({ variant, size, class: className })
-	}, children);
-};
+/* <DropdownMenuTrigger asChild><Button/></DropdownMenuTrigger>: Radix's Slot
+   gives the Button the trigger's slot, so it is passed explicitly (qrp-shadcdn's
+   asChild otherwise keeps the child's own). */
+const menuTrigger = (props, ...children) => DropdownMenuTrigger({
+	"data-slot": "dropdown-menu-trigger"
+}, Button(props, ...children));
 export default function Pattern() {
 	const s = state({
 		ink: INKS[0],
@@ -110,7 +102,7 @@ export default function Pattern() {
 		return node;
 	};
 	const frame = { current: 0 };
-	const padRef = { current: null };
+	const pad = { api: null };
 	onDispose(() => cancelAnimationFrame(frame.current));
 	const playBack = () => {
 		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -140,10 +132,10 @@ export default function Pattern() {
 	};
 	const locked = () => s.signedAt !== null || s.replay !== null;
 
-	/* Through apiRef, so a menu item outside the pad's parts can export it.
+	/* Through setApi, so a menu item outside the pad's parts can export it.
      Paper-white PNG, so the file reads the same on any page. */
 	const save = format => {
-		const value = padRef.current?.serialize(format, format === "png" ? {
+		const value = pad.api?.serialize(format, format === "png" ? {
 			background: "#ffffff"
 		} : undefined);
 		if (value) download(value, `signature.${format}`);
@@ -157,17 +149,19 @@ export default function Pattern() {
 		class: "bg-muted-foreground/40 size-1 shrink-0 rounded-full"
 	}), "SOW-2041")), CardAction(el("div", {
 		class: "flex items-center gap-2"
-	}, () => s.signedAt && Button({
+	}, when(() => s.signedAt, () => Button({
 		variant: "ghost",
 		size: "xs",
 		onclick: () => {
 			s.signedAt = null;
-			requestAnimationFrame(() => padRef.current?.focus());
+			requestAnimationFrame(() => pad.api?.focus());
 		}
-	}, "Edit"), Badge({
+	}, "Edit")), Badge({
 		variant: () => s.signedAt ? "success-light" : "secondary"
 	}, () => s.signedAt ? "Signed" : "Draft")))), CardContent(SignaturePad({
-		apiRef: padRef,
+		setApi: api => {
+			pad.api = api;
+		},
 		value: () => s.replay ?? s.strokes,
 		onValueChange: value => {
 			s.strokes = value;
@@ -201,9 +195,8 @@ export default function Pattern() {
 			const option = INKS.find(item => item.label === value);
 			if (option) s.ink = option;
 		}
-	}, INKS.map(option => /* Base UI keeps a radio menu open by default. */DropdownMenuRadioItem({
-		value: option.label,
-		closeOnClick: true
+	}, INKS.map(option => DropdownMenuRadioItem({
+		value: option.label
 	}, Swatch({
 		class: option.swatch
 	}), option.label)))))), DropdownMenu(menuTrigger({
@@ -222,8 +215,7 @@ export default function Pattern() {
 			if (option) s.weight = option;
 		}
 	}, WEIGHTS.map(option => DropdownMenuRadioItem({
-		value: option.label,
-		closeOnClick: true
+		value: option.label
 	}, Stroke({
 		width: option.sample
 	}), option.label)))))), Separator({

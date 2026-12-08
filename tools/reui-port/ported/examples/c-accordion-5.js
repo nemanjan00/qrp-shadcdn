@@ -22,13 +22,14 @@ export default function Pattern() {
 	return el("div", {
 		class: "mx-auto mb-auto w-full max-w-lg"
 	}, Accordion({
-		multiple: false,
-		defaultValue: ["item-1"],
+		type: "single",
+		collapsible: true,
+		defaultValue: "item-1",
 		class: "border-border rounded-lg overflow-hidden border"
 	}, items.map(item => AccordionItem({
 		value: item.value,
 		disabled: item.disabled,
-		class: "data-open:bg-muted/50 **:data-[slot=accordion-content]:p-0!"
+		class: "data-[state=open]:bg-muted/50 **:data-[slot=accordion-content]:p-0!"
 	}, AccordionTrigger({
 		class: "px-4 py-4 hover:no-underline"
 	}, item.trigger), AccordionContent({

@@ -19,6 +19,7 @@
 import { el, state, derive, effect, untracked, when, renderable } from "@nemanjan00/qrp";
 import { createContext } from "@nemanjan00/qrp/context";
 import { read } from "../utils/index.js";
+import { Tooltip, TooltipTrigger, TooltipContent } from "../components/tooltip.js";
 import { mergeGanttI18n } from "./gantt.i18n.js";
 import { buildEventIndex, defaultEventOrder, eventsOverlap, findResource, getGanttDateRange, getRangeKey, stepGanttDate, toZoned } from "./gantt.lib.js";
 
@@ -78,6 +79,32 @@ export const VIEW_CONFIG_KEYS = ["nowIndicator", "interval", "scrollbars", "disp
 	"classNames", "renderEvent", "renderEventMenu", "renderResourceLabel", "renderResourceMenu", "renderNoResources",
 	"renderDragPreview", "renderResizeIndicator", "renderScheduleHint", "renderSummary", "renderBaseline", "renderRowBaseline",
 	"getSummaryProgress"];
+
+/** A `[state, "key"]` two-way binding (the house controlled form). */
+const isBinding = (value) => Array.isArray(value) && value.length === 2 && typeof value[1] === "string" &&
+	value[0] !== null && typeof value[0] === "object";
+
+/**
+ * Reads a controlled option the way `controllable()` accepts it: a plain
+ * value, a thunk, or a `[state, "key"]` binding.
+ *
+ * @param {*} source
+ * @returns {*}
+ */
+export const readSource = (source) => (isBinding(source) ? source[0][source[1]] : read(source));
+
+/**
+ * Writes `next` back through a `[state, "key"]` binding; values and thunks
+ * are left to their owner's `on*Change`.
+ *
+ * @param {*} source
+ * @param {*} next
+ */
+export const writeSource = (source, next) => {
+	if(isBinding(source) && source[0][source[1]] !== next) {
+		source[0][source[1]] = next;
+	}
+};
 
 /** Callback props are plain functions; every other prop may be a thunk. */
 export const isCallbackKey = (key) => /^(on|can|render|get)[A-Z]/.test(key) || key === "eventOrder";
@@ -173,14 +200,14 @@ export const warnOnce = (key, message) => {
  * @returns {object} GanttInstance
  */
 export const createGanttState = (props = {}) => {
-	const value = (key) => (isCallbackKey(key) ? props[key] : read(props[key]));
+	const value = (key) => (isCallbackKey(key) ? props[key] : readSource(props[key]));
 	const controlled = (key) => props[key] !== undefined;
 	const internal = state({
-		scale: read(props.defaultScale) || "day",
-		date: read(props.defaultDate) || new Date(),
-		events: box(read(props.defaultEvents) || []),
-		selection: box(read(props.defaultSelection) || EMPTY_SELECTION),
-		interactions: box(Object.assign({}, DEFAULT_INTERACTIONS, read(props.defaultInteractions))),
+		scale: readSource(props.defaultScale) || "day",
+		date: readSource(props.defaultDate) || new Date(),
+		events: box(readSource(props.defaultEvents) || []),
+		selection: box(readSource(props.defaultSelection) || EMPTY_SELECTION),
+		interactions: box(Object.assign({}, DEFAULT_INTERACTIONS, readSource(props.defaultInteractions))),
 		drag: box(null),
 		slotDraft: box(null),
 		before: 0,
@@ -299,6 +326,8 @@ export const createGanttState = (props = {}) => {
 		if(!isControlled) {
 			internal[key] = BOXED.includes(key) ? box(next) : next;
 		}
+
+		writeSource(props[key], next);
 
 		const callback = props[CHANGE_CALLBACKS[key]];
 
@@ -630,4 +659,38 @@ export const getGanttNodeSchedules = (gantt, nodeId) => {
 		schedules,
 		conflicts
 	};
+};
+
+/**
+ * A hover tooltip around `button` that a press closes and keeps shut until
+ * the pointer leaves (Radix: the click closes it and only a fresh pointer
+ * move after leaving reopens it).
+ * TODO(qrp-shadcdn): the stock Tooltip reopens on the hover still pending
+ * after a press; this belongs in utils/popup.js.
+ *
+ * @param {HTMLElement} button the trigger
+ * @param {*} content tooltip content
+ * @param {object} [options] `{ delayDuration, side }`
+ * @returns {*}
+ */
+export const pressClosedTooltip = (button, content, options = {}) => {
+	const ui = state({ open: false, pressed: false });
+
+	button.addEventListener("pointerdown", () => {
+		ui.open = false;
+		ui.pressed = true;
+	}, true);
+	button.addEventListener("pointerleave", () => {
+		ui.pressed = false;
+	});
+
+	return Tooltip({
+		delayDuration: options.delayDuration,
+		open: () => ui.open,
+		onOpenChange: (next) => {
+			if(!next || !ui.pressed) {
+				ui.open = next;
+			}
+		}
+	}, TooltipTrigger(button), TooltipContent({ side: options.side || "bottom" }, content));
 };

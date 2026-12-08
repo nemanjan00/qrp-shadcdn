@@ -121,14 +121,14 @@ function buildBars(anchor) {
 }
 export default function Pattern() {
 	const bars = buildBars(new Date());
-	const apiRef = { current: null };
+	const gantt = { api: null };
 	const s = state({
 		resources: INITIAL_RESOURCES,
 		meta: INITIAL_META
 	});
 	// A ref (not state) numbers each appended task, so ids stay unique even when
 	// the button is clicked several times before a re-render.
-	const addedRef = { current: 0 };
+	const added = { count: 0 };
 
 	// Extra tree-panel columns after the pinned name column. Built from meta so
 	// appended rows pick up their Owner and Status; group rows return null.
@@ -181,9 +181,9 @@ export default function Pattern() {
 	// Append a new task as its own row under the Launch phase, register its
 	// Owner/Status, and drop a not-started bar on its row.
 	const addTask = () => {
-		const api = apiRef.current;
+		const api = gantt.api;
 		if (!api) return;
-		const n = ++addedRef.current;
+		const n = ++added.count;
 		const id = `task-${n}`;
 		s.resources = (prev => prev.map(group => group.id === "launch" ? {
 			...group,
@@ -224,7 +224,9 @@ export default function Pattern() {
 		defaultEvents: bars,
 		resources: () => s.resources,
 		defaultScale: "month",
-		apiRef: apiRef,
+		setApi: (api) => {
+			gantt.api = api;
+		},
 		defaultInteractions: {
 			drag: false,
 			resize: false,

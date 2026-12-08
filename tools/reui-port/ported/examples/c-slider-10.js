@@ -13,7 +13,7 @@ export default function Pattern() {
 	}, Label({
 		class: "text-sm font-medium"
 	}, "Duration (months)"), Slider({
-		defaultValue: 5,
+		defaultValue: [5],
 		max: max
 	}), el("span", {
 		"aria-hidden": "true",

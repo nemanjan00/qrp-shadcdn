@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[data-slot=toggle] >> nth=0" },
+	{ "do": "focus", "selector": "[data-slot=toggle] >> nth=1" },
+	{ "do": "press", "key": "Space" }
+]

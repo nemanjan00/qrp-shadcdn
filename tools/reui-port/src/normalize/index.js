@@ -19,9 +19,12 @@ export const snapshotDom = (options) => {
 
 	// An id nothing points at is framework detail (Radix ids every trigger,
 	// qrp only what it links), so only referenced ids are compared. A reference
-	// from inside a not-rendered part (hidden slot, see notRendered below) does
-	// not count: React unmounts a closed CollapsiblePanel with its triggers, qrp
-	// keeps them hidden, still pointing at a live panel (c-stepper-43).
+	// from inside a not-rendered part (hidden slot, see notRendered below),
+	// the part itself included, does not count: Radix keeps a closed
+	// Collapsible/Tabs panel as an empty `hidden` div and unmounts what was in
+	// it, qrp keeps the content hidden, still pointing at live nodes
+	// (c-stepper-43). Such a part is not in the snapshot, so a link only it
+	// makes has nothing to be compared against.
 	const insideHiddenPart = (node) => {
 		const part = node.closest("[hidden][data-slot]");
 		return Boolean(part) && part.getAttribute("hidden") === "" && getComputedStyle(part).display === "none";
@@ -55,18 +58,18 @@ export const snapshotDom = (options) => {
 	};
 
 	// A not-yet-shown part (`hidden` attribute, so display:none) is absent:
-	// React unmounts it (Base UI's AvatarImage before load, AvatarFallback
-	// after, a closed CollapsiblePanel), qrp keeps the node and toggles
+	// React unmounts it or empties it (Radix's AvatarImage before load, a
+	// closed Collapsible or Tabs panel), qrp keeps the node and toggles
 	// `hidden`. Neither side renders it.
 	const notRendered = (node) => node.getAttribute("hidden") === "" && Boolean(node.dataset.slot) &&
 		getComputedStyle(node).display === "none";
-	// …and so an aria-controls pointing at such a part points at nothing, as
-	// Base UI drops it while the panel is unmounted. The same goes for a
-	// closed popup's trigger (color-picker, menus): Base UI writes
-	// aria-controls only while open, qrp keeps the id of the detached content,
-	// which would also shift every later #idN. A dangling id is dropped.
+	// …and so an aria-controls pointing at such a part points at nothing. The
+	// same goes for a closed popup's trigger (Popover, menus, Select): Radix
+	// keeps aria-controls on it, pointing at content it has unmounted, and qrp
+	// at its detached content; a dangling id would also shift every later
+	// #idN. A reference to nothing rendered is dropped, on both sides.
 	// aria-describedby likewise: qrp-shadcdn's hover Tooltip points its
-	// trigger at the (detached) content while closed; Base UI writes nothing.
+	// trigger at the (detached) content while closed.
 	const controlsRendered = (attribute) => {
 		if (attribute.name !== "aria-controls" && attribute.name !== "aria-describedby") {
 			return attribute;
@@ -78,36 +81,11 @@ export const snapshotDom = (options) => {
 		return value ? { name: attribute.name, value } : null;
 	};
 
-	// A hover Tooltip's trigger state is framework detail: Radix-style
-	// qrp-shadcdn writes data-state="closed|delayed-open|instant-open" on it
-	// (marked data-qs-role=tooltip-trigger), Base UI writes nothing while
-	// closed and data-popup-open (folded to data-state=open) while open.
-	const tooltipTriggerState = (node) => (attribute) => {
-		if (attribute.name !== "data-state" || node.getAttribute("data-qs-role") !== "tooltip-trigger") {
-			return attribute;
-		}
-		return attribute.value === "closed" ? null : { name: attribute.name, value: "open" };
-	};
-
-	// While a modal is open Base UI (Floating UI's markOthers) hides the rest
-	// of the page from assistive tech with aria-hidden, walking down around
-	// every [aria-live] region so those stay audible: it lands on whichever
-	// siblings of a live region's ancestors happen to exist (an EventCalendar's
-	// nav buttons beside its aria-live title, c-event-calendar-3). qrp-shadcdn
-	// makes the outside inert at the top level instead. Same intent, different
-	// nodes: such an aria-hidden is dropped on both sides while a modal is open.
-	const modal = document.querySelector("[role=dialog][aria-modal=true], [role=alertdialog][aria-modal=true], [data-slot$=dialog-overlay], [data-slot=sheet-overlay]");
-	const liveRegions = modal ? Array.from(document.querySelectorAll("[aria-live]")) : [];
-	const modalHidden = (node) => Boolean(modal) && !node.closest("[role=dialog], [role=alertdialog]") &&
-		Boolean(node.parentElement) && liveRegions.some((region) => node.parentElement.contains(region) && !node.contains(region));
 	const attributesOf = (node) => {
 		const live = liveValue(node);
 		return Array.from(node.attributes)
 			.filter((attribute) => keepAttribute(attribute.name))
-			.filter((attribute) => !(attribute.name === "aria-hidden" && attribute.value === "true" && modalHidden(node)))
 			.filter((attribute) => attribute.name !== "id" || referencedIds.has(attribute.value))
-			.map(tooltipTriggerState(node))
-			.filter(Boolean)
 			.map(controlsRendered)
 			.filter(Boolean)
 			.filter((attribute) => !(live && attribute.name === "value"))
@@ -123,7 +101,8 @@ export const snapshotDom = (options) => {
 
 	const walk = (node) => {
 		if (node.nodeType === Node.TEXT_NODE) {
-			// U+2060 (word joiner) is Base UI's live-region nudge: Combobox.Status
+			// U+2060 (word joiner) is Base UI's live-region nudge (Base UI is
+			// still under ReUI's Cascader/Autocomplete): Combobox.Status
 			// appends it for ~200ms after mount and ReUI's cascader alternates it
 			// per announcement so a repeat is a DOM mutation. Invisible, timing
 			// dependent, and meaningless to compare.
@@ -157,8 +136,12 @@ export const snapshotDom = (options) => {
 	const root = document.getElementById("example-root");
 	const appRoot = document.getElementById("root");
 	// Portaled overlays: everything in <body> that is not the app root.
+	// recharts measures label text in a hidden span it appends to <body> once
+	// (`#recharts_measurement_span`, aria-hidden, holding the last measured
+	// text): a measuring tool, not a portal (c-chart-13).
 	const portals = Array.from(document.body.children)
 		.filter((node) => node !== appRoot && !["SCRIPT", "STYLE"].includes(node.tagName))
+		.filter((node) => node.id !== "recharts_measurement_span")
 		.map(walk)
 		.filter(Boolean);
 	return {
@@ -171,7 +154,9 @@ export const DEFAULT_OPTIONS = {
 	dropAttributePrefixes: [
 		// qrp-shadcdn / qrp internals
 		"data-qs-", "data-qrp",
-		// React and Base UI internals with no styling meaning
+		// React internals, and those of Base UI / Floating UI (still under a
+		// few ReUI parts), with no styling meaning. Radix's data-radix-* are
+		// kept: the diff recognises its scaffolding by them, then ignores them.
 		"data-base-ui-", "data-react", "data-floating-ui"
 	],
 	keepAttributes: ["id", "for", "role", "type", "href", "name", "value", "placeholder", "disabled", "checked", "tabindex", "hidden", "inert", "open", "dir", "contenteditable", "draggable"]

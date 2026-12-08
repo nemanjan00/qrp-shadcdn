@@ -7,13 +7,19 @@
 		"fetch": "node bin/fetch.js",
 		"snapshot": "node bin/snapshot.js",
 		"convert": "node bin/convert.js",
-		"compare": "node bin/compare.js"
+		"compare": "node bin/compare.js",
+		"gallery": "node bin/gallery.js"
 	},
 	"devDependencies": {
 		"@babel/core": "^8.1.5",
 		"@babel/plugin-syntax-jsx": "^8.1.5",
 		"@babel/preset-typescript": "^8.1.5",
+		"@fontsource-variable/figtree": "^5.3.1",
+		"@fontsource-variable/geist": "^5.3.1",
 		"@fontsource-variable/inter": "^5.3.0",
+		"@fontsource-variable/jetbrains-mono": "^5.3.1",
+		"@fontsource-variable/noto-sans": "^5.3.1",
+		"@fontsource-variable/playfair-display": "^5.3.1",
 		"@tailwindcss/vite": "^4.3.5",
 		"happy-dom": "^21.0.4",
 		"lucide": "^1.87.0",

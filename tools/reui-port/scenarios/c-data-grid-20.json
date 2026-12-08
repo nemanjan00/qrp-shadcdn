@@ -1,6 +1,7 @@
 [
 	{ "do": "click", "selector": "[data-slot=card-action] [data-slot=dropdown-menu-trigger]" },
 	{ "do": "click", "selector": "[role=menuitemcheckbox] >> nth=1" },
+	{ "do": "press", "key": "Escape" },
 	{ "do": "click", "selector": "[data-slot=card-action] [data-slot=dropdown-menu-trigger]" },
 	{ "do": "press", "key": "ArrowDown" },
 	{ "do": "press", "key": "ArrowDown" },

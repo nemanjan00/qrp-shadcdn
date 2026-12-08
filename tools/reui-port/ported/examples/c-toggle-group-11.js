@@ -6,7 +6,8 @@ export default function Pattern() {
 	return el("div", {
 		class: "flex items-center justify-center"
 	}, ToggleGroup({
-		defaultValue: ["m"],
+		type: "single",
+		defaultValue: "m",
 		size: "sm",
 		variant: "outline"
 	}, ToggleGroupItem({

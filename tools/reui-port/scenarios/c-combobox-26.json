@@ -1,0 +1,9 @@
+[
+	{ "do": "click", "selector": "[data-slot=combobox-trigger]" },
+	{ "do": "click", "selector": "[role=option] >> nth=1" },
+	{ "do": "click", "selector": "[role=option] >> nth=2" },
+	{ "do": "type", "selector": "[data-slot=combobox-content] input", "text": "e" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "Escape" }
+]

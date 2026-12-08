@@ -531,7 +531,7 @@ function SettingsMenu({
 }
 export default function Pattern() {
 	const bars = buildBars(new Date());
-	const apiRef = { current: null };
+	const gantt = { api: null };
 	const s = state({
 		rowCheckboxes: SETTINGS_DEFAULTS.rowCheckboxes,
 		summaryBars: SETTINGS_DEFAULTS.summaryBars,
@@ -569,9 +569,9 @@ export default function Pattern() {
 
 	// Unscheduled rows accept ONE schedule: the hint tile (or a drag-create
 	// range) proposes a slot, and the handler turns it into a real bar.
-	const canSelectSlot = slot => !!slot.resourceId && !(apiRef.current?.getEvents() ?? []).some(event => event.resourceId === slot.resourceId);
+	const canSelectSlot = slot => !!slot.resourceId && !(gantt.api?.getEvents() ?? []).some(event => event.resourceId === slot.resourceId);
 	const handleSelectSlot = slot => {
-		const api = apiRef.current;
+		const api = gantt.api;
 		if (!api || !slot.resourceId) return;
 		api.addEvent({
 			id: `scheduled-${slot.resourceId}`,
@@ -594,7 +594,9 @@ export default function Pattern() {
 		defaultEvents: bars,
 		resources: RESOURCES,
 		defaultScale: "month",
-		apiRef: apiRef,
+		setApi: (api) => {
+			gantt.api = api;
+		},
 		locale: () => activeLocale().locale,
 		i18n: () => activeLocale().i18n,
 		timeZone: () => activeTimeZone().value,

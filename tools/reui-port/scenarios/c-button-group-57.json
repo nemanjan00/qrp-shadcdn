@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "button:has-text(\"Auto\")" },
+	{ "do": "click", "selector": "button[aria-label=\"Select credit cap\"]" },
+	{ "do": "click", "selector": "[role=menuitem]:has-text(\"Unlimited\")" }
+]

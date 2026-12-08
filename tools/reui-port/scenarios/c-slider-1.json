@@ -1,0 +1,7 @@
+[
+	{ "do": "focus", "selector": "[role=slider]" },
+	{ "do": "press", "key": "ArrowRight" },
+	{ "do": "press", "key": "PageUp" },
+	{ "do": "press", "key": "End" },
+	{ "do": "click", "selector": "[data-slot=slider-track]" }
+]

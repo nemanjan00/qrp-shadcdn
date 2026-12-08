@@ -169,7 +169,7 @@ export interface EmojiPickerApi {
 }
 
 export interface EmojiPickerProps {
-	/** Controlled value: a native emoji, `:shortcode:` for a custom one, `null` for empty; an array with `multiple`. */
+	/** The value: a native emoji, `:shortcode:` for a custom one, `null` for empty; an array with `multiple`. A plain value seeds it, `[state, "key"]` binds it, a thunk drives it. */
 	value?: Controllable<string | null | string[]>;
 	defaultValue?: string | null | string[];
 	onValueChange?: (value: any) => void;

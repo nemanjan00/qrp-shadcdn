@@ -35,8 +35,9 @@ export default function Pattern() {
 		stacked: true,
 		spacing: "sm"
 	}, users.map(user => FramePanel(Accordion({
-		multiple: false,
-		defaultValue: ["1"],
+		type: "single",
+		collapsible: true,
+		defaultValue: "1",
 		class: "border-none"
 	}, AccordionItem({
 		value: user.id,

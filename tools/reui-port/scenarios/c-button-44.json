@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "button:has-text('Save changes')" },
+	{ "do": "wait", "selector": "button:has-text('Saved')" },
+	{ "do": "wait", "selector": "button:has-text('Save changes')" }
+]

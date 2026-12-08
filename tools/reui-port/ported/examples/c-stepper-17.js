@@ -79,17 +79,27 @@ export default function Pattern() {
 	const s = state({
 		current: 4
 	});
-	const prevRef = { current: null };
-	const nextRef = { current: null };
 	// One past the last step marks every step complete. No tab is selected
 	// then, so the last one keeps the tablist's tab stop.
 	const allDone = () => s.current > steps.length;
 	function goTo(step) {
 		s.current = step;
 		// The pressed button disables itself at either end, so focus moves to its partner.
-		if (step === 1) nextRef.current?.focus();
-		if (step > steps.length) prevRef.current?.focus();
+		if (step === 1) nextButton.focus();
+		if (step > steps.length) prevButton.focus();
 	}
+	const prevButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => s.current === 1,
+		onclick: () => goTo(s.current - 1)
+	}, "Previous");
+	const nextButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: allDone,
+		onclick: () => goTo(s.current + 1)
+	}, "Next");
 	return Stepper({
 		value: () => s.current,
 		onValueChange: value => {
@@ -114,12 +124,7 @@ export default function Pattern() {
 		}, StepperIndicator({
 			class: "border-ring/80 data-[state=completed]:border-success size-4 border bg-transparent data-[state=active]:border-0 data-[state=active]:bg-transparent data-[state=completed]:bg-transparent"
 		})), step < steps.length && StepperSeparator({
-			// tailwind-merge drops `to-ring/80` for a later `to-success`; utils/merge.js
-			// doesn't know the gradient-stop color group, so the example leaves it out.
-			// TODO(merge.js): resolve `to-*` gradient colors like tailwind-merge.
-			class: () => (step + 1 < s.current
-				? cn("from-ring/80 data-[state=completed]:from-success bg-transparent bg-linear-to-r to-70% mask-[radial-gradient(circle_closest-side,#000_90%,transparent)] mask-size-[0.375rem_0.1875rem] mask-repeat-space group-data-[orientation=horizontal]/stepper-nav:h-0.75 rtl:bg-linear-to-l", "to-success")
-				: cn("from-ring/80 to-ring/80 data-[state=completed]:from-success bg-transparent bg-linear-to-r to-70% mask-[radial-gradient(circle_closest-side,#000_90%,transparent)] mask-size-[0.375rem_0.1875rem] mask-repeat-space group-data-[orientation=horizontal]/stepper-nav:h-0.75 rtl:bg-linear-to-l", "data-[state=completed]:to-ring"))
+			class: () => cn("from-ring/80 to-ring/80 data-[state=completed]:from-success bg-transparent bg-linear-to-r to-70% mask-[radial-gradient(circle_closest-side,#000_90%,transparent)] mask-size-[0.375rem_0.1875rem] mask-repeat-space group-data-[orientation=horizontal]/stepper-nav:h-0.75 rtl:bg-linear-to-l", step + 1 < s.current ? "to-success" : "data-[state=completed]:to-ring")
 		}));
 	})), StepperPanel({
 		class: "text-center"
@@ -141,15 +146,5 @@ export default function Pattern() {
 		class: "text-muted-foreground text-sm"
 	}, "Setup is complete and your team can sign in.")), el("div", {
 		class: "mt-3 flex justify-center gap-2"
-	}, prevRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => s.current === 1,
-		onclick: () => goTo(s.current - 1)
-	}, "Previous"), nextRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: allDone,
-		onclick: () => goTo(s.current + 1)
-	}, "Next"))));
+	}, prevButton, nextButton)));
 }

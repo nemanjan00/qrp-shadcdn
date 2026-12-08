@@ -1,7 +1,7 @@
 // Ported from ReUI's c-event-calendar-2 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Button, Card, CardContent } from "@nemanjan00/qrp-shadcdn";
-import { EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui";
+import { createEventCalendar, EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui";
 import { Plus } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 import { addMinutes, setHours, startOfDay } from "date-fns";
@@ -76,18 +76,29 @@ function buildBookings(anchor) {
 }
 export default function Pattern() {
 	const events = buildBookings(new Date());
-	const apiRef = { current: null };
-	const bookingCount = { current: 0 };
+	const bookings = { next: 0 };
+	// The calendar instance up front: its `api` drives the toolbar button.
+	const calendar = createEventCalendar({
+		defaultEvents: events,
+		defaultView: "resource",
+		resources: ROOMS,
+		dayStartHour: 8,
+		dayEndHour: 20,
+		interactions: {
+			drag: true,
+			resize: true,
+			selectSlot: false
+		}
+	});
+	const { api } = calendar;
 
 	// Add a one-hour booking at noon in the first room and jump to it - a minimal
 	// stand-in for a real "book a room" dialog.
 	const addBooking = () => {
-		const api = apiRef.current;
-		if (!api) return;
 		const start = setHours(startOfDay(new Date()), 12);
 		const end = addMinutes(start, 60);
 		api.addEvent({
-			id: `booking-${bookingCount.current++}`,
+			id: `booking-${bookings.next++}`,
 			title: "New booking",
 			start,
 			end,
@@ -104,22 +115,12 @@ export default function Pattern() {
 	}, Card({
 		class: "w-full py-0"
 	}, CardContent({
-		// flex flex-col gap-3: ReUI's (base-vega) CardContent stacks its children
+		// flex flex-col gap-3: ReUI's (radix-vega) CardContent stacks its children
 		// with that gap; qrp-shadcdn's new-york one does not.
 		class: "p-0 flex flex-col gap-3"
 	}, EventCalendar({
-		defaultEvents: events,
-		defaultView: "resource",
-		resources: ROOMS,
-		dayStartHour: 8,
-		dayEndHour: 20,
+		calendar,
 		interval: 60,
-		interactions: {
-			drag: true,
-			resize: true,
-			selectSlot: false
-		},
-		apiRef: apiRef,
 		class: "h-[600px] w-full"
 	}, el("div", {
 		class: "flex flex-wrap items-center gap-2 pe-2"

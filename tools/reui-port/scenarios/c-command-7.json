@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "button >> nth=0" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "type", "selector": "[data-slot=command-input]", "text": "inbox" }
+]

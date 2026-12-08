@@ -1,13 +1,10 @@
 // Ported from ReUI's c-stepper-20 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, effect, list, when } from "@nemanjan00/qrp";
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Separator, cn } from "@nemanjan00/qrp-shadcdn";
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Separator, cn, uid } from "@nemanjan00/qrp-shadcdn";
 import { Badge, Tree, TreeItem, TreeItemLabel, createTree, hotkeysCoreFeature, syncDataLoaderFeature } from "@nemanjan00/qrp-shadcdn/reui";
 import { BookOpen, CalendarClock, Check, CircleDashed, EllipsisVertical, X } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 
-// React's useId: an id unique to each rendered instance.
-let ids = 0;
-const useId = () => `c-stepper-20-${++ids}`;
 const badges = {
 	Ready: "success-light",
 	Review: "warning-light"
@@ -157,7 +154,7 @@ const label = "text-muted-foreground gap-1.5 bg-transparent px-1.5 font-medium w
 export default function Pattern() {
 	// The tree's container props set aria-label to "", so it is named by a
 	// visually hidden label instead.
-	const labelId = useId();
+	const labelId = uid("c-stepper-20");
 	const s = state({
 		active: "PO-2026-10021/3WIM/Document validation",
 		menuOpen: false
@@ -203,8 +200,6 @@ export default function Pattern() {
 		});
 		return node;
 	};
-	const prevRef = { current: null };
-	const nextRef = { current: null };
 	const position = () => stepIds.indexOf(s.active);
 	function goTo(index) {
 		const id = stepIds[index];
@@ -219,8 +214,8 @@ export default function Pattern() {
 		tree.getItemInstance(id).setFocused();
 		// The pressed button disables itself at either end, so focus moves to
 		// its partner.
-		if (index === 0) nextRef.current?.focus();
-		if (index === stepIds.length - 1) prevRef.current?.focus();
+		if (index === 0) nextButton.focus();
+		if (index === stepIds.length - 1) prevButton.focus();
 	}
 	const order = () => s.active.split("/")[0];
 	const steps = () => {
@@ -333,6 +328,18 @@ export default function Pattern() {
 	// badge and actions button. Folder labels keep their 6px padding as hover
 	// bleed, and step labels end 6px early to line up with the badges. Below
 	// 32rem the content stacks under the tree in the same 288px column.
+	const prevButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => position() === 0,
+		onclick: () => goTo(position() - 1)
+	}, "Previous");
+	const nextButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => position() === stepIds.length - 1,
+		onclick: () => goTo(position() + 1)
+	}, "Next");
 	return el("div", {
 		class: "@container mx-auto w-full max-w-xl"
 	}, el("span", {
@@ -368,15 +375,5 @@ export default function Pattern() {
 		class: "text-muted-foreground text-sm"
 	}, () => note(step()))), el("div", {
 		class: "mt-3 flex flex-wrap justify-start gap-2"
-	}, prevRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => position() === 0,
-		onclick: () => goTo(position() - 1)
-	}, "Previous"), nextRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => position() === stepIds.length - 1,
-		onclick: () => goTo(position() + 1)
-	}, "Next")))));
+	}, prevButton, nextButton))));
 }

@@ -13,6 +13,7 @@
 
 import { el, state, effect, renderable } from "@nemanjan00/qrp";
 import { mergeClasses } from "./merge.js";
+import { styleHook } from "./style-hook.js";
 
 export { mergeClasses };
 
@@ -86,6 +87,9 @@ export const cn = (...inputs) => {
  */
 export const read = (value) => (typeof value === "function" ? value() : value);
 
+// Builders made by variants(): part() hands them its slot, so a look applies.
+const variantBuilders = new WeakSet();
+
 /**
  * Class-variance builder (the `cva` equivalent).
  *
@@ -109,8 +113,13 @@ export const variants = (base, config = {}) => {
 		return acc;
 	}, {});
 
-	const compute = (props) => {
+	const compute = (props, slot) => {
 		const choice = selected(props);
+		const look = styleHook && slot ? styleHook.variants(slot, choice, base) : null;
+
+		if(look !== null) {
+			return joinClasses([look, read(props.class)]);
+		}
 
 		const variantClasses = Object.keys(variantMap).map((name) => variantMap[name][choice[name]]);
 
@@ -123,16 +132,21 @@ export const variants = (base, config = {}) => {
 		return joinClasses([base, variantClasses, compoundClasses, read(props.class)]);
 	};
 
-	return (props = {}) => {
+	// `slot` is passed by part(): a look (styles/<look>.js) restyles by slot.
+	const builder = (props = {}, slot) => {
 		const reactive = Object.keys(variantMap).some((name) => typeof props[name] === "function") ||
 			typeof props.class === "function";
 
 		if(reactive) {
-			return () => compute(props);
+			return () => compute(props, slot);
 		}
 
-		return compute(props);
+		return compute(props, slot);
 	};
+
+	variantBuilders.add(builder);
+
+	return builder;
 };
 
 const isProps = (value) => {
@@ -207,15 +221,32 @@ export const pick = (props, keys) => {
  * @param {string[]} [options.own] props consumed by `base` (not forwarded to el)
  * @param {object} [options.attrs] extra fixed attributes (role, aria-*)
  * @param {Function} [options.data] (ownProps) => extra data-* attributes
+ * @param {string} [options.ns] "reui" for a ReUI primitive whose slot name a
+ *   stock component also uses (alert, badge), so a look picks ReUI's classes
+ * @param {string} [options.name] for a part shadcn writes without a data-slot
+ *   (ButtonGroupText, InputGroupText): its component name, which a look finds
+ *   it by instead of the slot
  * @returns {Function} component (props?, ...children) => HTMLElement
  */
 export const part = (tag, slot, base, options = {}) => (...args) => {
 	const parsed = parseArgs(args);
 	const [own, rest] = pick(parsed.props, ["as", "class"].concat(options.own || []));
-	const classes = typeof base === "function" ? base(own) : cn(base, own.class);
+	// What a look (styles/<look>.js) knows this part as.
+	const named = options.name ? `@${options.name}` : slot;
+	const lookSlot = options.ns && named ? `${options.ns}:${named}` : named;
+	const classes = typeof base === "function"
+		? base(own, lookSlot)
+		: cn(styleHook && lookSlot ? styleHook.base(lookSlot, base) : base, own.class);
 	const data = options.data ? options.data(own) : {};
+	const node = el(own.as || tag, Object.assign({ "data-slot": slot }, options.attrs, data, rest, { class: classes }), ...parsed.children);
 
-	return el(own.as || tag, Object.assign({ "data-slot": slot }, options.attrs, data, rest, { class: classes }), ...parsed.children);
+	// A look set these classes itself (a fixed base, or a variants() builder):
+	// its DOM pass leaves the node alone. A custom base function is patched there.
+	if(styleHook && (typeof base !== "function" || variantBuilders.has(base))) {
+		styleHook.mark(node);
+	}
+
+	return node;
 };
 
 /**
@@ -413,6 +444,9 @@ export const applyProps = (node, props) => {
  * back that Button. Otherwise the children are wrapped in `tag`.
  *
  * The role is stored in `data-qs-role` so the child keeps its own `data-slot`.
+ * `asChild: true` is Radix's Slot merge instead: the child takes the part's
+ * `data-slot`, as shadcn's `<DialogTrigger asChild><Button/></DialogTrigger>`
+ * renders.
  *
  * @param {string} role e.g. "dialog-trigger"
  * @param {string} [tag] wrapper tag (default "button")
@@ -420,12 +454,17 @@ export const applyProps = (node, props) => {
  * @returns {Function} (props?, ...children) => Element
  */
 export const roleMarker = (role, tag = "button", base = "") => (...args) => {
-	const { props, children } = parseArgs(args);
+	const { props: allProps, children } = parseArgs(args);
+	const [slotting, props] = pick(allProps, ["asChild"]);
 	const only = children.length === 1 && children[0] instanceof Element ? children[0] : null;
 
 	if(only) {
 		applyProps(only, props);
 		only.setAttribute("data-qs-role", role);
+
+		if(slotting.asChild) {
+			only.setAttribute("data-slot", role);
+		}
 
 		return only;
 	}

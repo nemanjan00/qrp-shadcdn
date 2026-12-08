@@ -209,6 +209,21 @@ test("chrome: header, language, wrap toggle and an inline copy button", () => {
 	});
 });
 
+test("copy reports a failure when the Clipboard API is missing", () => {
+	const errors = [];
+
+	Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+
+	const host = render(() => CodeBlock({ code: "x" }, CodeBlockCopyButton({ onCopyError: (error) => errors.push(error) })));
+	const copy = host.querySelector("[data-slot=code-block-copy]");
+
+	copy.click();
+	assert.equal(errors.length, 1);
+	assert.equal(copy.getAttribute("data-copy-failed"), "true");
+	assert.equal(copy.getAttribute("data-copied"), null);
+	host.remove();
+});
+
 test("a pinned copy button floats over the surface and hides until hover", () => {
 	const node = CodeBlock({ code: "x" }, CodeBlockCopyButton());
 	const copy = node.querySelector("[data-slot=code-block-copy]");

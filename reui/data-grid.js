@@ -3459,14 +3459,11 @@ export const DataGridColumnHeader = (...args) => {
 	};
 
 	if(hasControls) {
-		// Base UI gives every menu trigger an id; so do we.
 		const trigger = Button({
 			id: uid("data-grid-column-menu"),
 			variant: "ghost",
 			class: headerButtonClassName,
-			disabled: () => grid.isLoading,
-			// Base UI's Button marks disabled with data-disabled too.
-			"data-disabled": () => grid.isLoading
+			disabled: () => grid.isLoading
 		}, own.icon || null, title, sortIcon);
 
 		// The unpinned column's header takes the focus its unpin button had:
@@ -3494,9 +3491,8 @@ export const DataGridColumnHeader = (...args) => {
 
 		return el("div", { class: "-ms-2 flex h-full items-center justify-between gap-1.5" },
 			DropdownMenu(
-				DropdownMenuTrigger({ "data-slot": "dropdown-menu-trigger" }, trigger),
-				// Base UI names the popup after its trigger and leaves out Radix's aria-orientation.
-				DropdownMenuContent({ class: "w-40", align: "start", "aria-labelledby": trigger.id, "aria-orientation": null }, ...menuItems())
+				DropdownMenuTrigger({ asChild: true }, trigger),
+				DropdownMenuContent({ class: "w-40", align: "start" }, ...menuItems())
 			),
 			layout.columnsPinnable && canPin
 				? when(() => Boolean(isPinned()), () => withGrid(grid, () => el("span", {
@@ -3549,21 +3545,11 @@ export const DataGridColumnVisibility = (...args) => {
 	const grid = useDataGrid();
 	const table = props.table || grid.table;
 
-	if(props.trigger instanceof Element && !props.trigger.id) {
-		props.trigger.id = uid("data-grid-columns-menu");
-	}
-
-	// Base UI names the popup after its trigger and the group after its label
-	// (which it hides from the accessibility tree), and leaves out Radix's
-	// aria-orientation.
-	const labelId = uid("data-grid-columns-label");
-
 	return DropdownMenu(
-		// Base UI's trigger keeps its own slot over the rendered element's.
-		DropdownMenuTrigger({ "data-slot": "dropdown-menu-trigger" }, props.trigger),
-		DropdownMenuContent({ align: "end", class: "min-w-[150px]", "aria-labelledby": props.trigger instanceof Element ? props.trigger.id : null, "aria-orientation": null },
-			DropdownMenuGroup({ "aria-labelledby": labelId },
-				DropdownMenuLabel({ id: labelId, "aria-hidden": "true", class: "font-medium" }, () => grid.i18n.labels.toggleColumns),
+		DropdownMenuTrigger({ asChild: true }, props.trigger),
+		DropdownMenuContent({ align: "end", class: "min-w-[150px]" },
+			DropdownMenuGroup(
+				DropdownMenuLabel({ class: "font-medium" }, () => grid.i18n.labels.toggleColumns),
 				...table.getAllColumns().filter((column) => column.getCanHide()).map((column) => DropdownMenuCheckboxItem({
 					class: getColumnHeaderLabel(column) === column.id ? "capitalize" : undefined,
 					checked: () => column.getIsVisible(),

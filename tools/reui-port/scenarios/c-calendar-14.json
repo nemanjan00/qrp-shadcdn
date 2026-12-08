@@ -1,0 +1,4 @@
+[
+	{ "do": "click", "selector": "button[aria-label*=\"January 21\"]" },
+	{ "do": "click", "selector": "button:has-text(\"10:30\")" }
+]

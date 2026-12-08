@@ -6,7 +6,7 @@ export default function Pattern() {
 	return el("div", {
 		class: "flex w-full max-w-xs items-center justify-center"
 	}, Slider({
-		defaultValue: 50,
+		defaultValue: [50],
 		max: 100,
 		step: 1
 	}));

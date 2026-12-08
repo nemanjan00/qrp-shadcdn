@@ -1,0 +1,14 @@
+[
+	{
+		"do": "click",
+		"selector": "[data-slot=collapsible-trigger] >> nth=1"
+	},
+	{
+		"do": "click",
+		"selector": "[data-slot=dropdown-menu-trigger] >> nth=0"
+	},
+	{
+		"do": "press",
+		"key": "Escape"
+	}
+]

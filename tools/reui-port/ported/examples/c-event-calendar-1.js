@@ -1,7 +1,7 @@
 // Ported from ReUI's c-event-calendar-1 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, Button, buttonVariants, Card, CardContent, Label, Popover, PopoverContent, PopoverTrigger, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@nemanjan00/qrp-shadcdn";
-import { EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui";
+import { createEventCalendar, EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui";
 import { Plus, Settings2 } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 import { addDays, addMinutes, setHours, startOfDay, startOfWeek } from "date-fns";
@@ -372,38 +372,62 @@ function SettingsTextSelect({
 }
 export default function Pattern() {
 	const events = buildEvents(new Date());
-	const apiRef = { current: null };
-	const newEventCount = { current: 0 };
+	const ids = { next: 0 };
 	// A fresh copy each time: state() may write into the object it is given.
 	const defaults = () => JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
 	const s = state({
 		settings: defaults(),
 		view: "month",
 		settingsOpen: false,
-		settingsBuilt: false,
 		tab: "view"
 	});
 	// Mirror the active view so the settings panel can show the time-grid
 	// internals tab only where those options are visible (week/day/N-days and
 	// the resource time grid - month and agenda render no hour track).
-
 	const isTimeGridView = () => s.view !== "month" && s.view !== "agenda";
 	const activeLocale = () => LOCALES.find(entry => entry.id === s.settings.localeId) ?? LOCALES[0];
 	const activeTimeZone = () => TIME_ZONES.find(entry => entry.id === s.settings.timeZoneId) ?? TIME_ZONES[0];
-	const patch = partial => s.settings = (current => ({
-		...current,
-		...partial
-	}))(s.settings);
+	const patch = partial => {
+		s.settings = {
+			...s.settings,
+			...partial
+		};
+	};
+
+	// The calendar instance up front: its `api` adds events from the toolbar.
+	// Settings come from the panel below, as thunks.
+	const calendar = createEventCalendar({
+		defaultEvents: events,
+		defaultView: "month",
+		onViewChange: value => {
+			s.view = value;
+		},
+		resources: TEAM,
+		locale: () => activeLocale().locale,
+		i18n: () => activeLocale().i18n,
+		timeZone: () => activeTimeZone().value,
+		viewSettings: () => s.settings.viewSettings,
+		onViewSettingsChange: viewSettings => patch({
+			viewSettings
+		}),
+		interactions: () => s.settings.interactions,
+		onInteractionsChange: interactions => patch({
+			interactions
+		}),
+		weekStartsOn: () => s.settings.weekStartsOn,
+		dayStartHour: () => s.settings.dayStartHour,
+		dayEndHour: () => s.settings.dayEndHour,
+		snapDuration: () => s.settings.snapDuration
+	});
 
 	// Add a one-hour event at noon today and jump to it - a minimal stand-in for
 	// a real "create event" dialog.
 	const addEvent = () => {
-		const api = apiRef.current;
-		if (!api) return;
+		const { api } = calendar;
 		const start = setHours(startOfDay(new Date()), 12);
 		const end = addMinutes(start, 60);
 		api.addEvent({
-			id: `new-event-${newEventCount.current++}`,
+			id: `new-event-${ids.next++}`,
 			title: "New event",
 			start,
 			end,
@@ -420,30 +444,9 @@ export default function Pattern() {
 	}, CardContent({
 		class: "p-0"
 	}, EventCalendar({
-		defaultEvents: events,
-		defaultView: "month",
-		onViewChange: value => {
-			s.view = value;
-		},
-		resources: TEAM,
-		apiRef: apiRef,
+		calendar,
 		renderEvent: renderEventContent,
-		locale: () => activeLocale().locale,
-		i18n: () => activeLocale().i18n,
-		timeZone: () => activeTimeZone().value,
-		viewSettings: () => s.settings.viewSettings,
-		onViewSettingsChange: viewSettings => patch({
-			viewSettings
-		}),
-		interactions: () => s.settings.interactions,
-		onInteractionsChange: interactions => patch({
-			interactions
-		}),
-		weekStartsOn: () => s.settings.weekStartsOn,
-		dayStartHour: () => s.settings.dayStartHour,
-		dayEndHour: () => s.settings.dayEndHour,
 		interval: () => s.settings.interval,
-		snapDuration: () => s.settings.snapDuration,
 		eventTooltip: () => s.settings.eventTooltip,
 		showDayAddButton: () => s.settings.showDayAddButton,
 		offDays: true,
@@ -455,17 +458,16 @@ export default function Pattern() {
 	}), EventCalendarToolbar(Popover({
 		open: () => s.settingsOpen,
 		onOpenChange: (open) => {
-			// Base UI remounts the popup on every open, so its Tabs start on
+			// Radix unmounts the popover content on close, so its Tabs start on
 			// "View" again; the controlled tab does the same here.
 			if (open) {
 				s.tab = "view";
-				s.settingsBuilt = true;
 			}
 			s.settingsOpen = open;
 		}
 	}, PopoverTrigger({
-		// Base UI's `render={<Button …/>}` styles the trigger as a Button while
-		// it keeps the popover-trigger slot; buttonVariants does the same here.
+		// Radix's asChild merge leaves the Button carrying the popover-trigger
+		// slot; buttonVariants styles the plain trigger the same way.
 		class: buttonVariants({
 			variant: "outline",
 			size: "sm"
@@ -477,12 +479,7 @@ export default function Pattern() {
 		align: "end",
 		sideOffset: 8,
 		class: "w-80"
-	},
-	// Built on first open, so each SelectTrigger is in the page when it looks
-	// for the <label for> that names it (and kept, so closing can hand focus
-	// back to the trigger).
-	// TODO(qrp-shadcdn): SelectTrigger's nameByValue checks too early inside closed overlay content.
-	when(() => s.settingsBuilt, () => [Tabs({
+	}, Tabs({
 		value: [s, "tab"]
 	}, TabsList({
 		class: "w-full"
@@ -704,7 +701,7 @@ export default function Pattern() {
 		onclick: () => {
 			s.settings = defaults();
 		}
-	}, "Reset to defaults")]))), Button({
+	}, "Reset to defaults"))), Button({
 		size: "sm",
 		onclick: addEvent
 	}, lucideIcon("plus", Plus, {

@@ -1,0 +1,10 @@
+[
+	{
+		"do": "click",
+		"selector": "button[data-day]:not([disabled]) >> nth=5"
+	},
+	{
+		"do": "click",
+		"selector": "button[data-day]:not([disabled]) >> nth=8"
+	}
+]

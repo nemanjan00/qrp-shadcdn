@@ -207,7 +207,15 @@ const menuBehavior = (content, options = {}) => {
 		}
 	};
 
+	// A submenu sits inside its parent's content (as Radix renders it): its
+	// events bubble through here but belong to its own level.
+	const own = (event) => event.target.closest(MENU) === content;
+
 	content.addEventListener("keydown", (event) => {
+		if(!own(event)) {
+			return;
+		}
+
 		const item = event.target.closest(ITEM);
 		const key = event.key;
 
@@ -255,7 +263,7 @@ const menuBehavior = (content, options = {}) => {
 	});
 
 	content.addEventListener("pointerleave", () => {
-		if(content.contains(document.activeElement) && document.activeElement !== content) {
+		if(content.contains(document.activeElement) && document.activeElement !== content && document.activeElement.closest(MENU) === content) {
 			const active = document.activeElement;
 
 			// Keep an open submenu's trigger highlighted while the pointer heads into it.
@@ -266,6 +274,10 @@ const menuBehavior = (content, options = {}) => {
 	});
 
 	content.addEventListener("focusin", (event) => {
+		if(!own(event)) {
+			return;
+		}
+
 		const info = infoOf(content);
 
 		itemsOf(content).concat([...content.querySelectorAll("[data-highlighted]")]).forEach((item) => {
@@ -287,6 +299,10 @@ const menuBehavior = (content, options = {}) => {
 	});
 
 	content.addEventListener("focusout", (event) => {
+		if(!own(event)) {
+			return;
+		}
+
 		if(event.target.hasAttribute && event.target.hasAttribute("data-highlighted")) {
 			event.target.removeAttribute("data-highlighted");
 		}
@@ -352,7 +368,11 @@ const checkedState = (value) => {
  * @param {object} classes class strings: content, item, checkboxItem, radioItem,
  *   indicator, checkIcon, radioIcon, label, separator, shortcut, subTrigger,
  *   subTriggerIcon, subContent. (They live in the component files: Tailwind
- *   only scans components/ for class names.)
+ *   only scans components/ for class names.) Optional, for Radix's radio item
+ *   shape: `radioIndicator` (the indicator span's classes), `radioIndicatorSlot`
+ *   (give that span the `<prefix>-radio-item-indicator` slot) and
+ *   `radioGlyph: "check"` (a check, mounted in an inner span only while the
+ *   item is checked, as Radix's ItemIndicator; default: an always-mounted dot).
  * @param {object} [contentDefaults] placement defaults for Content
  * @returns {object} parts keyed by shadcn suffix (Content, Item, …)
  */
@@ -385,10 +405,11 @@ export const menuParts = (prefix, classes, contentDefaults = {}) => {
 		return node;
 	};
 
+	// `as` swaps the tag (shadcn's `<DropdownMenuItem asChild><a href>…`).
 	const Item = (...args) => {
 		const { props, children } = parseArgs(args);
-		const [own, rest] = pick(props, ITEM_KEYS.concat(["variant"]));
-		const item = el("div", Object.assign(itemAttrs(own, "menuitem", `${prefix}-item`), {
+		const [own, rest] = pick(props, ITEM_KEYS.concat(["variant", "as"]));
+		const item = el(own.as || "div", Object.assign(itemAttrs(own, "menuitem", `${prefix}-item`), {
 			"data-variant": own.variant || "default"
 		}, rest, { class: cn(classes.item, own.class) }), ...children);
 
@@ -443,12 +464,17 @@ export const menuParts = (prefix, classes, contentDefaults = {}) => {
 				.filter((item) => item.closest("[data-qs-radio-group]") === group)
 				.forEach((item) => {
 					const on = item.getAttribute("data-qs-radio-value") === String(current);
-					const icon = item.querySelector("[data-qs-indicator] svg");
+					const mark = item.querySelector("[data-qs-indicator]");
+					const icon = mark ? mark.querySelector("svg") : null;
 
 					item.setAttribute("aria-checked", String(on));
 					item.setAttribute("data-state", on ? "checked" : "unchecked");
 
-					if(icon) {
+					if(mark && mark.hasAttribute("data-qs-mount")) {
+						if(on !== Boolean(mark.firstElementChild)) {
+							mark.replaceChildren(...(on ? [el("span", { "data-state": "checked" }, CheckIcon({ class: classes.radioIcon }))] : []));
+						}
+					} else if(icon) {
 						icon.style.display = on ? "" : "none";
 					}
 				});
@@ -465,10 +491,19 @@ export const menuParts = (prefix, classes, contentDefaults = {}) => {
 	const RadioItem = (...args) => {
 		const { props, children } = parseArgs(args);
 		const [own, rest] = pick(props, ITEM_KEYS.concat(["value"]));
-		const mark = indicator(CircleIcon({ class: classes.radioIcon }));
+		const mark = classes.radioGlyph === "check"
+			? el("span", {
+				"data-slot": classes.radioIndicatorSlot ? `${prefix}-radio-item-indicator` : null,
+				"data-qs-mount": "",
+				class: classes.radioIndicator || classes.indicator
+			})
+			: indicator(CircleIcon({ class: classes.radioIcon }));
 
 		mark.setAttribute("data-qs-indicator", "");
-		mark.firstChild.style.display = "none";
+
+		if(mark.firstChild) {
+			mark.firstChild.style.display = "none";
+		}
 
 		const item = el("div", Object.assign(itemAttrs(own, "menuitemradio", `${prefix}-radio-item`), {
 			"aria-checked": "false",
@@ -572,8 +607,32 @@ export const menuParts = (prefix, classes, contentDefaults = {}) => {
 			}
 		});
 
+		// Radix renders a submenu in place, in a wrapper right after its trigger
+		// inside the parent menu (positioned `fixed`, so the parent doesn't clip
+		// it); one inside a Portal goes to <body>. The wrapper leaves with the
+		// submenu.
+		const inPlace = !content.hasAttribute("data-qs-portal");
+		const wrapper = inPlace ? el("div", { style: "display:contents" }) : null;
+
+		if(wrapper && typeof MutationObserver !== "undefined") {
+			new MutationObserver(() => {
+				if(!wrapper.firstChild) {
+					wrapper.remove();
+				}
+			}).observe(wrapper, { childList: true });
+		}
+
+		const place = () => {
+			if(wrapper && trigger.parentNode && trigger.nextSibling !== wrapper) {
+				trigger.after(wrapper);
+			}
+
+			return wrapper || document.body;
+		};
+
 		layerWhen(open, () => ({
 			content,
+			container: place(),
 			inside: [trigger],
 			focus: false,
 			anchor: Object.assign({ reference: trigger }, placementOf(content)),
@@ -589,7 +648,14 @@ export const menuParts = (prefix, classes, contentDefaults = {}) => {
 		return fragment;
 	};
 
-	const Portal = (...args) => fragmentOf(parseArgs(args).children);
+	/** Marks its content to render in <body> (Radix's Portal); without it a submenu renders in place. */
+	const Portal = (...args) => {
+		const fragment = fragmentOf(parseArgs(args).children);
+
+		[...fragment.children].forEach((node) => node.setAttribute("data-qs-portal", ""));
+
+		return fragment;
+	};
 
 	return {
 		Content: contentPart(`${prefix}-content`, classes.content, contentDefaults),

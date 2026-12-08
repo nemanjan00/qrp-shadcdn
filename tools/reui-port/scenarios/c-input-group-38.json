@@ -1,0 +1,6 @@
+[
+	{ "do": "type", "selector": "input", "text": "eu" },
+	{ "do": "click", "selector": "button[aria-label=\"Clear search\"]" },
+	{ "do": "click", "selector": "button[aria-label=\"Select region\"]" },
+	{ "do": "click", "selector": "[role=menuitem] >> nth=1" }
+]

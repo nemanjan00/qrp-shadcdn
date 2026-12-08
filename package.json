@@ -18,11 +18,32 @@
 		},
 		"./qrp-shadcdn.css": "./dist/qrp-shadcdn.css",
 		"./theme.css": "./styles/theme.css",
+		"./styles": {
+			"types": "./styles/index.d.ts",
+			"default": "./styles/index.js"
+		},
+		"./styles/data/*.js": {
+			"types": "./styles/look.d.ts",
+			"default": "./styles/data/*.js"
+		},
+		"./styles/*.css": "./styles/*.css",
+		"./styles/*.js": {
+			"types": "./styles/look.d.ts",
+			"default": "./styles/*.js"
+		},
 		"./package.json": "./package.json",
 		"./bundle": "./dist/qrp-shadcdn.js"
 	},
 	"sideEffects": [
-		"**/*.css"
+		"**/*.css",
+		"./styles/vega.js",
+		"./styles/nova.js",
+		"./styles/maia.js",
+		"./styles/lyra.js",
+		"./styles/mira.js",
+		"./styles/luma.js",
+		"./styles/sera.js",
+		"./styles/rhea.js"
 	],
 	"files": [
 		"index.js",
@@ -34,6 +55,17 @@
 		"reui/*.d.ts",
 		"dist",
 		"styles/theme.css",
+		"styles/*.js",
+		"styles/*.d.ts",
+		"styles/data/*.js",
+		"styles/vega.css",
+		"styles/nova.css",
+		"styles/maia.css",
+		"styles/lyra.css",
+		"styles/mira.css",
+		"styles/luma.css",
+		"styles/sera.css",
+		"styles/rhea.css",
 		"README.md"
 	],
 	"author": "Nemanja Nedeljkovic <nemanjan00@gmail.com>",
@@ -57,7 +89,7 @@
 	"scripts": {
 		"test": "NODE_OPTIONS=--max-old-space-size=1024 node --test --test-timeout=30000 'test/*.test.js'",
 		"build": "node bin/build.js",
-		"lint": "eslint index.js components utils icons reui bin test demo",
+		"lint": "eslint index.js components utils icons reui styles bin test demo",
 		"prepack": "node bin/build.js",
 		"prepare": "husky",
 		"build:demo": "node bin/build.js && tailwindcss -i demo/demo.css -o demo/demo.built.css.tmp && mv demo/demo.built.css.tmp demo/demo.built.css",

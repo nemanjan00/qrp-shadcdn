@@ -31,14 +31,13 @@ export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
 	}, Select({
-		defaultValue: countries[0],
-		items: countries
-	}, SelectTrigger(SelectValue(item => el("span", {
-		class: "flex items-center gap-2"
-	}, el("span", {}, item?.flag), el("span", {}, item?.label)))), SelectContent({
-		alignItemWithTrigger: false
+		defaultValue: countries[0].value
+	}, SelectTrigger(SelectValue({
+		placeholder: "Select country"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(countries.map(country => SelectItem({
-		value: country
+		value: country.value
 	}, el("span", {
 		class: "flex items-center gap-2"
 	}, el("span", {}, country.flag), el("span", {}, country.label))))))));

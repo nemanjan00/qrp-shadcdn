@@ -19,14 +19,15 @@ export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
 	}, Select({
-		defaultValue: plans[0],
-		items: plans
+		defaultValue: plans[0].value
 	}, SelectTrigger({
 		class: "w-[240px] [&_span.text-muted-foreground]:hidden"
-	}, SelectValue(item => item?.label)), SelectContent({
-		alignItemWithTrigger: false
+	}, SelectValue({
+		placeholder: "Select plan"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(plans.map(plan => SelectItem({
-		value: plan,
+		value: plan.value,
 		class: "[&_svg]:text-primary"
 	}, el("div", {
 		class: "flex flex-col items-start gap-px"

@@ -1,13 +1,10 @@
 // Ported from ReUI's c-stepper-21 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, effect, list, when } from "@nemanjan00/qrp";
-import { Button, Separator, cn } from "@nemanjan00/qrp-shadcdn";
+import { Button, Separator, cn, uid } from "@nemanjan00/qrp-shadcdn";
 import { Badge, Tree, TreeItem, TreeItemLabel, createTree, hotkeysCoreFeature, syncDataLoaderFeature } from "@nemanjan00/qrp-shadcdn/reui";
 import { Braces, Check, DatabaseZap, KeyRound, MonitorSmartphone } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 
-// React's useId: an id unique to each rendered instance.
-let ids = 0;
-const useId = () => `c-stepper-21-${++ids}`;
 const severities = {
 	High: "destructive-light",
 	Mild: "success-light"
@@ -177,7 +174,7 @@ function StatusIcon({
 	})));
 }
 export default function Pattern() {
-	const labelId = useId();
+	const labelId = uid("c-stepper-21");
 	// Ids are index paths, so 0.1.1 is Endpoint Security, Threat Detection,
 	// Suspicious Activity.
 	const s = state({
@@ -189,8 +186,6 @@ export default function Pattern() {
 
 	const activeIndex = () => checks.indexOf(s.active);
 	const progress = () => (s.allDone ? checks.length : activeIndex());
-	const prevRef = { current: null };
-	const nextRef = { current: null };
 	const step = () => nodes[nodes[s.active].parent];
 	const statusOf = node => node.last < progress() ? "complete" : node.first > progress() ? "upcoming" : "current";
 	const tree = createTree({
@@ -248,11 +243,11 @@ export default function Pattern() {
 		s.active = check;
 		// The pressed button disables itself at either end, so focus moves to
 		// its partner.
-		if (index === 0) nextRef.current?.focus();
+		if (index === 0) nextButton.focus();
 	}
 	function finish() {
 		s.allDone = true;
-		prevRef.current?.focus();
+		prevButton.focus();
 	}
 	const row = item => {
 		const node = item.getItemData();
@@ -284,6 +279,18 @@ export default function Pattern() {
 
 	// Side by side from 32rem, which leaves 12rem beside the 18rem tree for the
 	// text and the Previous and Next row.
+	const prevButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => activeIndex() === 0 && !s.allDone,
+		onclick: () => s.allDone ? s.allDone = false : goTo(activeIndex() - 1)
+	}, "Previous");
+	const nextButton = Button({
+		variant: "outline",
+		size: "sm",
+		disabled: () => s.allDone,
+		onclick: () => activeIndex() === checks.length - 1 ? finish() : goTo(activeIndex() + 1)
+	}, "Next");
 	return el("div", {
 		class: "@container w-full"
 	}, el("div", {
@@ -321,15 +328,5 @@ export default function Pattern() {
 		class: "text-muted-foreground text-sm"
 	}, () => step().name, " in ", () => nodes[step().parent].name)])), el("div", {
 		class: "mt-3 flex justify-start gap-2"
-	}, prevRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => activeIndex() === 0 && !s.allDone,
-		onclick: () => s.allDone ? s.allDone = false : goTo(activeIndex() - 1)
-	}, "Previous"), nextRef.current = Button({
-		variant: "outline",
-		size: "sm",
-		disabled: () => s.allDone,
-		onclick: () => activeIndex() === checks.length - 1 ? finish() : goTo(activeIndex() + 1)
-	}, "Next")))));
+	}, prevButton, nextButton))));
 }

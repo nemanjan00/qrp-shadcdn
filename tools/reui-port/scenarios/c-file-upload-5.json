@@ -1,0 +1,7 @@
+[
+	{ "do": "upload", "selector": "input[type=file]", "files": [{ "name": "report.pdf", "mimeType": "application/pdf", "size": 204800 }], "capture": false },
+	{ "do": "wait", "selector": "[data-slot=badge]:has-text('Completed: 3'), [data-slot=badge]:has-text('Failed:')" },
+	{ "do": "click", "selector": "[data-slot=button] >> nth=2" },
+	{ "do": "upload", "selector": "input[type=file]", "files": [{ "name": "huge.zip", "mimeType": "application/zip", "size": 11534336 }] },
+	{ "do": "click", "selector": "button:has-text('Clear all')" }
+]

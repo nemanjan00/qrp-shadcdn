@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "[data-slot=carousel-next]" },
+	{ "do": "click", "selector": "[data-slot=carousel-next]" },
+	{ "do": "click", "selector": "[data-slot=carousel-previous]" }
+]

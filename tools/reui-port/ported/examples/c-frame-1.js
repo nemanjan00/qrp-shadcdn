@@ -7,7 +7,7 @@ export default function Pattern() {
 		class: "w-full"
 	}, FrameHeader(FrameTitle("Section header"), FrameDescription("Description for the section")), FramePanel(el("h2", {
 		class: "text-sm font-semibold"
-	}, "Section title 2"), el("p", {
+	}, "Section title"), el("p", {
 		class: "text-muted-foreground text-sm"
 	}, "Section description")), FrameFooter(el("p", {
 		class: "text-muted-foreground text-sm"

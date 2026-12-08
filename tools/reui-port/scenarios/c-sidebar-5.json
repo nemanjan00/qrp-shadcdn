@@ -1,0 +1,9 @@
+[
+	{ "do": "type", "selector": "input[aria-label='Filter projects']", "text": "pay" },
+	{ "do": "click", "selector": "button[aria-label='Clear filter']" },
+	{ "do": "type", "selector": "input[aria-label='Filter projects']", "text": "zzz" },
+	{ "do": "press", "key": "Backspace" },
+	{ "do": "click", "selector": "button[aria-label='Clear filter']" },
+	{ "do": "click", "selector": "[data-slot=sidebar-group-action]" },
+	{ "do": "wait", "selector": "[data-slot=sidebar-menu-badge]" }
+]

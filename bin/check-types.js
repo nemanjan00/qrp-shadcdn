@@ -14,7 +14,8 @@ import process from "node:process";
 // Each package entry and its declarations.
 const ENTRIES = [
 	{ dts: "index.d.ts", entry: "../index.js" },
-	{ dts: "reui/index.d.ts", entry: "../reui/index.js" }
+	{ dts: "reui/index.d.ts", entry: "../reui/index.js" },
+	{ dts: "styles/index.d.ts", entry: "../styles/index.js" }
 ];
 const PENDING = [];
 

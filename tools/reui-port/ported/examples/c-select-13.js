@@ -21,12 +21,12 @@ export default function Pattern() {
 	}, Input({
 		placeholder: "Search...",
 		class: "flex-1"
-	}), Select({
-		items: filterItems
-	}, SelectTrigger({
+	}), Select(SelectTrigger({
 		class: "w-[140px]"
-	}, SelectValue()), SelectContent({
-		alignItemWithTrigger: false
+	}, SelectValue({
+		placeholder: "Filter"
+	})), SelectContent({
+		position: "popper"
 	}, SelectGroup(filterItems.map(item => SelectItem({
 		value: item.value
 	}, item.label))))));

@@ -3,7 +3,7 @@
 import { el } from "@nemanjan00/qrp";
 import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from "@nemanjan00/qrp-shadcdn";
 import { Badge, CodeBlock } from "@nemanjan00/qrp-shadcdn/reui";
-import { Lightbulb } from "lucide";
+import { Lightbulb as LucideLightbulb } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const TOTAL_MS = 798.1;
 const PLAN = {
@@ -34,14 +34,14 @@ const HOT_ID = "orders";
 const INDEX_SQL = `create index concurrently orders_status_created_at_idx
   on orders (status, created_at desc);`;
 
-// The path to the slow node starts open, and keepMounted keeps any node the
+// The path to the slow node starts open, and keeps any node the
 // reader opened when its parent folds.
 export default function Pattern() {
 	return el("div", {
 		class: "flex w-full max-w-lg flex-col gap-4 text-sm"
 	}, Trace(PlanRow({
 		node: PLAN
-	})), Trace(TraceCollapsible(TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("lightbulb", Lightbulb, {})), TraceTitle("Suggested an index on orders"), TraceDescription("est. 641 to 9 ms"))), TraceCollapsibleContent(CodeBlock({
+	})), Trace(TraceCollapsible(TraceCollapsibleTrigger(TraceLine(TraceIcon(lucideIcon("lightbulb", LucideLightbulb, {})), TraceTitle("Suggested an index on orders"), TraceDescription("est. 641 to 9 ms"))), TraceCollapsibleContent(CodeBlock({
 		code: INDEX_SQL,
 		language: "sql",
 		label: "Index to add"
@@ -61,9 +61,7 @@ function PlanRow({
 		variant: "warning-light"
 	}, share, "%", el("span", {
 		class: "sr-only"
-	}, " of the query time")) : null)), TraceCollapsibleContent({
-		keepMounted: true
-	}, el("div", {
+	}, " of the query time")) : null)), TraceCollapsibleContent(el("div", {
 		class: "flex flex-col gap-2"
 	}, node.details ? el("dl", {
 		class: "flex flex-col gap-0.5 text-xs"

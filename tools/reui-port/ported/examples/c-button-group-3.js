@@ -3,23 +3,23 @@
 import { el } from "@nemanjan00/qrp";
 import { Button, ButtonGroup } from "@nemanjan00/qrp-shadcdn";
 import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
-import { FileText, Pencil, Upload } from "lucide";
+import { FileText as LucideFileText, Pencil as LucidePencil, Upload as LucideUpload } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {
 	return ButtonGroup(Button({
 		variant: "outline"
-	}, lucideIcon("file-text", FileText, {
+	}, lucideIcon("file-text", LucideFileText, {
 		"aria-hidden": "true"
 	}), Badge({
 		variant: "warning-light"
 	}, "Draft")), Button({
 		variant: "outline"
-	}, lucideIcon("pencil", Pencil, {
+	}, lucideIcon("pencil", LucidePencil, {
 		"aria-hidden": "true"
 	}), el("span", {}, "Edit")), Button({
 		variant: "outline",
 		size: "icon"
-	}, lucideIcon("upload", Upload, {
+	}, lucideIcon("upload", LucideUpload, {
 		"aria-hidden": "true"
 	})));
 }

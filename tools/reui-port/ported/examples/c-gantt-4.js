@@ -91,17 +91,17 @@ function buildBars(anchor) {
 }
 export default function Pattern() {
 	const bars = buildBars(new Date());
-	const apiRef = { current: null };
-	// A ref (not state) counts the adds, so it advances synchronously and stays
+	const gantt = { api: null };
+	// A plain counter (not state) counts the adds, so it advances synchronously and stays
 	// correct even when the button is clicked several times in a row.
-	const addedRef = { current: 0 };
+	const added = { count: 0 };
 
 	// Add a 2-day assignment to the next teammate in rotation. Successive adds
 	// to the same person overlap and stack into extra lanes on that row.
 	const addAssignment = () => {
-		const api = apiRef.current;
+		const api = gantt.api;
 		if (!api) return;
-		const n = addedRef.current++;
+		const n = added.count++;
 		const person = PEOPLE[n % PEOPLE.length];
 		const task = TASK_POOL[n % TASK_POOL.length];
 		const week = startOfWeek(startOfDay(new Date()), {
@@ -128,7 +128,9 @@ export default function Pattern() {
 		defaultEvents: bars,
 		resources: RESOURCES,
 		defaultScale: "week",
-		apiRef: apiRef,
+		setApi: (api) => {
+			gantt.api = api;
+		},
 		offDays: true,
 		treePanel: {
 			width: 220

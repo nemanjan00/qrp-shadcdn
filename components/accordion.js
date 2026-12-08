@@ -19,7 +19,7 @@ import { disclosure } from "@nemanjan00/qrp/behaviors/disclosure";
 import { createContext } from "@nemanjan00/qrp/context";
 import { parseArgs, pick, cn, part, controllable, uid } from "../utils/index.js";
 import { members, joinGroup, isDisabled, roveTarget, showPanel, bound } from "../utils/roving.js";
-import { ChevronDownIcon } from "../icons/index.js";
+import { ChevronDownIcon, ChevronUpIcon } from "../icons/index.js";
 
 const HEIGHT_VAR = "--radix-accordion-content-height";
 
@@ -139,7 +139,11 @@ export const AccordionTrigger = (...args) => {
 
 	const trigger = el("button", Object.assign({ type: "button", "data-slot": "accordion-trigger" }, rest, {
 		class: cn("flex flex-1 items-start justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-all outline-none hover:underline focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180", own.class)
-	}), ...children, ChevronDownIcon({ class: "pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-transform duration-200" }));
+	}), ...children,
+	ChevronDownIcon({ "data-slot": "accordion-trigger-icon", class: "pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-transform duration-200" }),
+	// shadcn's newer styles swap this in while open; this style rotates the
+	// down chevron instead, so the up one stays hidden (same parts, same DOM).
+	ChevronUpIcon({ "data-slot": "accordion-trigger-icon", class: "pointer-events-none hidden size-4 shrink-0" }));
 	const heading = el("h3", { class: "flex" }, trigger);
 	const join = joinGroup(trigger);
 
@@ -160,7 +164,11 @@ export const AccordionTrigger = (...args) => {
 		if(accordion && item) {
 			const isOpen = item.disclosure.state.open;
 
-			trigger.disabled = accordion.disabled || item.disabled;
+			const disabled = accordion.disabled || item.disabled;
+
+			trigger.disabled = disabled;
+			trigger.toggleAttribute("data-disabled", disabled);
+			heading.toggleAttribute("data-disabled", disabled);
 			// Single + not collapsible: the open item can't be closed — say so.
 			trigger.setAttribute("aria-disabled", String(isOpen && !accordion.multiple && !accordion.collapsible));
 		}
@@ -190,9 +198,20 @@ export const AccordionContent = (...args) => {
 	const { props, children } = parseArgs(args);
 	const [own, rest] = pick(props, ["class"]);
 
-	return AccordionItemContext.watch(el("div", Object.assign({ "data-slot": "accordion-content", role: "region" }, rest, {
+	const panel = el("div", Object.assign({ "data-slot": "accordion-content", role: "region" }, rest, {
 		class: "overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
-	}), el("div", { class: cn("pt-0 pb-4", own.class) }, ...children)), (item, content) => {
+	}), el("div", { class: cn("h-(--radix-accordion-content-height) pt-0 pb-4 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4", own.class) }, ...children));
+
+	// The inner wrapper takes the measured height only while the panel animates:
+	// a height left behind would clip content that grows while open, and would
+	// feed back into the next open's measurement.
+	panel.addEventListener("animationend", (event) => {
+		if(event.target === panel) {
+			panel.style.removeProperty(HEIGHT_VAR);
+		}
+	});
+
+	return AccordionItemContext.watch(panel, (item, content) => {
 		if(!item) {
 			// Not inside an item yet: start closed (no animation on first render).
 			showPanel(content, false, HEIGHT_VAR);

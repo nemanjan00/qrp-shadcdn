@@ -1,11 +1,13 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
+import look from "../look/index.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const SIDES = {
 	reference: {
-		root: join(ROOT, "reference"),
+		// REUI_STYLE / REUI_REFERENCE pick another look's app (src/look).
+		root: look.reference,
 		// ReUI's examples import types without `type` (`import { ColumnDef }
 		// from "@tanstack/react-table"`), and the reference tsconfig sets
 		// verbatimModuleSyntax, so oxc kept them as value imports and the page
@@ -28,7 +30,13 @@ const loadVite = (root) => {
 const servers = {
 	_running: {},
 
-	start: (side) => {
+	/**
+	 * @param {string} side  "reference" or "qrp"
+	 * @param {object} [options]
+	 * @param {number} [options.port]  fixed port (default: a free one, so parallel runs never collide)
+	 * @param {boolean} [options.hmr]  live reload, for browsing by hand
+	 */
+	start: (side, options = {}) => {
 		const config = SIDES[side];
 		return loadVite(config.resolveFrom || config.root)
 			.then((vite) => vite.createServer({
@@ -36,8 +44,7 @@ const servers = {
 				root: config.root,
 				configFile: undefined,
 				logLevel: "warn",
-				// Port 0: the OS picks a free one, so parallel runs never collide.
-				server: { port: 0, strictPort: false, hmr: false }
+				server: { port: options.port || 0, strictPort: Boolean(options.port), hmr: Boolean(options.hmr) }
 			}))
 			.then((server) => server.listen())
 			.then((server) => {

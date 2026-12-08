@@ -1,0 +1,136 @@
+// Fetches shadcn/ui's blocks (MIT) into the React reference app: each block's
+// files under reference/src/blocks/<name>/, then the stock ui parts they use
+// through the shadcn CLI (the path a shadcn user takes) and their npm
+// dependencies through npm.
+//
+// The shadcn CLI cannot install the blocks themselves side by side: every
+// sidebar block ships its own components/app-sidebar.tsx, and the CLI writes
+// them all to the same path. So the block files are written per block, with
+// their `@/registry/<style>/…` imports pointed at the app's aliases.
+// Usage: node bin/fetch.js [--refresh] [name...]
+import { spawn } from "node:child_process";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import registry from "../src/registry/index.js";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const REFERENCE = join(ROOT, "reference");
+const BLOCKS = join(REFERENCE, "src/blocks");
+// Registry files are named relative to one of these roots; the rest of the
+// path is kept under the block's folder.
+const FILE_ROOTS = [/^registry\/[^/]+\/blocks\/[^/]+\//, /^registry\/[^/]+\/charts\//, /^blocks\//];
+// `@/registry/<style>/<kind>/…` → the app's own aliases.
+const IMPORT_REWRITES = [
+	[/@\/registry\/[\w-]+\/blocks\//g, "@/blocks/"],
+	[/@\/registry\/[\w-]+\/ui\//g, "@/components/ui/"],
+	[/@\/registry\/[\w-]+\/hooks\//g, "@/hooks/"],
+	[/@\/registry\/[\w-]+\/lib\//g, "@/lib/"]
+];
+// Installed with the app itself, not per block.
+const SKIP_DEPENDENCIES = new Set(["cn", "react", "react-dom"]);
+// Bare specifiers a block imports: some blocks use a package their item does
+// not list (calendar-30 imports little-date), so imports are scanned too.
+const BARE_IMPORT = /from\s+"((?:@[\w.-]+\/)?[\w.-]+)[^"]*"/g;
+// reui.io-style throttling does not apply, but keep the CLI calls sequential.
+const PAUSE_MS = 500;
+
+// Tailwind skips gitignored files even under an explicit @source, and the
+// fetched sources are gitignored: their class candidates are handed to it as
+// an @source inline() list in a CSS file the app imports (an @import is
+// resolved whatever git ignores).
+const CLASSES_CSS = join(REFERENCE, "src/fetched-classes.css");
+const SCANNED = ["src/blocks", "src/components/ui", "src/hooks"];
+const CANDIDATE = /[a-z]/i;
+
+const args = process.argv.slice(2);
+const refresh = args.includes("--refresh");
+const classesOnly = args.includes("--classes-only");
+const only = args.filter((arg) => !arg.startsWith("--"));
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const run = (command, commandArgs) => {
+	return new Promise((resolve, reject) => {
+		const child = spawn(command, commandArgs, { cwd: REFERENCE, stdio: "inherit" });
+		child.on("exit", (code) => {
+			if (code === 0) {
+				resolve();
+			} else {
+				reject(new Error(`${command} ${commandArgs.slice(0, 3).join(" ")}… exited ${code}`));
+			}
+		});
+	});
+};
+
+const localPath = (block, path) => {
+	const root = FILE_ROOTS.find((pattern) => pattern.test(path));
+	if (!root) {
+		throw new Error(`${block.name}: unexpected file path ${path}`);
+	}
+	return join(BLOCKS, block.name, path.replace(root, ""));
+};
+
+const rewriteImports = (content) => {
+	return IMPORT_REWRITES.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), content);
+};
+
+const writeBlock = (block) => {
+	return registry.getItem(block, { refresh }).then((item) => {
+		return Promise.all(item.files.map((file) => {
+			const target = localPath(block, file.path);
+			return mkdir(dirname(target), { recursive: true })
+				.then(() => writeFile(target, rewriteImports(file.content)));
+		})).then(() => {
+			console.log(`[fetch] ${block.name}: ${item.files.length} files`);
+			const imported = item.files.flatMap((file) => Array.from(file.content.matchAll(BARE_IMPORT), (match) => match[1]))
+				.filter((name) => !name.startsWith("@/") && !name.startsWith("."));
+			return { ...item, dependencies: (item.dependencies || []).concat(imported) };
+		});
+	});
+};
+
+const unique = (lists) => Array.from(new Set(lists.flat())).sort();
+
+const writeClassList = () => Promise.all(SCANNED.map((dir) => readdir(join(REFERENCE, dir), { recursive: true })
+	.then((files) => Promise.all(files.filter((file) => /\.(tsx|ts)$/.test(file)).map((file) => readFile(join(REFERENCE, dir, file), "utf8"))))
+	.catch(() => [])))
+	.then((sources) => {
+		const tokens = unique(sources.flat().map((source) => Array.from(source.matchAll(/"([^"]*)"|`([^`]*)`/g), (match) => (match[1] || match[2] || "").split(/\s+/)).flat()))
+			.filter((token) => token && CANDIDATE.test(token) && !/["{}\\]/.test(token));
+		// One inline() per line: brace expansion or a stray token can only
+		// spoil its own line.
+		const lines = tokens.map((token) => `@source inline(${JSON.stringify(token)});`);
+		const body = `/* Generated by bin/fetch.js from the fetched (gitignored) sources. */\n${lines.join("\n")}\n`;
+		return writeFile(CLASSES_CSS, body).then(() => console.log(`[fetch] ${tokens.length} class candidates → src/fetched-classes.css`));
+	});
+
+(classesOnly ? writeClassList().then(() => process.exit(0)) : Promise.resolve())
+	.then(() => registry.getBlocks({ refresh }))
+	.then((blocks) => {
+		const picked = only.length ? blocks.filter((block) => only.includes(block.name)) : blocks;
+		const unknown = only.filter((name) => !blocks.some((block) => block.name === name));
+		if (unknown.length) {
+			throw new Error(`not a shadcn block: ${unknown.join(" ")}`);
+		}
+		return picked.reduce((previous, block) => {
+			return previous.then((items) => writeBlock(block).then((item) => items.concat([item])));
+		}, Promise.resolve([]));
+	})
+	.then((items) => {
+		const ui = unique(items.map((item) => item.registryDependencies || []));
+		const npm = unique(items.map((item) => item.dependencies || [])).filter((name) => !SKIP_DEPENDENCIES.has(name));
+		console.log(`[fetch] ui: ${ui.join(" ")}`);
+		console.log(`[fetch] npm: ${npm.join(" ")}`);
+		return sleep(PAUSE_MS)
+			.then(() => run("npx", ["-y", "shadcn@latest", "add", "-y", "-o", ...ui]))
+			.then(() => (npm.length ? run("npm", ["install", "--no-audit", "--no-fund", ...npm]) : null))
+			.then(writeClassList)
+			.then(() => {
+				console.log(`[fetch] done: ${items.length} blocks`);
+			});
+	})
+	.catch((error) => {
+		console.error(error);
+		process.exit(1);
+	});

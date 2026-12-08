@@ -1,0 +1,14 @@
+[
+	{ "do": "click", "selector": "tr[data-row-id=\"1\"] td[data-col-id=name]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "click", "selector": "tr[data-row-id=\"2\"] td[data-col-id=name]" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "press", "key": "X" },
+	{ "do": "press", "key": "Enter" },
+	{ "do": "click", "selector": "tr[data-row-id=\"3\"] td[data-col-id=stock]" },
+	{ "do": "press", "key": "Delete" },
+	{ "do": "click", "selector": "tr[data-row-id=\"1\"] td[data-col-id=name]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Shift+ArrowRight" },
+	{ "do": "press", "key": "Shift+ArrowDown" }
+]

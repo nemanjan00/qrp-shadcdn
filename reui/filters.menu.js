@@ -51,7 +51,7 @@ const scrollArea = (content) => {
 	const viewport = el("div", {
 		"data-slot": "scroll-area-viewport",
 		tabindex: "-1",
-		class: "base-ui-disable-scrollbar size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1",
+		class: "no-scrollbar size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1",
 		style: { overflow: "auto", scrollbarWidth: "none" }
 	}, content);
 	const thumb = el("div", { "data-slot": "scroll-area-thumb", "data-orientation": "vertical", class: "relative flex-1 rounded-full bg-border" });

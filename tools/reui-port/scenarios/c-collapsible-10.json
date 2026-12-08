@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "button:has-text(\"components\")" },
+	{ "do": "click", "selector": "button:has-text(\"ui\")" },
+	{ "do": "click", "selector": "text=card.tsx" },
+	{ "do": "click", "selector": "[role=tab]:has-text(\"Outline\")" }
+]

@@ -1,5 +1,6 @@
 [
-	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]" },
+	{ "do": "click", "selector": "[data-slot=emoji-picker-trigger]", "capture": false },
+	{ "do": "wait", "selector": "[data-slot=emoji-picker-category]:not([disabled])" },
 	{ "do": "hover", "selector": "[data-slot=emoji-picker-emoji] >> nth=1" },
 	{ "do": "type", "selector": "input[role=combobox]", "text": "ship" },
 	{ "do": "press", "key": "Enter" },

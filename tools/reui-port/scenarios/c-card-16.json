@@ -1,0 +1,4 @@
+[
+	{ "do": "click", "selector": "[aria-haspopup=menu]" },
+	{ "do": "click", "selector": "[role=menuitem]:has-text(\"Edit\")" }
+]

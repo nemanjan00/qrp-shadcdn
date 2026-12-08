@@ -1,0 +1,14 @@
+[
+	{
+		"do": "click",
+		"selector": "[data-day] >> nth=10"
+	},
+	{
+		"do": "click",
+		"selector": "[data-day] >> nth=12"
+	},
+	{
+		"do": "click",
+		"selector": "[data-day] >> nth=40"
+	}
+]

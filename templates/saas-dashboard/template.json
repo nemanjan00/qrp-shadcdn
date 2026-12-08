@@ -1,0 +1,7 @@
+{
+	"name": "saas-dashboard",
+	"title": "SaaS dashboard",
+	"description": "A collapsible-sidebar app shell with an onboarding checklist, KPI cards, traffic analytics, an account management grid and AI usage views.",
+	"screenshot": "templates/saas-dashboard/screenshot.png",
+	"categories": ["dashboard", "app-shell", "analytics"]
+}

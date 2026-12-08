@@ -116,7 +116,7 @@ fs.mkdirSync(OUTDIR, { recursive: true });
 // Fail the build if anything but the bare core is imported from qrp.
 const verifyImports = () => {
 	const code = fs.readFileSync(JS_OUT, "utf8");
-	const imports = [...code.matchAll(/from\s*"([^"]+)"/g)].map((match) => match[1]);
+	const imports = [...code.matchAll(/(?<![\w"'`$])from\s*"([^"]+)"/g)].map((match) => match[1]);
 	const stray = imports.filter((spec) => spec !== "@nemanjan00/qrp");
 
 	if(stray.length > 0) {

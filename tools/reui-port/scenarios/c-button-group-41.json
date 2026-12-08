@@ -1,0 +1,4 @@
+[
+	{ "do": "hover", "selector": "button:has-text(\"Gemini\")" },
+	{ "do": "click", "selector": "button:has-text(\"Gemini\")" }
+]

@@ -1,0 +1,7 @@
+[
+	{ "do": "click", "selector": "button[aria-label=\"Next stage\"]" },
+	{ "do": "click", "selector": "button[aria-label=\"Next stage\"]" },
+	{ "do": "click", "selector": "[aria-haspopup=menu] >> nth=0" },
+	{ "do": "click", "selector": "[role=menuitem]:has-text(\"Lead\")" },
+	{ "do": "click", "selector": "button[aria-label=\"Next stage\"]" }
+]

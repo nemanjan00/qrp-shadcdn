@@ -1,0 +1,13 @@
+{
+	"name": "qrp-shadcdn-templates",
+	"private": true,
+	"description": "Full-page qrp-shadcdn templates, one Vite project per folder. Not part of the npm package.",
+	"workspaces": [
+		"saas-dashboard",
+		"admin-crud",
+		"marketing-landing",
+		"auth-flow",
+		"settings",
+		"ai-chat"
+	]
+}

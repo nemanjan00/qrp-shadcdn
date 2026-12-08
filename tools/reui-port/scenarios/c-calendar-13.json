@@ -1,0 +1,5 @@
+[
+	{ "do": "click", "selector": "button:has-text(\"January 2026\")" },
+	{ "do": "click", "selector": "button:has-text(\"2027\")" },
+	{ "do": "click", "selector": "button:has-text(\"Mar\")" }
+]

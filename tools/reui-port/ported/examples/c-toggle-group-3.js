@@ -6,15 +6,17 @@ export default function Pattern() {
 	return el("div", {
 		class: "flex flex-col items-center justify-center gap-4"
 	}, ToggleGroup({
+		type: "single",
 		size: "sm",
-		defaultValue: ["top"],
+		defaultValue: "top",
 		variant: "outline"
 	}, ToggleGroupItem({
 		value: "top"
 	}, "Top"), ToggleGroupItem({
 		value: "bottom"
 	}, "Bottom")), ToggleGroup({
-		defaultValue: ["top"],
+		type: "single",
+		defaultValue: "top",
 		variant: "outline"
 	}, ToggleGroupItem({
 		value: "top"

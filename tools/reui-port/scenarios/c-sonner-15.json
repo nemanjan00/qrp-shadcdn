@@ -1,0 +1,4 @@
+[
+	{ "do": "click", "selector": "button:text-is('Invert Invite Toast')" },
+	{ "do": "click", "selector": "[data-sonner-toast] button:text-is('Accept')" }
+]

@@ -300,7 +300,9 @@ export default function Pattern() {
 		class: "flex h-full w-full grow flex-col items-stretch gap-4"
 	}, el("div", {
 		class: "flex w-full justify-end"
-	}, DropdownMenu(DropdownMenuTrigger(Button({
+	}, DropdownMenu(DropdownMenuTrigger({
+		"data-slot": "dropdown-menu-trigger"
+	}, Button({
 		variant: "outline",
 		size: "sm",
 		class: "flex items-center gap-2"
@@ -315,7 +317,9 @@ export default function Pattern() {
 		class: "flex grow items-center justify-center"
 	}, Dialog({
 		open: [s, "open"]
-	}, DialogTrigger(Button({
+	}, DialogTrigger({
+		"data-slot": "dialog-trigger"
+	}, Button({
 		variant: "outline",
 		class: "w-56 justify-start"
 	}, lucideIcon("calendar", Calendar, {}), displayText)), DialogContent({
@@ -332,7 +336,9 @@ export default function Pattern() {
 		i18n: currentI18n,
 		dayDateFormat: () => currentMeta().dateFormat,
 		weekStartsOn: () => currentMeta().weekStartsOn
-	})), DialogFooter(DialogClose(Button({
+	})), DialogFooter(DialogClose({
+		"data-slot": "dialog-close"
+	}, Button({
 		variant: "outline",
 		onclick: handleCancel
 	}, () => currentI18n().cancel)), Button({

@@ -1,0 +1,7 @@
+[
+	{"do": "upload", "selector": "input[type=file]", "files": [{"name": "notes.txt", "mimeType": "text/plain", "size": 1200}], "capture": false},
+	{"do": "wait", "selector": "tr:has-text('notes.txt') div.size-8.justify-center:not(.shrink-0)"},
+	{"do": "click", "selector": "tr:has-text('intro.zip') [data-slot=button] >> nth=1"},
+	{"do": "upload", "selector": "input[type=file]", "files": [{"name": "f0.txt", "mimeType": "text/plain", "size": 10}, {"name": "f1.txt", "mimeType": "text/plain", "size": 11}, {"name": "f2.txt", "mimeType": "text/plain", "size": 12}, {"name": "f3.txt", "mimeType": "text/plain", "size": 13}, {"name": "f4.txt", "mimeType": "text/plain", "size": 14}, {"name": "f5.txt", "mimeType": "text/plain", "size": 15}, {"name": "f6.txt", "mimeType": "text/plain", "size": 16}]},
+	{"do": "click", "selector": "button:has-text('Remove all')"}
+]

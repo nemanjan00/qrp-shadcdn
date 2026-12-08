@@ -8,7 +8,7 @@
  * Ported from ReUI (https://reui.io/docs/components/file-type, MIT, Keenthemes).
  */
 
-import { el } from "@nemanjan00/qrp";
+import { el, derive } from "@nemanjan00/qrp";
 import { parseArgs, pick, variants, cn, read } from "../utils/index.js";
 
 /**
@@ -755,47 +755,6 @@ const LABEL_BASE = [
 
 const LABEL_TEXT_BASE = "max-w-[min(95cqw,calc(100%+2*max(0px,var(--file-type-label-px,7cqw)-7cqw)))] shrink-0 truncate py-[0.25em] [text-box:trim-both_cap_alphabetic] @max-[21px]:max-w-full";
 
-const ARBITRARY_PROPERTY = /^\[([\w-]+):/;
-
-/**
- * The variant prefix and property of an arbitrary-property class
- * (`@max-[21px]:[--x:a]` → `@max-[21px]:--x`), or null for any other class.
- *
- * @param {string} token
- * @returns {string|null}
- */
-const arbitraryKey = (token) => {
-	const cut = [...token].reduce((acc, char, index) => {
-		if(char === "[") {
-			return { depth: acc.depth + 1, at: acc.at };
-		}
-		if(char === "]") {
-			return { depth: acc.depth - 1, at: acc.at };
-		}
-
-		return char === ":" && acc.depth === 0 ? { depth: 0, at: index } : acc;
-	}, { depth: 0, at: -1 }).at;
-	const match = token.slice(cut + 1).match(ARBITRARY_PROPERTY);
-
-	return match ? `${token.slice(0, cut + 1)}${match[1]}` : null;
-};
-
-/**
- * Drop an arbitrary property (`[--x:a]`) that a later one of the same name and
- * variants overrides, as tailwind-merge does: a type's own
- * `[--file-type-foreground:…]` replaces the root's white default.
- * TODO(qrp): utils/merge.js could own this rule for every component.
- *
- * @param {string} classes
- * @returns {string}
- */
-const mergeArbitrary = (classes) => {
-	const tokens = classes.split(" ").filter(Boolean);
-	const keys = tokens.map(arbitraryKey);
-
-	return tokens.filter((_, index) => keys[index] === null || !keys.slice(index + 1).includes(keys[index])).join(" ");
-};
-
 /**
  * A custom icon as a node: a factory is called per render, and a node
  * already mounted elsewhere is cloned, so one icon can mark several files.
@@ -905,31 +864,35 @@ export const FileType = (...args) => {
 		icon: own.icon,
 		labelClassName: own.labelClassName
 	});
-	const derive = (fn) => (reactive ? () => fn(current()) : fn(current()));
-	const info = (values) => describe(values);
-	const children = (values) => {
-		const view = info(values);
+	// Props and what they describe, derived once per change and shared by every
+	// reactive attribute (a static icon computes them once).
+	const compute = () => {
+		const values = current();
 
-		return [
-			svgPart(values.variant, view),
-			view.hasIcon ? iconPart(values.variant, values.icon) : null,
-			view.showLabel ? labelPart(values.variant, view.text, values.labelClassName) : null
-		].filter(Boolean);
+		return { values, info: describe(values) };
 	};
+	const view = reactive ? derive(compute) : { value: compute() };
+	const snapshot = () => view.value;
+	const bindTo = (fn) => (reactive ? () => fn(snapshot()) : fn(snapshot()));
+	const children = ({ values, info }) => [
+		svgPart(values.variant, info),
+		info.hasIcon ? iconPart(values.variant, values.icon) : null,
+		info.showLabel ? labelPart(values.variant, info.text, values.labelClassName) : null
+	].filter(Boolean);
 
 	return el("span", Object.assign({
 		role: "img",
-		"aria-label": derive((values) => info(values).name),
+		"aria-label": bindTo(({ info }) => info.name),
 		"data-slot": "file-type",
-		"data-type": derive((values) => info(values).resolved.type),
-		"data-category": derive((values) => info(values).resolved.category),
-		"data-variant": derive((values) => values.variant),
-		"data-size": derive((values) => values.size)
+		"data-type": bindTo(({ info }) => info.resolved.type),
+		"data-category": bindTo(({ info }) => info.resolved.category),
+		"data-variant": bindTo(({ values }) => values.variant),
+		"data-size": bindTo(({ values }) => values.size)
 	}, rest, {
-		class: derive((values) => mergeArbitrary(cn(
+		class: bindTo(({ values, info }) => cn(
 			fileTypeVariants({ size: values.size }),
-			values.variant === "mono" ? MONO : info(values).resolved.color,
+			values.variant === "mono" ? MONO : info.resolved.color,
 			read(own.class)
-		)))
-	}), reactive ? () => children(current()) : children(current()));
+		))
+	}), reactive ? () => children(snapshot()) : children(snapshot()));
 };

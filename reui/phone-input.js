@@ -5,8 +5,9 @@
  *
  *   PhoneInput({ defaultCountry: "NL", placeholder: "Enter phone number", onChange: (value) => … })
  *
- * `value` (E.164 string, thunk, or `[state, "key"]`), `onChange(value)` ("" when
- * empty), `defaultCountry`, `variant: "sm" | "default" | "lg"`, `disabled`,
+ * `value` (E.164 string, thunk, or `[state, "key"]`), `defaultValue`,
+ * `onValueChange(value)` ("" when empty; `onChange` is kept as an alias, the
+ * react-phone-number-input name), `defaultCountry`, `variant: "sm" | "default" | "lg"`, `disabled`,
  * `readOnly`, `international`, `countries`, `labels`, `flags`, `flagUrl`,
  * `addInternationalOption`, `countryCallingCodeEditable`, `limitMaxLength`,
  * `focusInputOnCountrySelection`, `initialValueFormat`, `onCountryChange`,
@@ -21,7 +22,7 @@
 
 import { el, state, effect, untracked, list, when, batch } from "@nemanjan00/qrp";
 import parsePhoneNumber, { AsYouType, Metadata, getCountries, getCountryCallingCode, isSupportedCountry, parseIncompletePhoneNumber, formatIncompletePhoneNumber } from "libphonenumber-js";
-import { parseArgs, pick, cn, read, uid } from "../utils/index.js";
+import { parseArgs, pick, cn, read, uid, controllable } from "../utils/index.js";
 import { layerWhen } from "../utils/layer.js";
 import { Button } from "../components/button.js";
 import { Input } from "../components/input.js";
@@ -571,7 +572,7 @@ const FlagComponent = (country, countryName, flags, flagUrl) => el("span", {
 // --- the component ------------------------------------------------------------
 
 const OWN_PROPS = [
-	"class", "variant", "popupClassName", "scrollAreaClassName", "value", "bind", "onChange", "defaultCountry",
+	"class", "variant", "popupClassName", "scrollAreaClassName", "value", "bind", "defaultValue", "onValueChange", "onChange", "defaultCountry",
 	"disabled", "readOnly", "readonly", "international", "countries", "labels", "flags", "flagUrl", "addInternationalOption",
 	"countryCallingCodeEditable", "limitMaxLength", "focusInputOnCountrySelection", "initialValueFormat",
 	"displayInitialValueAsLocalNumber", "onCountryChange", "style", "autocomplete", "autoComplete"
@@ -588,7 +589,9 @@ const setFlag = (node, name, on) => {
 /**
  * @param {object} [props] tel-input props plus:
  * @param {string|Function|Array} [props.value] E.164 value, thunk, or [state, key]
- * @param {Function} [props.onChange] (value) => void — E.164, or "" when empty
+ * @param {string} [props.defaultValue] initial E.164 value when uncontrolled
+ * @param {Function} [props.onValueChange] (value) => void — E.164, or "" when empty
+ * @param {Function} [props.onChange] alias of onValueChange (react-phone-number-input's name)
  * @param {string} [props.defaultCountry] two-letter code, e.g. "US"
  * @param {("sm"|"default"|"lg")} [props.variant]
  * @param {boolean} [props.disabled]
@@ -629,15 +632,10 @@ export const PhoneInput = (...args) => {
 		.sort((a, b) => a.label.localeCompare(b.label));
 	const anyCountry = () => options[0].value;
 
-	const external = () => {
-		const source = own.bind || own.value;
-
-		if(Array.isArray(source)) {
-			return source[0][source[1]] || undefined;
-		}
-
-		return read(source) || undefined;
-	};
+	const model = controllable(own.bind || own.value, own.defaultValue, (value) => {
+		[own.onValueChange, own.onChange].filter(Boolean).forEach((callback) => callback(value));
+	});
+	const external = () => model.get() || undefined;
 
 	const preselected = (value, phoneNumber) => {
 		const fromNumber = phoneNumber && phoneNumber.country;
@@ -662,17 +660,7 @@ export const PhoneInput = (...args) => {
 		highlighted: null
 	});
 
-	const emit = (value) => {
-		const source = own.bind || own.value;
-
-		if(Array.isArray(source)) {
-			source[0][source[1]] = value || "";
-		}
-
-		if(own.onChange) {
-			own.onChange(value || "");
-		}
-	};
+	const emit = (value) => model.set(value || "");
 
 	// An outside value change resets the input, like the library's
 	// getDerivedStateFromProps (a value the input just emitted is ignored).
@@ -829,6 +817,10 @@ export const PhoneInput = (...args) => {
 	});
 
 	// --- the country select (ReUI's CountrySelect on a Combobox) ---
+	// TODO(qrp-shadcdn): components/combobox.js has no mode with a button
+	// trigger and the search input inside the popup (Base UI's pattern), so
+	// the stock parts below are wired by hand: open/close, filtering,
+	// highlight, aria-activedescendant, Escape. That mode would remove this.
 
 	const listId = uid("phone-input-list");
 	const rowId = (country) => `${listId}-${country}`;
@@ -853,8 +845,6 @@ export const PhoneInput = (...args) => {
 	trigger.setAttribute("aria-haspopup", "dialog");
 	trigger.removeAttribute("data-variant");
 	trigger.removeAttribute("data-size");
-
-	effect(() => setFlag(trigger, "data-disabled", disabled()));
 
 	const hidden = el("input", {
 		"aria-hidden": "true",
@@ -980,7 +970,7 @@ export const PhoneInput = (...args) => {
 		const isOpen = st.open;
 
 		trigger.setAttribute("aria-expanded", String(isOpen));
-		trigger.setAttribute("data-state", isOpen ? "open" : "closed");
+		// Base UI's trigger carries no state while closed, only data-popup-open.
 		setFlag(trigger, "data-popup-open", isOpen);
 		setFlag(trigger, "data-pressed", isOpen);
 

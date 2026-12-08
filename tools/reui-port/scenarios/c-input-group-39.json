@@ -1,0 +1,10 @@
+[
+	{ "do": "type", "selector": "input", "text": "ann" },
+	{ "do": "click", "selector": "[aria-label=\"Clear search\"]" },
+	{ "do": "click", "selector": "[data-slot=popover-trigger]" },
+	{ "do": "click", "selector": "[role=checkbox] >> nth=0" },
+	{ "do": "press", "key": "Escape" },
+	{ "do": "click", "selector": "[data-slot=dropdown-menu-trigger]" },
+	{ "do": "press", "key": "ArrowDown" },
+	{ "do": "press", "key": "Escape" }
+]

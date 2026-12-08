@@ -95,7 +95,7 @@ test("Tooltip: opens on hover after the delay, closes on leave, describes the tr
 	assert.equal(trigger.getAttribute("aria-describedby"), content.id);
 	// Preferred side is top, but the trigger sits at y=0 here, so it flips.
 	assert.equal(content.dataset.side, "bottom");
-	assert.ok(content.querySelector("[data-slot=tooltip-arrow]"));
+	assert.ok(content.querySelector("[data-qs-role=tooltip-arrow] svg"));
 
 	trigger.dispatchEvent(new Event("pointerleave"));
 	await tick(20);
@@ -124,6 +124,23 @@ test("HoverCard: stays open while the pointer is over the card", async () => {
 	document.body.replaceChildren();
 });
 
+test("HoverCard: Radix trigger state, not a description; card contents leave the Tab order", async () => {
+	document.body.append(HoverCard({ openDelay: 0, closeDelay: 0 }, HoverCardTrigger({ href: "#" }, "@nextjs"), HoverCardContent(Button("Follow"))));
+
+	const trigger = document.querySelector("a");
+
+	assert.equal(trigger.dataset.state, "closed");
+	trigger.dispatchEvent(new Event("pointerenter"));
+	await tick();
+	assert.equal(trigger.dataset.state, "open");
+	assert.equal(trigger.hasAttribute("aria-describedby"), false);
+	assert.equal(slot("hover-card-content").querySelector("button").getAttribute("tabindex"), "-1");
+	trigger.dispatchEvent(new Event("pointerleave"));
+	await tick(20);
+	assert.equal(trigger.dataset.state, "closed");
+	document.body.replaceChildren();
+});
+
 test("layerWhen: re-entering the open effect while a layer opens opens it once", async () => {
 	const { layerWhen } = await import("../utils/layer.js");
 	const { controllable } = await import("../utils/index.js");
@@ -148,6 +165,55 @@ test("layerWhen: re-entering the open effect while a layer opens opens it once",
 	open.set(true);
 	assert.equal(builds, 1, "one layer, not one per re-entry");
 	open.set(false);
+	await tick();
+	document.body.replaceChildren();
+});
+
+test("TooltipTrigger: a single child is the trigger; asChild: false wraps it in a button", () => {
+	const button = Button("Hover");
+
+	assert.ok(TooltipTrigger({ asChild: true }, button) === button);
+	assert.equal(button.hasAttribute("aschild"), false);
+
+	const icon = document.createElement("svg");
+	const wrapper = TooltipTrigger({ asChild: false, class: "text-muted-foreground" }, icon);
+
+	assert.equal(wrapper.tagName, "BUTTON");
+	assert.equal(wrapper.dataset.slot, "tooltip-trigger");
+	assert.equal(wrapper.getAttribute("type"), "button");
+	assert.equal(wrapper.className, "text-muted-foreground");
+	assert.ok(wrapper.firstChild === icon);
+});
+
+test("roleMarker parts: asChild gives the child the part's data-slot (Radix Slot merge)", () => {
+	const plain = Button("Plain");
+	const slotted = Button("Slotted");
+
+	assert.ok(PopoverTrigger(plain) === plain);
+	assert.equal(plain.dataset.slot, "button", "without asChild the child keeps its slot");
+	assert.ok(PopoverTrigger({ asChild: true }, slotted) === slotted);
+	assert.equal(slotted.dataset.slot, "popover-trigger");
+	assert.equal(slotted.dataset.qsRole, "popover-trigger");
+	assert.equal(slotted.hasAttribute("aschild"), false);
+	assert.equal(TooltipTrigger({ asChild: true }, Button("Tip")).dataset.slot, "tooltip-trigger");
+});
+
+test("Tooltip: open content says data-state=delayed-open (Radix) and draws Radix's arrow span", async () => {
+	document.body.append(Tooltip(
+		TooltipTrigger(Button("Hover")),
+		TooltipContent("Add to library")
+	));
+
+	document.querySelector("button").dispatchEvent(new Event("pointerenter"));
+	await tick();
+
+	const content = slot("tooltip-content");
+	const arrow = content.querySelector("[data-qs-role=tooltip-arrow]");
+
+	assert.equal(content.dataset.state, "delayed-open");
+	assert.equal(arrow.hasAttribute("data-slot"), false);
+	assert.equal(arrow.firstElementChild.tagName.toLowerCase(), "svg");
+	key("Escape");
 	await tick();
 	document.body.replaceChildren();
 });

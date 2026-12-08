@@ -1,7 +1,7 @@
 import "./setup.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mount } from "../index.js";
+import { mount, state } from "../index.js";
 import {
 	Gantt,
 	GanttNav,
@@ -197,6 +197,33 @@ test("off days and recurrence through ganttLib", () => {
 		{ start: at("2026-01-01T00:00:00Z"), end: at("2026-02-01T00:00:00Z") }, { timeZone: TZ });
 
 	assert.equal(occurrences.length, 3);
+});
+
+test("[state, key] bindings drive scale, collapsed groups and row selection both ways", () => {
+	const s = state({ scale: "month", collapsed: [], rows: [] });
+	const { host, dispose } = render({ scale: [s, "scale"], collapsedGroups: [s, "collapsed"], selectedRows: [s, "rows"] });
+
+	try {
+		assert.equal(slots(host, "gantt-view")[0].getAttribute("data-scale"), "month");
+		s.scale = "year";
+		assert.equal(slots(host, "gantt-view")[0].getAttribute("data-scale"), "year");
+
+		host.querySelector("[data-slot=gantt-tree-cell] button[aria-label=Design]").click();
+		assert.deepEqual([...s.collapsed], ["design"]);
+		assert.deepEqual(rowIds(host), ["design", "qa"]);
+		s.collapsed = [];
+		assert.deepEqual(rowIds(host), ["design", "wireframes", "visual", "qa"]);
+
+		slots(host, "gantt-row-checkbox")[0].click();
+		assert.deepEqual([...s.rows], ["wireframes"]);
+		s.rows = [];
+		assert.equal(slots(host, "gantt-row-checkbox")[0].getAttribute("aria-checked"), "false");
+
+		slots(host, "gantt-nav-next")[0].click();
+		assert.equal(title(host), "2027");
+	} finally {
+		dispose();
+	}
 });
 
 test("createGanttState works headless", () => {

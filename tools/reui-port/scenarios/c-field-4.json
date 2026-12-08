@@ -1,0 +1,6 @@
+[
+	{ "do": "click", "selector": "button#notify-updates" },
+	{ "do": "click", "selector": "label[for=privacy-private]" },
+	{ "do": "focus", "selector": "button#privacy-private" },
+	{ "do": "press", "key": "ArrowUp" }
+]

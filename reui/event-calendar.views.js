@@ -112,19 +112,32 @@ const classNames = (cal) => cal.viewConfig().classNames || {};
 
 /**
  * Keep a hover Tooltip from opening on the focus a click gives its trigger:
- * Base UI opens a tooltip on keyboard focus only. Registered before the
- * Tooltip wraps the node, so this listener runs first and can stop its own.
- * TODO(qrp-shadcdn): utils/popup.js hoverIntent should ignore pointer-driven focus.
+ * Radix opens a tooltip on keyboard focus only, and then at once (no delay).
+ * Registered before the Tooltip wraps the node, so this listener runs first
+ * and can stop its own. `onKeyboardFocus`, when given, replaces the
+ * Tooltip's own focus handling (it opens the tooltip without the delay).
+ * TODO(qrp-shadcdn): utils/popup.js hoverIntent should ignore pointer-driven
+ * focus and open on keyboard focus without the hover delay.
+ *
+ * @param {HTMLElement} node the trigger
+ * @param {Function} [onKeyboardFocus] called on a focus no pointer press gave
+ * @returns {HTMLElement} node
  */
-export const tooltipFocusFromKeyboard = (node) => {
+export const tooltipFocusFromKeyboard = (node, onKeyboardFocus) => {
 	let pointer = false;
 
 	node.addEventListener("pointerdown", () => {
 		pointer = true;
 	});
 	node.addEventListener("focus", (e) => {
-		if(pointer) {
+		// With a callback the keyboard focus is fully handled here: the
+		// Tooltip's own (delayed) open would reopen it after an Escape.
+		if(pointer || onKeyboardFocus) {
 			e.stopImmediatePropagation();
+		}
+
+		if(!pointer && onKeyboardFocus) {
+			onKeyboardFocus();
 		}
 
 		pointer = false;
@@ -409,9 +422,23 @@ export const eventChip = (cal, segment, view, opts = {}) => {
 		return node;
 	}
 
-	return children(Tooltip({ delayDuration: tooltipOpts && tooltipOpts.delay !== undefined ? tooltipOpts.delay : 600 },
-		TooltipTrigger(tooltipFocusFromKeyboard(node)),
-		TooltipContent({ side: (tooltipOpts && tooltipOpts.side) || "top", class: classNames(cal).eventTooltip }, tooltipContent)));
+	const tip = state({ open: false });
+	const tipContent = TooltipContent({ side: (tooltipOpts && tooltipOpts.side) || "top", class: classNames(cal).eventTooltip }, tooltipContent);
+	/* Radix opens a focused trigger's tooltip at once, as "instant-open".
+	   Deferred a microtask: a chip focused as its popover (+N more) opens must
+	   stack above that popover, so Escape closes the tooltip first.
+	   TODO(qrp-shadcdn): utils/layer.js moves focus before it registers the
+	   layer as dismissable, and Tooltip always says "delayed-open". */
+	const openAtOnce = () => queueMicrotask(() => {
+		if(node.ownerDocument.activeElement === node && !tip.open) {
+			tip.open = true;
+			[node, tipContent].forEach((part) => part.setAttribute("data-state", "instant-open"));
+		}
+	});
+
+	return children(Tooltip({ open: [tip, "open"], delayDuration: tooltipOpts && tooltipOpts.delay !== undefined ? tooltipOpts.delay : 600 },
+		TooltipTrigger(tooltipFocusFromKeyboard(node, openAtOnce)),
+		tipContent));
 };
 
 /* ----------------------------------------------------------------- drag ghost */
@@ -1610,9 +1637,22 @@ const wireScroll = (cal, scroller, startHour, interval) => {
 	onDispose(() => cal.internals.registerScrollHandler(null));
 };
 
+/**
+ * A full-height ScrollArea whose viewport is not a tab stop of its own, like
+ * Radix's: a press on the grid inside it then leaves focus where it was
+ * instead of moving it to the viewport.
+ */
+const viewScrollArea = (child) => {
+	const area = ScrollArea({ class: "h-full" }, child);
+
+	area.querySelectorAll("[data-slot=scroll-area-viewport]").forEach((viewport) => viewport.removeAttribute("tabindex"));
+
+	return area;
+};
+
 const scrollTrack = (cal, track) => (cal.viewConfig().scrollbars === "native"
 	? el("div", { "data-slot": "scroll-area-viewport", "data-ec-native-scroll": "", class: "h-full overflow-y-auto" }, track)
-	: ScrollArea({ class: "h-full" }, track));
+	: viewScrollArea(track));
 
 const clampInterval = (cal, interval) => Math.min(Math.max(interval !== undefined ? interval : cal.viewConfig().interval, 5), 240);
 
@@ -2022,7 +2062,7 @@ export const EventCalendarAgendaView = (cal, props = {}) => {
 		class: cn("flex min-h-0 flex-1 flex-col overflow-hidden border-t", classNames(cal).agendaView, props.class)
 	}, untracked(native)
 		? el("div", { "data-slot": "scroll-area-viewport", "data-ec-native-scroll": "", class: "h-full overflow-y-auto" }, body)
-		: ScrollArea({ class: "h-full" }, body));
+		: viewScrollArea(body));
 };
 
 /** The default component per view; swap any via `components`. */

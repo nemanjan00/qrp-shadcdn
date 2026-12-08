@@ -1,0 +1,7 @@
+[
+	{ "do": "upload", "selector": "input[type=file]", "files": [{ "name": "a.png", "mimeType": "image/png", "size": 1024 }, { "name": "b.png", "mimeType": "image/png", "size": 2048 }] },
+	{ "do": "upload", "selector": "input[type=file]", "files": [{ "name": "c.png", "mimeType": "image/png", "size": 1024 }, { "name": "d.png", "mimeType": "image/png", "size": 2048 }] },
+	{ "do": "upload", "selector": "input[type=file]", "files": [{ "name": "big.png", "mimeType": "image/png", "size": 3145728 }] },
+	{ "do": "hover", "selector": "img[alt='a.png']" },
+	{ "do": "click", "selector": "[data-slot=button] >> nth=1" }
+]

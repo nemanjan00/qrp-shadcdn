@@ -17,14 +17,12 @@ const items = [{
 export default function Pattern() {
 	return Field({
 		class: "max-w-xs"
-	}, Select({
-		items: items
-	}, SelectTrigger({
+	}, Select(SelectTrigger({
 		size: "sm"
 	}, SelectValue({
 		placeholder: "Select a fruit"
 	})), SelectContent({
-		alignItemWithTrigger: false
+		position: "popper"
 	}, SelectGroup(items.map(item => SelectItem({
 		value: item.value
 	}, item.label))))));

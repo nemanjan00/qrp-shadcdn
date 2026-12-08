@@ -1,0 +1,4 @@
+interface:
+  display_name: "qrp-shadcdn"
+  short_description: "shadcn/ui and ReUI components on qrp, without React: API conventions, reactive state, looks, Tailwind setup and the @qrp registry."
+  default_prompt: "Use qrp-shadcdn to build this UI with its components, qrp state and the @qrp registry's blocks and examples."

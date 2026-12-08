@@ -7,6 +7,8 @@ import { join, posix } from "node:path";
 import source from "../source/index.js";
 
 const PACKAGE = "@nemanjan00/qrp-shadcdn";
+// The package's JavaScript entries and the files they are.
+const ENTRY_FILES = { [PACKAGE]: "index.js", [`${PACKAGE}/reui`]: "reui/index.js" };
 const QRP = "@nemanjan00/qrp";
 // Templates import their blocks through a Vite alias.
 const BLOCKS_ALIAS = /^@blocks\//;
@@ -42,30 +44,40 @@ const peerIndex = (root) => readFile(join(root, "package.json"), "utf8").then((b
 	const pkg = JSON.parse(body);
 	const optional = Object.keys(pkg.peerDependenciesMeta || {}).filter((name) => pkg.peerDependenciesMeta[name].optional);
 	const cache = new Map();
-	const peersOf = (path, seen) => {
+	const peersOf = (path, seen, linkOnly) => {
 		if(seen.has(path)) {
 			return Promise.resolve([]);
 		}
 		seen.add(path);
 		return readFile(join(root, path), "utf8").then((code) => {
-			const imports = source.importsOf(code);
+			const imports = linkOnly ? source.staticImportsOf(code) : source.importsOf(code);
 			const direct = imports.filter((one) => !isRelative(one)).map(packageOf).filter((name) => optional.includes(name));
 			const local = imports.filter(isRelative).map((one) => posix.normalize(posix.join(posix.dirname(path), one)));
-			return Promise.all(local.map((one) => peersOf(one, seen))).then((nested) => Array.from(new Set(direct.concat(nested.flat()))));
+			return Promise.all(local.map((one) => peersOf(one, seen, linkOnly))).then((nested) => Array.from(new Set(direct.concat(nested.flat()))));
 		}, () => []);
 	};
-	const cachedPeersOf = (path) => {
-		if(!cache.has(path)) {
-			cache.set(path, peersOf(path, new Set()));
+	const cachedPeersOf = (path, linkOnly = false) => {
+		const key = `${linkOnly}:${path}`;
+		if(!cache.has(key)) {
+			cache.set(key, peersOf(path, new Set(), linkOnly));
 		}
-		return cache.get(path);
+		return cache.get(key);
 	};
 	const exportsOf = (folder) => readdir(join(root, folder))
 		.then((files) => Promise.all(files.filter((one) => one.endsWith(".js") && one !== "index.js")
 			.map((one) => readFile(join(root, folder, one), "utf8").then((code) => Array.from(code.matchAll(EXPORT), (match) => [match[1], `${folder}/${one}`])))))
 		.then((lists) => lists.flat());
-	return Promise.all([exportsOf("components"), exportsOf("reui"), exportsOf("utils")])
-		.then((lists) => ({ optional, exportFile: new Map(lists.flat()), peersOf: cachedPeersOf }));
+	// A bundler links every module an entry re-exports before it tree-shakes,
+	// so an app importing anything from an entry needs the optional peers the
+	// entry reaches statically (Vite fails the build on a missing one).
+	const entries = Object.keys(ENTRY_FILES);
+	return Promise.all([exportsOf("components"), exportsOf("reui"), exportsOf("utils")].concat(entries.map((entry) => cachedPeersOf(ENTRY_FILES[entry], true))))
+		.then((lists) => ({
+			optional,
+			exportFile: new Map(lists.slice(0, 3).flat()),
+			peersOf: cachedPeersOf,
+			entryPeers: new Map(entries.map((entry, index) => [entry, lists[3 + index]]))
+		}));
 });
 
 /**
@@ -78,8 +90,9 @@ const npmDependencies = (code, peers) => {
 	const packages = dynamic.map(packageOf);
 	const fromPackage = imports.filter((entry) => packageOf(entry.source) === PACKAGE).flatMap((entry) => entry.names);
 	const files = Array.from(new Set(fromPackage.map((name) => peers.exportFile.get(name)).filter(Boolean)));
-	return Promise.all(files.map(peers.peersOf)).then((reached) => {
-		const all = packages.concat(reached.flat(), packages.includes(PACKAGE) ? [QRP] : []);
+	const linked = Array.from(new Set(dynamic.filter((one) => peers.entryPeers.has(one)))).flatMap((one) => peers.entryPeers.get(one));
+	return Promise.all(files.map((file) => peers.peersOf(file))).then((reached) => {
+		const all = packages.concat(reached.flat(), linked, packages.includes(PACKAGE) ? [QRP] : []);
 		return Array.from(new Set(all));
 	});
 };

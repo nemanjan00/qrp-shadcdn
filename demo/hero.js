@@ -12,6 +12,14 @@ const QRP_SITE = "https://qrp.nemanja.top/";
 const QRP_REPO = "https://github.com/nemanjan00/qrp";
 const REPO = "https://github.com/nemanjan00/qrp-shadcdn";
 const NPM = "https://www.npmjs.com/package/@nemanjan00/qrp-shadcdn";
+// The docs site's sections (tools/docs, built next to this page by build:site).
+const SECTIONS = [
+	["/docs/", "Docs"],
+	["/components/", "Components"],
+	["/patterns/", "Patterns"],
+	["/blocks/", "Blocks"],
+	["/templates/", "Templates"]
+];
 
 const external = (href, label, props = {}) => el("a", Object.assign({ href, target: "_blank", rel: "noopener" }, props), label);
 
@@ -96,8 +104,9 @@ export const header = (theme, anchors) => el("header", { class: "sticky top-0 z-
 			el("img", { src: "./qrp-logo.svg", alt: "", width: "52", height: "16", class: "h-5 w-auto" }),
 			el("span", {}, "shadcdn")),
 		el("nav", { class: "flex items-center gap-1 text-sm", "aria-label": "Site" },
-			el("a", { href: anchors.components, class: "hidden rounded-md px-2 py-1 text-muted-foreground hover:text-foreground sm:block" }, "Components"),
-			external(QRP_SITE, "qrp", { class: "hidden rounded-md px-2 py-1 text-muted-foreground hover:text-foreground sm:block" }),
+			...SECTIONS.map(([href, label]) => el("a", { href, class: "hidden rounded-md px-2 py-1 text-muted-foreground hover:text-foreground md:block" }, label)),
+			el("a", { href: anchors.components, class: "rounded-md px-2 py-1 text-muted-foreground hover:text-foreground md:hidden" }, "Components"),
+			external(QRP_SITE, "qrp", { class: "hidden rounded-md px-2 py-1 text-muted-foreground hover:text-foreground lg:block" }),
 			external(REPO, "GitHub", { class: "rounded-md px-2 py-1 text-muted-foreground hover:text-foreground" }),
 			Button({ variant: "ghost", size: "sm", onclick: () => { theme.dark = !theme.dark; } }, () => (theme.dark ? "Light" : "Dark"))
 		)

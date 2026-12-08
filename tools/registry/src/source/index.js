@@ -57,6 +57,14 @@ const applyEdits = (code, edits) => edits.slice()
 const source = {
 	parse,
 
+	/**
+	 * Specifiers a bundler must resolve while linking: static imports and
+	 * re-exports, not `import("…")`.
+	 */
+	staticImportsOf: (code) => Array.from(new Set(parse(code).program.body
+		.filter((node) => ["ImportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration"].includes(node.type) && node.source)
+		.map((node) => node.source.value))),
+
 	/** Module specifiers a source imports, in order, without duplicates. */
 	importsOf: (code) => Array.from(new Set(specifiersOf(parse(code)).map((entry) => entry.value))),
 

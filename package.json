@@ -5,6 +5,9 @@
 	"type": "module",
 	"license": "MIT",
 	"main": "./index.js",
+	"bin": {
+		"qrp-shadcdn": "bin/qrp-shadcdn.js"
+	},
 	"module": "./index.js",
 	"types": "./index.d.ts",
 	"exports": {
@@ -53,6 +56,8 @@
 		"icons/*.js",
 		"reui/*.js",
 		"reui/*.d.ts",
+		"bin/qrp-shadcdn.js",
+		"cli/registry/index.js",
 		"dist",
 		"styles/theme.css",
 		"styles/*.js",
@@ -66,7 +71,8 @@
 		"styles/luma.css",
 		"styles/sera.css",
 		"styles/rhea.css",
-		"README.md"
+		"README.md",
+		"reui/LICENSE"
 	],
 	"author": "Nemanja Nedeljkovic <nemanjan00@gmail.com>",
 	"repository": {
@@ -89,14 +95,16 @@
 	"scripts": {
 		"test": "NODE_OPTIONS=--max-old-space-size=1024 node --test --test-timeout=30000 'test/*.test.js'",
 		"build": "node bin/build.js",
-		"lint": "eslint index.js components utils icons reui styles bin test demo",
+		"lint": "eslint index.js components utils icons reui styles bin cli test demo tools/registry tools/docs mcp/bin mcp/src mcp/test",
 		"prepack": "node bin/build.js",
 		"prepare": "husky",
 		"build:demo": "node bin/build.js && tailwindcss -i demo/demo.css -o demo/demo.built.css.tmp && mv demo/demo.built.css.tmp demo/demo.built.css",
 		"demo": "npm run build:demo && python3 -m http.server 8000",
 		"typecheck": "tsc -p tsconfig.json",
 		"check:types": "NODE_OPTIONS=--max-old-space-size=512 node bin/check-types.js",
-		"build:site": "node bin/build-site.js"
+		"build:site": "node bin/build-site.js",
+		"build:registry": "node bin/build-registry.js",
+		"build:docs": "node bin/build-docs.js"
 	},
 	"lint-staged": {
 		"*.js": "eslint --fix"
@@ -114,23 +122,50 @@
 		"shiki": "^4.6.0"
 	},
 	"peerDependenciesMeta": {
-		"@date-fns/tz": { "optional": true },
-		"@tanstack/table-core": { "optional": true },
-		"@tanstack/virtual-core": { "optional": true },
-		"date-fns": { "optional": true },
-		"libphonenumber-js": { "optional": true },
-		"shiki": { "optional": true }
+		"@date-fns/tz": {
+			"optional": true
+		},
+		"@tanstack/table-core": {
+			"optional": true
+		},
+		"@tanstack/virtual-core": {
+			"optional": true
+		},
+		"date-fns": {
+			"optional": true
+		},
+		"libphonenumber-js": {
+			"optional": true
+		},
+		"shiki": {
+			"optional": true
+		}
 	},
 	"devDependencies": {
 		"@babel/core": "^7.29.7",
 		"@babel/eslint-parser": "^7.29.9",
+		"@date-fns/tz": "^1.5.0",
+		"@fontsource-variable/figtree": "^5.3.1",
+		"@fontsource-variable/geist": "^5.3.1",
+		"@fontsource-variable/inter": "^5.3.1",
+		"@fontsource-variable/jetbrains-mono": "^5.3.1",
+		"@fontsource-variable/noto-sans": "^5.3.1",
+		"@fontsource-variable/playfair-display": "^5.3.1",
 		"@nemanjan00/qrp": "^0.15.1",
 		"@tailwindcss/cli": "^4.3.3",
+		"@tanstack/table-core": "^9.3.1",
+		"@tanstack/virtual-core": "^3.19.17",
+		"chrono-node": "^2.10.3",
+		"date-fns": "^4.4.0",
 		"esbuild": "^0.28.2",
 		"eslint": "^8.57.1",
 		"happy-dom": "^21.0.1",
 		"husky": "^9.1.7",
+		"libphonenumber-js": "^1.13.18",
 		"lint-staged": "^17.6.0",
+		"little-date": "^1.2.1",
+		"lucide": "^1.88.0",
+		"shiki": "^4.6.1",
 		"tailwindcss": "^4.3.3",
 		"tw-animate-css": "^1.4.0",
 		"typescript": "^7.0.2"

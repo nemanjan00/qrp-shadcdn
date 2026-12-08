@@ -5,6 +5,46 @@ can land in a minor — they're marked ⚠️ **BREAKING**. Newest first.
 
 ## Unreleased
 
+- **MCP server and Agent Skill.** `mcp/` is a new package,
+  `@nemanjan00/qrp-shadcdn-mcp`: a local stdio MCP server with ReUI's free MCP
+  tools adapted to qrp-shadcdn (`search`, `list_components`,
+  `list_example_categories`, `get_component`, `get_examples`, `get_example`,
+  `list_block_groups`, `list_block_categories`, `get_block`, `get_thumbnail`,
+  `get_install_command`, `get_project_context`, `validate_usage`,
+  `get_audit_checklist`, `get_agent_skill`, `compose_page`) and four prompts.
+  It answers from a registry snapshot bundled at pack time (component APIs
+  read from the `.d.ts` files) and reads other styles from `--registry`.
+  `skills/qrp-shadcdn/` is the Agent Skill (qrp idioms, component conventions,
+  ReUI primitives, looks, Tailwind setup, registry, design rules, self-checks),
+  structured after ReUI's skill (MIT). `npx @nemanjan00/qrp-shadcdn-mcp install`
+  adds both to a project (`--dry-run`; `--global` for the home folder). The
+  repository is a Claude Code plugin marketplace (`.claude-plugin/`) and a
+  Gemini CLI extension (`gemini-extension.json`). docs/mcp.md also covers
+  shadcn's own MCP server over the `@qrp` registry.
+- **Docs site.** The site now has docs laid out like reui.io, next to the
+  demo (still the home page): `/components/` and a page per component and
+  ReUI primitive (API from the type declarations, every example live,
+  install command), `/patterns/` (the 1265 ported ReUI examples by
+  category), `/blocks/`, `/templates/` (live demo, download, install) and
+  `/docs/` (get started, styling and looks, registry, MCP, llms.txt,
+  changelog, credits). Previews switch between the nine looks and light/dark;
+  the Code tab shows the source the registry installs in the selected look;
+  ⌘K searches everything. Every page has a markdown twin at its URL plus
+  `.md`, and `/llms.txt` and `/llms-full.txt` list everything with install
+  rules. Built by `tools/docs` as part of `npm run build:site`
+  (`npm run build:docs` alone).
+- **`reui/LICENSE`** ships ReUI's MIT notice (Keenthemes) with the ported
+  primitives.
+- **shadcn registry.** The site serves `/r/{style}/{name}.json` (plus each
+  style's `registry.json` and a root `registry.json`). It holds every ported
+  ReUI example (1265), every component and ReUI primitive as ejectable source,
+  every block and template, and a `qrp-setup` item. The styles are new-york
+  (and new-york-v4) and each look as `radix-<look>` / `base-<look>`, with the
+  look's classes written into ejected sources. Add
+  `"registries": {"@qrp": "https://qrp-shadcdn.onrender.com/r/{style}/{name}.json"}`
+  to components.json and run `npx shadcn add @qrp/<name>`. The setup for a
+  non-React project is in docs/registry.md. `npx @nemanjan00/qrp-shadcdn add <name>`
+  (new `bin`) installs from the same registry without the shadcn CLI.
 - **Looks.** `import "@nemanjan00/qrp-shadcdn/styles/<look>.js"` restyles
   every component and ReUI primitive in one of shadcn create's / ReUI's eight
   looks (vega, nova, maia, lyra, mira, luma, sera, rhea), with
@@ -25,6 +65,8 @@ can land in a minor — they're marked ⚠️ **BREAKING**. Newest first.
   gives the trigger no longer reopens it (Radix); keyboard focus still opens it.
 - **Select:** inside a `<form>` it renders its hidden native `<select>` even
   without `name`, now with one `<option>` per item (Radix's BubbleSelect).
+  An image in the selected option (an `AvatarImage`) now always shows in
+  SelectValue once it loads; before, the copy could keep the fallback.
 - **Dialog:** an `autofocus` input is no longer `select()`ed on open, so
   typing appends to its value (React's `autoFocus` under Radix).
 - **Dialog / Sheet / AlertDialog:** opening never auto-focuses a link; focus

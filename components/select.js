@@ -149,8 +149,10 @@ const setup = ({ content, triggers, open, props }) => {
 
 	// SelectValue shows a copy of the selected option. Media inside an option
 	// (an AvatarImage) settles after that copy was taken, so re-copy once its
-	// own load/error handlers have run.
-	const settle = () => queueMicrotask(() => sync(untracked(value.get)));
+	// own load/error handlers have run. This listener runs in the capture
+	// phase, before the image's own; a microtask would run between the two
+	// (the browser checks microtasks after each listener), so wait a task.
+	const settle = () => setTimeout(() => sync(untracked(value.get)), 0);
 
 	content.addEventListener("load", settle, true);
 	content.addEventListener("error", settle, true);

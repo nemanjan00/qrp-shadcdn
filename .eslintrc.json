@@ -21,17 +21,17 @@
 	},
 	"overrides": [
 		{
-			"files": ["test/**/*.js", "bin/**/*.js"],
+			"files": ["test/**/*.js", "bin/**/*.js", "cli/**/*.js"],
 			"env": {
 				"node": true
 			}
 		},
 		{
-			"files": ["tools/reui-port/bin/**/*.js", "tools/reui-port/src/**/*.js", "tools/reui-port/host/vite.config.js", "tools/shadcn-blocks/bin/**/*.js", "tools/shadcn-blocks/src/**/*.js", "tools/shadcn-blocks/host/vite.config.js", "templates/*/vite.config.js", "templates/*/bin/**/*.js", "tools/styles/**/*.js", "tools/registry/bin/**/*.js", "tools/registry/src/**/*.js"],
+			"files": ["tools/reui-port/bin/**/*.js", "tools/reui-port/src/**/*.js", "tools/reui-port/host/vite.config.js", "tools/shadcn-blocks/bin/**/*.js", "tools/shadcn-blocks/src/**/*.js", "tools/shadcn-blocks/host/vite.config.js", "templates/*/vite.config.js", "templates/*/bin/**/*.js", "tools/styles/**/*.js", "tools/registry/bin/**/*.js", "tools/registry/src/**/*.js", "tools/docs/src/**/*.js", "mcp/bin/**/*.js", "mcp/src/**/*.js", "mcp/test/**/*.js"],
 			"env": {
 				"node": true
 			}
 		}
 	],
-	"ignorePatterns": ["tools/reui-port/reference/", "tools/reui-port/node_modules/", "tools/shadcn-blocks/reference/", "tools/shadcn-blocks/node_modules/", "templates/*/node_modules/", "templates/*/dist/"]
+	"ignorePatterns": ["tools/reui-port/reference/", "tools/reui-port/node_modules/", "tools/shadcn-blocks/reference/", "tools/shadcn-blocks/node_modules/", "templates/*/node_modules/", "templates/*/dist/", "tools/docs/.cache/", "mcp/node_modules/", "mcp/data/"]
 }

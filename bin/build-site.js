@@ -11,6 +11,15 @@
 //   site/app.js       the demo + components + qrp in ONE minified module
 //                     (+ app.js.map), tree-shaken from the npm source entry
 //   site/qrp-logo.svg
+//   site/r/{style}/{name}.json, site/r/{style}/registry.json, site/registry.json
+//                     the shadcn registry (bin/build-registry.js, docs/registry.md)
+//   site/templates/*.zip  the template downloads the registry links to
+//   site/docs, site/components, site/patterns, site/blocks, site/templates/…
+//                     the docs site (tools/docs, bin/build-docs.js): a page per
+//                     component, pattern, block and template, each with its .md
+//                     twin, the preview frames (site/preview, site/assets),
+//                     search.json, llms.txt and llms-full.txt. The demo page
+//                     above stays the home page and loads none of it.
 //
 // The dev demo (npm run demo) is unchanged: unbundled, edit-and-reload.
 //
@@ -21,6 +30,8 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { execFileSync } from "node:child_process";
 import esbuild from "esbuild";
+import registry from "../tools/registry/src/build/index.js";
+import docs from "../tools/docs/src/build/index.js";
 
 const SITE = "site";
 const TAILWIND = "node_modules/.bin/tailwindcss";
@@ -115,4 +126,9 @@ buildJs().then(() => {
 
 	console.log(`site built: ${SITE}/`);
 	["index.html", "app.js"].forEach((file) => report(path.join(SITE, file)));
+
+	return registry.run({ root: path.resolve("."), out: path.resolve(SITE), log: (line) => console.log(line) });
+}).then(() => docs.run({ root: path.resolve("."), out: path.resolve(SITE), log: (line) => console.log(line) })).catch((error) => {
+	console.error(error.stack || error.message);
+	process.exitCode = 1;
 });

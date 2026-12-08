@@ -1,0 +1,15 @@
+{
+  "name": "qrp-shadcdn",
+  "description": "The qrp-shadcdn MCP server gives your agent the @qrp registry and the component APIs; the Agent Skill teaches it to build with them on qrp, without React.",
+  "owner": {
+    "name": "Nemanja Nedeljkovic",
+    "url": "https://github.com/nemanjan00"
+  },
+  "plugins": [
+    {
+      "name": "qrp-shadcdn",
+      "source": "./skills/qrp-shadcdn",
+      "description": "The qrp-shadcdn Agent Skill and MCP server: shadcn/ui and ReUI components on qrp, the @qrp registry's examples, blocks and templates, API lookup and usage validation."
+    }
+  ]
+}

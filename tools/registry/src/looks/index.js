@@ -79,33 +79,67 @@ const swapClasses = (text, from, to) => {
 	return unique(tokens(to).concat(own)).join(" ");
 };
 
-/** String-ish nodes a class value is built from: literals, inside cn(…), arrays, conditionals. */
-const classLiterals = (node) => {
+const isStatic = (node) => node.type === "StringLiteral" || (node.type === "TemplateLiteral" && node.expressions.length === 0);
+
+const textOf = (node) => (node.type === "StringLiteral" ? node.value : node.quasis[0].value.cooked);
+
+/** `["a b", "c"].join(" ")` of static strings: one class string. */
+const joinedText = (node) => {
+	const callee = node.callee;
+	const isJoin = node.type === "CallExpression" && callee.type === "MemberExpression" && !callee.computed
+		&& callee.property.name === "join" && callee.object.type === "ArrayExpression"
+		&& node.arguments.length === 1 && isStatic(node.arguments[0]) && textOf(node.arguments[0]) === " ";
+	if(!isJoin || !callee.object.elements.every((element) => element && isStatic(element))) {
+		return null;
+	}
+	return callee.object.elements.map(textOf).join(" ");
+};
+
+/**
+ * The class strings a class value is built from, each as a target to
+ * rewrite: a literal, a static `[…].join(" ")`, and through a `const` the
+ * value it names (`via` is then the identifier, to rewrite at the use when
+ * the const's other uses want other classes). Looks inside cn(…), arrays,
+ * `a && "…"` and conditionals.
+ * @param {object} node
+ * @param {object} scope Babel scope the node is in
+ * @returns {Array<{start: number, end: number, text: string, via?: object}>}
+ */
+const classTargets = (node, scope, seen = new Set()) => {
 	if(!node) {
 		return [];
 	}
-	if(node.type === "StringLiteral") {
-		return [node];
-	}
-	if(node.type === "TemplateLiteral" && node.expressions.length === 0) {
-		return [node];
+	if(isStatic(node)) {
+		return [{ start: node.start, end: node.end, text: textOf(node) }];
 	}
 	if(node.type === "CallExpression") {
-		return node.arguments.flatMap(classLiterals);
+		const joined = joinedText(node);
+		if(joined !== null) {
+			return [{ start: node.start, end: node.end, text: joined }];
+		}
+		return node.arguments.flatMap((argument) => classTargets(argument, scope, seen));
 	}
 	if(node.type === "ArrayExpression") {
-		return node.elements.flatMap(classLiterals);
+		return node.elements.flatMap((element) => classTargets(element, scope, seen));
 	}
 	if(node.type === "LogicalExpression") {
-		return classLiterals(node.right);
+		return classTargets(node.right, scope, seen);
 	}
 	if(node.type === "ConditionalExpression") {
-		return classLiterals(node.consequent).concat(classLiterals(node.alternate));
+		return classTargets(node.consequent, scope, seen).concat(classTargets(node.alternate, scope, seen));
+	}
+	if(node.type === "Identifier" && scope && !seen.has(node.name)) {
+		const binding = scope.getBinding(node.name);
+		const declarator = binding && binding.constant && binding.path.isVariableDeclarator() ? binding.path.node : null;
+		if(!declarator || !declarator.init) {
+			return [];
+		}
+		const inner = classTargets(declarator.init, binding.path.scope, new Set(seen).add(node.name));
+		// A single string can be rewritten where it is used instead.
+		return inner.length === 1 ? [Object.assign({}, inner[0], { via: node })] : inner;
 	}
 	return [];
 };
-
-const textOf = (node) => (node.type === "StringLiteral" ? node.value : node.quasis[0].value.cooked);
 
 const keyOf = (property) => {
 	if(property.type !== "ObjectProperty" || property.computed) {
@@ -116,6 +150,8 @@ const keyOf = (property) => {
 
 const propertyOf = (object, name) => object.properties.find((property) => keyOf(property) === name);
 
+const kebab = (name) => name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`);
+
 /**
  * Where a slot's default classes may come from: qrp-shadcdn's own (new-york
  * for stock parts, radix-vega for ReUI's) and, for stock parts copied by
@@ -125,6 +161,43 @@ const defaultsOf = (ns, slot, withVega) => {
 	const own = base[ns].slots[slot] && base[ns].slots[slot].base;
 	const copied = withVega && ns === "ui" ? (vega.ui.slots[slot] || {}).base : null;
 	return unique([own, copied].filter(Boolean));
+};
+
+/** The classes a slot has in a look, as its source writes them (a cva slot: its own classes only). */
+const lookClassesOf = (look, data, ns, slot) => {
+	const entry = data[ns].slots[slot];
+	if(!entry || entry.base === undefined) {
+		return null;
+	}
+	return entry.cva ? entry.base : styles.classesFor(look, ns === "reui" ? `reui:${slot}` : slot);
+};
+
+/**
+ * Every slot's default string → its classes in the look, for strings no
+ * slot names in the source (kept in a const, handed to a factory…). A
+ * default two slots share is left out when the look splits them.
+ */
+const exactMaps = new Map();
+const exactMapOf = (look, data, namespaces, withVega) => {
+	const key = `${look}:${namespaces.join(",")}:${withVega}`;
+	if(!exactMaps.has(key)) {
+		const map = namespaces.reduce((all, ns) => Object.keys(base[ns].slots).reduce((acc, slot) => {
+			const to = lookClassesOf(look, data, ns, slot);
+			if(to === null) {
+				return acc;
+			}
+			defaultsOf(ns, slot, withVega).filter((from) => tokens(from).length >= MIN_SUPERSET_TOKENS && from !== to).forEach((from) => {
+				if(acc.has(from) && acc.get(from).to !== to) {
+					acc.set(from, { to: null });
+				} else if(!acc.has(from)) {
+					acc.set(from, { to, why: `${ns}:${slot}` });
+				}
+			});
+			return acc;
+		}, all), new Map());
+		exactMaps.set(key, map);
+	}
+	return exactMaps.get(key);
 };
 
 /**
@@ -149,16 +222,26 @@ const inline = (code, options) => {
 	}
 	const kind = options.kind;
 	const ast = source.parse(code);
-	const edits = new Map();
-	const swapped = new Set();
 	const withVega = kind !== "ui";
+	// What each target should read in the look, by its start offset.
+	const wanted = new Map();
+	// Static strings anywhere in the file, for the exact-default pass.
+	const strays = [];
 
-	const edit = (node, text, why) => {
-		if(edits.has(node.start) || text === textOf(node)) {
+	const want = (target, text, why) => {
+		const current = wanted.get(target.start);
+		if(!current) {
+			wanted.set(target.start, { start: target.start, end: target.end, text, original: target.text, why });
 			return;
 		}
-		edits.set(node.start, { start: node.start, end: node.end, text: JSON.stringify(text) });
-		swapped.add(why);
+		if(current.text === text) {
+			return;
+		}
+		// A const two slots use differently: rewrite this use instead.
+		const via = target.via;
+		if(via && !wanted.has(via.start)) {
+			wanted.set(via.start, { start: via.start, end: via.end, text, original: null, why });
+		}
 	};
 
 	// Which namespace a slot name means in this file.
@@ -167,20 +250,17 @@ const inline = (code, options) => {
 		return order.filter((ns) => base[ns].slots[slot] || data[ns].slots[slot]);
 	};
 
-	const swapSlot = (node, slot) => {
-		const text = textOf(node);
+	const swapSlot = (target, slot) => {
 		namespacesFor(slot).some((ns) => {
-			const entry = data[ns].slots[slot];
-			if(!entry || entry.base === undefined) {
+			const to = lookClassesOf(options.look, data, ns, slot);
+			if(to === null) {
 				return false;
 			}
-			// A slot drawn by a cva keeps its cva call; only its own classes are here.
-			const to = entry.cva ? entry.base : styles.classesFor(options.look, ns === "reui" ? `reui:${slot}` : slot);
-			const next = defaultsOf(ns, slot, withVega).map((from) => swapClasses(text, from, to)).find((result) => result !== null);
+			const next = defaultsOf(ns, slot, withVega).map((from) => (from === to && target.text === from ? to : swapClasses(target.text, from, to))).find((result) => result !== null);
 			if(next === undefined) {
 				return false;
 			}
-			edit(node, next, `${ns}:${slot}`);
+			want(target, next, `${ns}:${slot}`);
 			return true;
 		});
 	};
@@ -210,55 +290,89 @@ const inline = (code, options) => {
 
 	const cvaNamespace = kind === "ui" ? "ui" : "reui";
 
+	const swapCva = (path, name) => {
+		const args = path.node.arguments;
+		const ns = [cvaNamespace, "ui"].find((one) => data[one].cva[name]);
+		const look = ns ? styles.cvaFor(options.look, ns === "reui" ? `reui:${name}` : name) : null;
+		if(!look) {
+			return;
+		}
+		const first = classTargets(args[0], path.scope)[0];
+		if(first && look.base !== undefined) {
+			want(first, look.base, `cva:${name}`);
+		}
+		const config = args[1] && args[1].type === "ObjectExpression" ? args[1] : null;
+		const groups = config ? propertyOf(config, "variants") : null;
+		if(!groups || groups.value.type !== "ObjectExpression") {
+			return;
+		}
+		groups.value.properties.forEach((group) => {
+			const choices = (look.variants || {})[keyOf(group)];
+			if(!choices || group.value.type !== "ObjectExpression") {
+				return;
+			}
+			group.value.properties.forEach((option) => {
+				const next = choices[keyOf(option)];
+				const targets = classTargets(option.value, path.scope);
+				if(next !== undefined && targets.length === 1) {
+					want(targets[0], next, `cva:${name}`);
+				}
+			});
+		});
+	};
+
+	// `{ "data-slot": "x", class: … }`, or both spread over Object.assign(…).
+	const slotObject = (objects, scope) => {
+		const slot = objects.map((object) => propertyOf(object, "data-slot")).filter(Boolean).pop();
+		const classes = objects.map((object) => propertyOf(object, "class") || propertyOf(object, "className")).filter(Boolean).pop();
+		if(slot && slot.value.type === "StringLiteral" && classes) {
+			classTargets(classes.value, scope).forEach((target) => swapSlot(target, slot.value.value));
+		}
+	};
+
 	babel.traverse(ast, {
 		CallExpression: (path) => {
 			const node = path.node;
-			const callee = node.callee.type === "Identifier" ? node.callee.name : null;
+			const callee = node.callee;
+			const name = callee.type === "Identifier" ? callee.name : null;
 			const args = node.arguments;
-			if(callee === "variants" && args[0] && path.parent.type === "VariableDeclarator" && path.parent.id.type === "Identifier") {
-				const name = path.parent.id.name;
-				const ns = [cvaNamespace, "ui"].find((one) => data[one].cva[name]);
-				const look = ns ? styles.cvaFor(options.look, ns === "reui" ? `reui:${name}` : name) : null;
-				if(!look) {
-					return;
-				}
-				const first = classLiterals(args[0])[0];
-				if(first && look.base !== undefined) {
-					edit(first, look.base, `cva:${name}`);
-				}
-				const config = args[1] && args[1].type === "ObjectExpression" ? args[1] : null;
-				const groups = config ? propertyOf(config, "variants") : null;
-				if(groups && groups.value.type === "ObjectExpression") {
-					groups.value.properties.forEach((group) => {
-						const options = (look.variants || {})[keyOf(group)];
-						if(!options || group.value.type !== "ObjectExpression") {
-							return;
-						}
-						group.value.properties.forEach((option) => {
-							const next = options[keyOf(option)];
-							const literal = classLiterals(option.value)[0];
-							if(next !== undefined && literal && option.value === literal) {
-								edit(literal, next, `cva:${name}`);
-							}
-						});
-					});
-				}
+			if(name === "variants" && args[0] && path.parent.type === "VariableDeclarator" && path.parent.id.type === "Identifier") {
+				swapCva(path, path.parent.id.name);
 				return;
 			}
-			if(callee === "part" && args[1] && args[1].type === "StringLiteral" && args[2]) {
-				classLiterals(args[2]).forEach((literal) => swapSlot(literal, args[1].value));
+			// menuParts("dropdown-menu", { item: "…", subContent: "…" }): slot <prefix>-<key>.
+			if(name === "menuParts" && args[0] && args[0].type === "StringLiteral" && args[1] && args[1].type === "ObjectExpression") {
+				args[1].properties.forEach((property) => {
+					const key = keyOf(property);
+					if(key) {
+						classTargets(property.value, path.scope).forEach((target) => swapSlot(target, `${args[0].value}-${kebab(key)}`));
+					}
+				});
+				return;
+			}
+			// part(tag, "slot", classes), contentPart("slot", classes), simple(tag, "slot", classes)…:
+			// a slot name followed by its classes.
+			const slotAt = args.findIndex((argument, index) => index < 2 && argument.type === "StringLiteral" && namespacesFor(argument.value).length > 0);
+			if(slotAt !== -1 && args[slotAt + 1]) {
+				classTargets(args[slotAt + 1], path.scope).forEach((target) => swapSlot(target, args[slotAt].value));
+				return;
+			}
+			const isAssign = callee.type === "MemberExpression" && callee.object.type === "Identifier" && callee.object.name === "Object"
+				&& callee.property.name === "assign";
+			if(isAssign) {
+				slotObject(args.filter((argument) => argument.type === "ObjectExpression"), path.scope);
+			}
+			const joined = joinedText(node);
+			if(joined !== null) {
+				strays.push({ start: node.start, end: node.end, text: joined });
 			}
 		},
 		ObjectExpression: (path) => {
-			const slot = propertyOf(path.node, "data-slot");
-			const classes = propertyOf(path.node, "class") || propertyOf(path.node, "className");
-			if(slot && slot.value.type === "StringLiteral" && classes) {
-				classLiterals(classes.value).forEach((literal) => swapSlot(literal, slot.value.value));
-			}
+			slotObject([path.node], path.scope);
 		},
 		"StringLiteral|TemplateLiteral": (path) => {
 			const node = path.node;
-			if(node.type === "TemplateLiteral" && node.expressions.length) {
+			if(!isStatic(node)) {
 				return;
 			}
 			if(path.parent.type === "ImportDeclaration" || path.parent.type === "ExportNamedDeclaration" || path.parent.type === "ExportAllDeclaration") {
@@ -266,16 +380,29 @@ const inline = (code, options) => {
 			}
 			const next = pairMap.get(textOf(node));
 			if(next) {
-				edit(node, next, "reui:swap");
+				want({ start: node.start, end: node.end, text: textOf(node) }, next, "reui:swap");
 			}
+			strays.push({ start: node.start, end: node.end, text: textOf(node) });
 		}
 	});
 
+	// Exact defaults no slot-aware rule reached (strings in a const, a factory's argument…).
+	if(kind !== "usage") {
+		const exact = exactMapOf(options.look, data, kind === "ui" ? ["ui"] : ["reui", "ui"], withVega);
+		const covered = (target) => Array.from(wanted.values()).some((one) => one.start <= target.start && target.end <= one.end);
+		strays.filter((target) => !wanted.has(target.start) && exact.has(target.text) && exact.get(target.text).to !== null)
+			.filter((target) => !covered(target))
+			.forEach((target) => want(target, exact.get(target.text).to, exact.get(target.text).why));
+	}
+
+	const edits = Array.from(wanted.values()).filter((one) => one.text !== one.original);
+	// An edit inside another (a literal of a rewritten join) is dropped.
+	const outer = edits.filter((one) => !edits.some((other) => other !== one && other.start <= one.start && one.end <= other.end));
 	const lookImport = kind === "usage" && options.addImport !== false ? lookImportEdit(ast, options.look) : [];
 
 	return {
-		code: source.applyEdits(code, Array.from(edits.values()).concat(lookImport)),
-		swapped: Array.from(swapped).sort()
+		code: source.applyEdits(code, outer.map((one) => ({ start: one.start, end: one.end, text: JSON.stringify(one.text) })).concat(lookImport)),
+		swapped: unique(outer.map((one) => one.why)).sort()
 	};
 };
 

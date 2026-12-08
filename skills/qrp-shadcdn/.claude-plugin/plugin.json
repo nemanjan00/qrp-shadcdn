@@ -1,0 +1,29 @@
+{
+  "name": "qrp-shadcdn",
+  "displayName": "qrp-shadcdn",
+  "version": "0.1.0",
+  "description": "The qrp-shadcdn Agent Skill teaches your coding agent to build with shadcn/ui and ReUI components on qrp, without React. It pairs with the qrp-shadcdn MCP server (local, stdio, no account), which searches the @qrp registry, serves component APIs and sources, composes pages and validates usage.",
+  "author": {
+    "name": "Nemanja Nedeljkovic",
+    "url": "https://github.com/nemanjan00"
+  },
+  "homepage": "https://qrp-shadcdn.onrender.com/",
+  "repository": "https://github.com/nemanjan00/qrp-shadcdn",
+  "license": "MIT",
+  "keywords": [
+    "qrp",
+    "qrp-shadcdn",
+    "shadcn",
+    "reui",
+    "tailwind",
+    "no-react",
+    "mcp",
+    "skills"
+  ],
+  "mcpServers": {
+    "qrp-shadcdn": {
+      "command": "npx",
+      "args": ["-y", "@nemanjan00/qrp-shadcdn-mcp"]
+    }
+  }
+}

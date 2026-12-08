@@ -16,6 +16,7 @@
 //   templates/<name>/main.js         a template's app, mounting its blocks
 import { readFile, readdir } from "node:fs/promises";
 import { join, basename } from "node:path";
+import { LOOKS } from "../../../../styles/classes.js";
 
 // Stock component names ReUI reuses: the ReUI item gets a prefix.
 const REUI_COLLISIONS = ["alert", "badge"];
@@ -54,6 +55,16 @@ const ICON_LIBS = [
 		target: "lib/tabler.js"
 	}
 ];
+
+// The item every installed item depends on: the packages and the app
+// stylesheet lines a qrp-shadcdn app needs, in each look.
+const SETUP = "qrp-setup";
+const SETUP_DEPENDENCIES = ["@nemanjan00/qrp", "@nemanjan00/qrp-shadcdn", "tw-animate-css"];
+// Relative to the app's stylesheet (components.json "tailwind.css"): the
+// usual src/style.css of Vite. docs/registry.md says when to change it.
+const SETUP_SOURCE = "../node_modules/@nemanjan00/qrp-shadcdn";
+// styles/<look>.css names the fonts it uses: "npm install @fontsource-variable/x …".
+const LOOK_FONTS = /npm install ((?:@fontsource-variable\/[\w-]+\s*)+)/;
 
 const titleOf = (name) => name.replace(/-/g, " ").replace(/^\w/, (char) => char.toUpperCase());
 
@@ -146,6 +157,33 @@ const reuiItems = (root) => jsFiles(root, "reui").then((files) => {
 	}));
 });
 
+// --- setup -------------------------------------------------------------------
+
+/** The stylesheet lines and packages of one look ("new-york": none of its own). */
+const setupFor = (look, fonts) => {
+	const lookCss = look === "new-york" ? [] : [`@nemanjan00/qrp-shadcdn/styles/${look}.css`];
+	const imports = ["tw-animate-css", "@nemanjan00/qrp-shadcdn/theme.css"].concat(lookCss, fonts);
+	const css = imports.reduce((all, one) => Object.assign(all, { [`@import "${one}"`]: {} }), {});
+	css[`@source "${SETUP_SOURCE}"`] = {};
+	return { css, dependencies: SETUP_DEPENDENCIES.concat(fonts) };
+};
+
+const setupItem = (root) => Promise.all(LOOKS.map((look) => readFile(join(root, "styles", `${look}.css`), "utf8")
+	.then((css) => {
+		const match = css.match(LOOK_FONTS);
+		return [look, match ? match[1].trim().split(/\s+/) : []];
+	})))
+	.then((fonts) => ({
+		name: SETUP,
+		type: "registry:item",
+		title: "qrp-shadcdn setup",
+		description: "Installs @nemanjan00/qrp and @nemanjan00/qrp-shadcdn and adds the theme, the look's tokens and font, and the package's @source to your Tailwind stylesheet. Every item depends on it.",
+		categories: ["setup"],
+		files: [],
+		perLook: Object.fromEntries([["new-york", setupFor("new-york", [])]].concat(fonts.map(([look, list]) => [look, setupFor(look, list)]))),
+		meta: { source: "qrp-shadcdn", license: OWN_LICENSE, kind: "setup" }
+	}));
+
 // --- examples and the icon helpers ------------------------------------------
 
 const iconItems = () => ICON_LIBS.map((lib) => ({
@@ -210,6 +248,7 @@ const templateItems = (root, manifest) => Promise.all(manifest.items
 
 const catalog = {
 	REUI_COLLISIONS,
+	SETUP,
 
 	/**
 	 * Every item spec, in registry order: helpers, components, ReUI, icon
@@ -218,6 +257,7 @@ const catalog = {
 	 * @returns {Promise<object[]>}
 	 */
 	load: (root) => readJson(root, MANIFEST, { items: [] }).then((manifest) => Promise.all([
+		setupItem(root).then((item) => [item]),
 		helperItems(root),
 		componentItems(root),
 		reuiItems(root),
@@ -225,7 +265,13 @@ const catalog = {
 		exampleItems(root),
 		blockItems(manifest),
 		templateItems(root, manifest)
-	])).then((groups) => groups.flat()).then((items) => {
+	])).then((groups) => groups.flat()).then((items) => items.map((item) => {
+		// Everything an app renders needs the setup; the helpers come with the components.
+		if(item.name === SETUP || item.type === "registry:lib") {
+			return item;
+		}
+		return Object.assign({}, item, { registryDependencies: (item.registryDependencies || []).concat([SETUP]) });
+	})).then((items) => {
 		const seen = new Set();
 		items.forEach((item) => {
 			if(seen.has(item.name)) {

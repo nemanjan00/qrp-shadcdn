@@ -7,6 +7,7 @@ class strings, same composition as shadcn. No React, no virtual DOM, no build
 step required.
 
 **[▶ Live demo](https://qrp-shadcdn.onrender.com/)** ·
+**[Docs](https://qrp-shadcdn.onrender.com/docs/)** ·
 [npm](https://www.npmjs.com/package/@nemanjan00/qrp-shadcdn) ·
 [qrp](https://qrp.nemanja.top/) ·
 [Changelog](CHANGELOG.md)
@@ -170,7 +171,9 @@ utilities the components use — nothing else. Three ways to go from there:
   <script src="https://cdn.jsdelivr.net/npm/@nemanjan00/qrp-shadcdn/dist/tailwind-theme.js"></script>
   ```
 
-- **Your own Tailwind v4 build.** Skip the prebuilt CSS and import the theme:
+- **Your own Tailwind v4 build.** Skip the prebuilt CSS, install
+  `tailwindcss` and `tw-animate-css` (`npm i -D tailwindcss @tailwindcss/vite
+  tw-animate-css` with Vite) and import the theme:
 
   ```css
   @import "tailwindcss";
@@ -343,7 +346,37 @@ had it before the dialog opened.
 
 See [TODO.md](TODO.md) for the full list and status — every component shadcdn
 ships, plus the newer shadcn ones. The demo page (`npm run demo`, then open
-<http://localhost:8000/demo/>) renders each of them.
+<http://localhost:8000/demo/>) renders each of them. The
+[docs site](https://qrp-shadcdn.onrender.com/components/) has a page per
+component with its API, live examples in every look, and its install command.
+
+## ReUI primitives: `@nemanjan00/qrp-shadcdn/reui`
+
+A second entry holds a port of [ReUI](https://reui.io) by Keenthemes (MIT):
+27 primitives the shadcn set does not have — Data Grid, Filters, Event
+Calendar, Gantt, Kanban, Sortable, Tree, Stepper, Timeline, Cascader, Color
+Picker, Date Selector, Time Picker, Phone Input, Number Field, Rating,
+Signature Pad, Emoji Picker, Code Block and more — on the same qrp
+conventions as the stock components. It is a separate entry because ReUI's
+`Alert` and `Badge` share names with the stock ones.
+
+```js
+import { DataGrid, useDataGridTable, Filters, Stepper } from "@nemanjan00/qrp-shadcdn/reui";
+```
+
+Importing anything from this entry needs its optional peers installed, because
+a bundler links every primitive the entry re-exports before it tree-shakes
+(Vite fails with `MISSING_EXPORT` otherwise; only what you use is bundled):
+
+```sh
+npm i date-fns @date-fns/tz @tanstack/table-core @tanstack/virtual-core libphonenumber-js
+```
+
+`shiki` is loaded on demand by Code Block; install it only for that. The 1265
+ReUI examples are ported too, as copy-in
+[patterns](https://qrp-shadcdn.onrender.com/patterns/). qrp-shadcdn is not
+affiliated with or endorsed by Keenthemes; `reui/LICENSE` carries ReUI's MIT
+notice.
 
 ## Blocks and templates
 
@@ -357,6 +390,60 @@ admin CRUD, landing page, auth flow, settings, AI chat) are runnable Vite
 projects in [`templates/`](templates/README.md). None of them ship in the
 npm package: you copy what you use.
 
+## Registry: `npx shadcn add`
+
+The site is a [shadcn registry](https://ui.shadcn.com/docs/registry), shaped
+like ReUI's. It holds every ReUI example, every component and ReUI primitive as
+ejectable source, and every block and template, in new-york and the eight
+looks. Add it to `components.json` and install with the shadcn CLI:
+
+```json
+"registries": { "@qrp": "https://qrp-shadcdn.onrender.com/r/{style}/{name}.json" }
+```
+
+```sh
+npx shadcn@latest add @qrp/c-data-grid-1 @qrp/button @qrp/pricing-01
+```
+
+A non-React project needs `"tsx": false` and a `jsconfig.json`.
+[docs/registry.md](docs/registry.md) has the exact setup, the styles and the
+limits. Use `npx @nemanjan00/qrp-shadcdn add <name>` where the shadcn CLI
+does not fit.
+
+## MCP server and Agent Skill
+
+For coding agents, [`mcp/`](mcp/README.md) is an MCP server
+(`@nemanjan00/qrp-shadcdn-mcp`, stdio, local, no account) with ReUI's MCP
+tool set adapted to qrp-shadcdn: search, component APIs from the `.d.ts`,
+example and block sources, page composition, install commands, project
+checks (versions, a second qrp copy, the Tailwind `@source`) and
+`validate_usage` (unknown exports and props, `onChange` for `onValueChange`,
+React habits, snapshots where a binding was meant).
+[`skills/qrp-shadcdn/`](skills/qrp-shadcdn/SKILL.md) is the Agent Skill that
+teaches the rules. One command sets up both in a project:
+
+```sh
+npx @nemanjan00/qrp-shadcdn-mcp install --dry-run   # then without --dry-run
+```
+
+The repository is also a Claude Code plugin marketplace and a Gemini CLI
+extension. Setup for every client: [docs/mcp.md](docs/mcp.md),
+[docs/agent-skills.md](docs/agent-skills.md).
+
+## Docs site
+
+[qrp-shadcdn.onrender.com/docs](https://qrp-shadcdn.onrender.com/docs/) is
+laid out like reui.io: Components (API + every example, live), Patterns (the
+1265 ReUI examples by category), Blocks, Templates (live demo, `.zip`,
+install), Docs (get started, styling and looks, registry, MCP, llms.txt). A
+look switcher restyles every preview, the Code tab shows the source the
+registry installs in that look, and ⌘K searches everything. For agents, every
+page has a markdown twin at its URL plus `.md`, and
+[`/llms.txt`](https://qrp-shadcdn.onrender.com/llms.txt) and
+[`/llms-full.txt`](https://qrp-shadcdn.onrender.com/llms-full.txt) list it all.
+`npm run build:site` builds it with the demo and the registry
+([`tools/docs`](tools/docs/README.md)); the demo page stays the home page.
+
 ## Development
 
 ```sh
@@ -365,7 +452,9 @@ npm test             # node --test + happy-dom
 npm run lint
 npm run build        # dist/qrp-shadcdn.js + dist/qrp-shadcdn.css
 npm run demo         # build + serve the demo page
-npm run build:site   # self-contained static demo in site/ (render.yaml deploys it)
+npm run build:site   # self-contained static demo + the registry in site/ (render.yaml deploys it)
+npm run build:registry  # only the registry (site/r/…, site/registry.json, site/templates/)
+npm run build:docs   # only the docs site, into an existing site/ build
 ```
 
 Components are ported from the shadcn/ui v4 sources: class strings verbatim (with the `--radix-*` CSS variables renamed to qrp's `--qrp-*`),
@@ -374,4 +463,7 @@ are from [lucide](https://lucide.dev) (ISC).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The ReUI primitives and patterns are a port of
+[ReUI](https://reui.io) by Keenthemes, MIT (see [`reui/LICENSE`](reui/LICENSE));
+the stock components and the ported blocks come from
+[shadcn/ui](https://ui.shadcn.com), MIT. Neither project endorses qrp-shadcdn.

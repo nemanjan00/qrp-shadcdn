@@ -18,11 +18,14 @@ const REGISTRY_SCHEMA = "https://ui.shadcn.com/schema/registry.json";
 // registry's URL in components.json ("registries": {"@qrp": …}).
 const NAMESPACE = "@qrp";
 const LOOK_PREFIXES = ["radix", "base"];
+// The shadcn CLI asks a Tailwind v4 project's "new-york" registry for
+// "new-york-v4": both names serve the default.
+const DEFAULT_STYLES = ["new-york", "new-york-v4"];
 // Items written at a time.
 const BATCH = 128;
 
-/** Style directory names for a look: new-york, or radix-<look> and base-<look>. */
-const stylesOf = (look) => (look === looks.DEFAULT_LOOK ? [look] : LOOK_PREFIXES.map((prefix) => `${prefix}-${look}`));
+/** Style directory names for a look: new-york (+ new-york-v4), or radix-<look> and base-<look>. */
+const stylesOf = (look) => (look === looks.DEFAULT_LOOK ? DEFAULT_STYLES : LOOK_PREFIXES.map((prefix) => `${prefix}-${look}`));
 
 const inBatches = (list, size, fn) => Array.from({ length: Math.ceil(list.length / size) }, (_, index) => list.slice(index * size, (index + 1) * size))
 	.reduce((previous, batch) => previous.then((done) => Promise.all(batch.map(fn)).then((results) => done.concat(results))), Promise.resolve([]));
@@ -41,15 +44,18 @@ const itemFor = (item, look, style) => {
 		swapped.push(...result.swapped);
 		return { path: file.target, type: file.type, target: file.target, content: result.code };
 	});
+	// The setup item's stylesheet lines and packages differ per look.
+	const own = item.perLook ? item.perLook[look] : null;
 	const json = {
 		$schema: ITEM_SCHEMA,
 		name: item.name,
 		type: item.type,
 		title: item.title,
 		description: item.description,
-		dependencies: item.dependencies,
+		dependencies: own ? own.dependencies : item.dependencies,
 		registryDependencies: item.registryDependencies.map((name) => `${NAMESPACE}/${name}`),
 		files,
+		css: own ? own.css : undefined,
 		categories: item.categories,
 		meta: Object.assign({}, item.meta, { style, look })
 	};

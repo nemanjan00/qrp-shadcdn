@@ -85,6 +85,23 @@ ships.
   `dist/tailwind-theme.js`
 - `npm run demo` — build + serve; open `/demo/` (each batch's demos live in
   `demo/demos/*.js`). Verify visual changes in a real browser.
+- `npm run build:registry` — the shadcn registry (`tools/registry`, also run
+  by `build:site`); `docs/registry.md` is the user-facing setup. New
+  components, ReUI primitives, examples and blocks are picked up
+  automatically; keep `data-slot`s and class strings literal (or in a
+  `const`) so a look can be written into the ejected source.
+- `npm run build:docs` — the docs site (`tools/docs`, also run by
+  `build:site`): pages for every component, pattern, block and template,
+  their `.md` twins, llms.txt. Content comes from the registry catalog,
+  header comments, `.d.ts` files and `docs/*.md`; it is picked up
+  automatically. Keep ReUI's name and logo out of our branding: credit only.
+- `mcp/` — the MCP server (`@nemanjan00/qrp-shadcdn-mcp`, its own
+  package.json, `npm test` there) and `skills/qrp-shadcdn/` — the Agent
+  Skill it serves and installs. `npm run snapshot` in `mcp/` rebuilds
+  `mcp/data/` (registry + `.d.ts` APIs + skill) and stamps the skill version
+  into SKILL.md; keep the skill's API claims true to the `.d.ts` files
+  (`validate_usage` and `get_component` read the same facts). docs/mcp.md is
+  the user-facing setup.
 
 ## Releasing
 
@@ -93,6 +110,9 @@ release: move CHANGELOG `Unreleased` into a version section, `npm version X.Y.Z
 --no-git-tag-version`, commit `X.Y.Z`, tag `vX.Y.Z`, push with tags, `npm
 publish` (the user has authorized publishing). Gate first: test, lint,
 typecheck, check:types, build, demo page loads with no errors.
+Then release `mcp/` (its prepack builds the snapshot from this tree, so it
+describes the release just made): bump its version, `npm test` and
+`npm publish` in `mcp/`.
 
 Keep this file and README.md in sync when conventions change.
 

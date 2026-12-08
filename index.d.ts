@@ -67,6 +67,8 @@ export interface PlacementProps {
 	sideOffset?: number;
 	alignOffset?: number;
 	avoidCollisions?: boolean;
+	/** When neither `side` nor its opposite fits, try the perpendicular sides (Base UI / Floating UI `fallbackAxisSideDirection`). Default "none". */
+	fallbackAxisSide?: "start" | "end" | "none";
 }
 
 /** An overlay root returns its trigger(s) in a fragment; content stays detached until open. */
@@ -308,7 +310,12 @@ export const AvatarGroupCount: QsComponent;
 
 // --- modals ------------------------------------------------------------------
 
-export const Dialog: QsRoot<{ /** `false`: no overlay or focus trap, the page stays live (Radix). */ modal?: boolean }>;
+export const Dialog: QsRoot<{
+	/** `false`: no overlay or focus trap, the page stays live (Radix). */
+	modal?: boolean;
+	/** Where focus goes on close (qrp `trapFocus`): default the element focused before opening; `false` leaves it (Base UI/Radix with no trigger), or an element / a function returning one. */
+	returnFocus?: boolean | Element | (() => Element | null) | null;
+}>;
 export const DialogTrigger: QsComponent<{ asChild?: boolean }, Element>;
 export const DialogClose: QsComponent<{ asChild?: boolean }, Element>;
 export const DialogContent: QsComponent<{ showCloseButton?: boolean }>;

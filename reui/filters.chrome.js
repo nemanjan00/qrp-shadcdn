@@ -179,7 +179,9 @@ export const filterPopover = (options) => {
 			content,
 			inside: [trigger],
 			focus: false,
-			anchor: { reference: trigger, side: "bottom", align: options.align || "start", sideOffset: 4 },
+			// Radix's PopoverContent (ReUI's) flips at the viewport edge itself
+			// (collisionPadding 0), where the stock popover keeps 8px.
+			anchor: { reference: trigger, side: "bottom", align: options.align || "start", sideOffset: 4, collisionPadding: 0 },
 			onDismiss: () => options.setOpen(false)
 		}));
 
@@ -1064,13 +1066,7 @@ const pathSegments = (ctx, chain, pathText) => collapseFilterPath(chain, {
 
 	const dots = el("span", { "aria-hidden": "true", "data-slot": "filter-path-ellipsis", class: "text-muted-foreground shrink-0 self-center" }, "...");
 
-	// Tooltip hands back a DocumentFragment; spread it, since a thunk child
-	// that re-renders removes what it inserted node by node.
-	// TODO(qrp): a thunk child returning a DocumentFragment should be spread
-	// by qrp's render helper (it keeps [fragment] and later calls fragment.remove()).
-	const tooltip = Tooltip(TooltipTrigger(dots), TooltipContent(pathText));
-
-	return separator.concat(tooltip instanceof DocumentFragment ? [...tooltip.childNodes] : [tooltip]);
+	return separator.concat([Tooltip(TooltipTrigger(dots), TooltipContent(pathText))]);
 });
 
 /**

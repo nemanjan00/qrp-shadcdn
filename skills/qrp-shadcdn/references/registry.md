@@ -74,6 +74,6 @@ shadcn's own MCP server (`npx shadcn@latest mcp`) also browses and installs `@qr
 
 ## Limits
 
-- Examples import the per-primitive entries (`@nemanjan00/qrp-shadcdn/reui/<name>`) and `styles/<look>.js`, which need a qrp-shadcdn release newer than 0.4.2.
+- Examples import the per-primitive entries (`@nemanjan00/qrp-shadcdn/reui/<name>`) and `styles/<look>.js`, which need qrp-shadcdn 0.5.0 or newer. Items pin it (`@nemanjan00/qrp-shadcdn@^0.5.0`, `@nemanjan00/qrp@^0.16.0`), but the package's own installer keeps a version package.json already lists: update an older one.
 - An item lists only the optional peers its primitives use as dependencies (a Rating example: none; a Data Grid one: `@tanstack/*`).
 - An ejected component is a separate copy: examples and blocks keep importing the package's `Button`, not your `components/ui/button.js`.

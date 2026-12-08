@@ -108,6 +108,13 @@ Ported APIs follow the house conventions, not React's or ReUI's names:
 - `npm test` · `npm run lint` · `npm run typecheck` · `npm run check:types`
 - `npm run build` — `dist/qrp-shadcdn.js` (CDN bundle), `dist/qrp-shadcdn.css`,
   `dist/tailwind-theme.js`
+- `npm run stats` — counts (components, primitives, patterns, blocks,
+  templates, looks, registry styles, MCP tools) and sizes (qrp core, Button /
+  Dialog app, cn merge) into `stats.json`, rewritten into every marked region
+  (`<!-- stats:… -->` in md/html, `/*stats:…*/value/*/stats*/` in JS, and
+  package.json's description) — files and keys in `bin/stats.js`. Never
+  hand-edit a number inside a marker. `npm run stats:check` (pre-commit) fails
+  on drift; `npm run build` refreshes them.
 - `npm run demo` — build + serve; open `/demo/` (each batch's demos live in
   `demo/demos/*.js`). Verify visual changes in a real browser.
 - `npm run build:registry` — the shadcn registry (`tools/registry`, also run
@@ -143,9 +150,17 @@ Keep this file and README.md in sync when conventions change.
 
 ## README framing
 
-The README leads with **npm + a bundler**; the CDN bundle (and Tailwind's
-browser build) are documented last and labelled "prototypes only". A consuming
-agent once shipped a real app on the CDN because the README's first snippet was
-the CDN import followed by "no bundler" — don't reintroduce that. Keep the
-"read qrp's SHARP-EDGES / API / RECIPES first" pointer near the top: agents
-learn the API from this README and otherwise guess at qrp's core.
+The pitch is shadcn's: **you own the code** — the shadcn CLI copies only the
+components you pick into the app as plain JavaScript you edit — and qrp, a
+small reactive core, is the one npm dependency they share (never copied: a
+second core silently breaks reactivity). The README and the landing hero lead
+with that, then the [tutorial](docs/tutorial.md). Install paths are ordered:
+**the registry + a bundler** first (`npm i @nemanjan00/qrp`,
+`npx shadcn@latest add @qrp/<name>`), **npm-importing the whole package + a
+bundler** second (for people who prefer updates to ownership; it tree-shakes),
+templates (`npx @nemanjan00/qrp-shadcdn create`) as an aside, and the CDN
+bundle (and Tailwind's browser build) last, labelled "prototypes only". A
+consuming agent once shipped a real app on the CDN because the README's first
+snippet was the CDN import followed by "no bundler" — don't reintroduce that.
+Keep the "read qrp's SHARP-EDGES / API / RECIPES first" pointer near the top:
+agents learn the API from this README and otherwise guess at qrp's core.

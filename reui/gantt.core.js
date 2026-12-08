@@ -615,14 +615,7 @@ export const dynamic = (fn) => ({
  */
 export const ganttLazy = (build) => {
 	const slot = state({ current: null });
-	// A part may build an overlay root that renders as a DocumentFragment;
-	// when() would keep the (emptied) fragment as its node and fail to remove
-	// it on dispose, so hand it the fragment's children instead.
-	const marker = when(() => slot.current, (current) => {
-		const out = build(current.v);
-
-		return out instanceof DocumentFragment ? Array.from(out.childNodes) : out;
-	});
+	const marker = when(() => slot.current, (current) => build(current.v));
 
 	return {
 		[renderable]: (parent) => {

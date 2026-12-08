@@ -196,6 +196,8 @@ the shadcn CLI will not run in your project, for example with no
 ```sh
 npx @nemanjan00/qrp-shadcdn add c-badge-1 button template-settings --style base-lyra
 npx @nemanjan00/qrp-shadcdn list stepper            # search the index
+npx @nemanjan00/qrp-shadcdn create settings my-app  # a new app from a template
+npx @nemanjan00/qrp-shadcdn templates               # the templates create knows
 ```
 
 It follows `registryDependencies` and writes each file at its target (under
@@ -206,7 +208,10 @@ exists. It installs the missing npm packages with the package manager your
 lockfile names (`--no-install` prints them instead). It reads `style` and
 `registries["@qrp"]` from components.json when one exists. The flags:
 `--style`, `--registry <url with {style} and {name}>`, `--css`, `--cwd`,
-`--overwrite`, `--no-install`.
+`--overwrite`, `--no-install`. `create` downloads the template's zip from
+beside the registry (`/templates/<name>.zip`, or `--templates <url or path
+with {name}>`), refuses a folder that has files unless you pass
+`--overwrite`, and names the package after the folder.
 
 ## Ejected vs imported
 
@@ -218,11 +223,16 @@ written into its source by the style you installed it from.
 
 ## Limits
 
-- **Requires a qrp-shadcdn release newer than 0.4.2.** Examples import
-  the per-primitive entries (`@nemanjan00/qrp-shadcdn/reui/<name>`) and the looks (`styles/<look>.js`), which
-  0.4.2 on npm does not ship. Until that release, the CLI installs npm's
-  0.4.2 and those imports fail. Install a build of this repository
-  (`npm pack`) first; the CLI keeps an installed package.
+- **Items pin the release they were built from.** Every item depends on
+  `@nemanjan00/qrp-shadcdn@^<the version built>` and `@nemanjan00/qrp@<its
+  qrp peer range>` (0.5.0 and `^0.16.0` today), read from package.json when
+  the registry is built, so an install never resolves an older release that
+  lacks the per-primitive entries (`@nemanjan00/qrp-shadcdn/reui/<name>`) or
+  the looks (`styles/<look>.js`) the items import. A template download's
+  package.json depends on the same ranges. The package's own installer
+  (`npx @nemanjan00/qrp-shadcdn add`) leaves a dependency your package.json
+  already lists alone: an app on 0.4.2 updates it first
+  (`npm install @nemanjan00/qrp-shadcdn@latest`).
 - **Import ReUI primitives from their own entry.** The items do
   (`@nemanjan00/qrp-shadcdn/reui/rating`), so a Rating example installs no
   optional peer. The aggregate `@nemanjan00/qrp-shadcdn/reui` still works,
@@ -249,7 +259,9 @@ written into its source by the style you installed it from.
 - **Templates are not projects.** The shadcn CLI has no item type for a whole
   project. `template-<name>` installs the template's `main.js` and its blocks
   into an existing app. The runnable Vite project (vite.config.js,
-  index.html, package.json) is `templates/<name>.zip` (`meta.download`).
+  index.html, package.json) is `templates/<name>.zip` (`meta.download`);
+  `npx @nemanjan00/qrp-shadcdn create <name> [dir]` unpacks it into a new
+  folder (see the [Tutorial](/docs/tutorial/)).
 - **The registry is large on disk.** It is about 9 MB per style folder and 18
   folders, because `base-*` and `new-york-v4` are copies (hard links where
   the disk allows). A static host stores each copy separately.

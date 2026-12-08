@@ -28,7 +28,7 @@ import { CheckIcon, CircleIcon, ChevronRightIcon, MinusIcon } from "../icons/ind
 
 const TYPEAHEAD_RESET = 500;
 const SUB_CLOSE_DELAY = 150;
-const PLACEMENT_KEYS = ["side", "align", "sideOffset", "alignOffset", "avoidCollisions"];
+const PLACEMENT_KEYS = ["side", "align", "sideOffset", "alignOffset", "avoidCollisions", "fallbackAxisSide"];
 const SUB_PLACEMENT = { side: "right", align: "start", sideOffset: 0, alignOffset: -5 };
 
 const ITEM = "[data-qs-menu-item]";

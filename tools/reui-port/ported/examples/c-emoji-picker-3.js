@@ -138,13 +138,11 @@ export default function Pattern() {
 			id: descriptionId,
 			hidden: true
 		}, () => namesOf(reaction()), " reacted with ", () => reaction().label));
-		/* The row is the trigger itself: a list() row that renders the
-		   Tooltip root's fragment fails in qrp (TODO(qrp): fragment rows). */
-		Tooltip(TooltipTrigger(button), TooltipContent(() => namesOf(reaction())));
+		const row = Tooltip(TooltipTrigger(button), TooltipContent(() => namesOf(reaction())));
 		/* Base UI keeps tooltip text from screen readers, so the trigger stays
 		   described by the names span, not by the tooltip qrp points it at. */
 		button.setAttribute("aria-describedby", descriptionId);
-		return button;
+		return row;
 	};
 	return Item({
 		variant: "outline",

@@ -158,8 +158,6 @@ export default function Pattern() {
 		onEventClick: (occurrence, e) => {
 			// open the editor instead of the built-in selection tint
 			e.preventDefault();
-			// blur: see the "Add event" button below
-			e.currentTarget.blur();
 			openEdit(occurrence);
 		},
 		interactions: {
@@ -192,18 +190,13 @@ export default function Pattern() {
 		class: "min-w-0 flex-1"
 	}), EventCalendarToolbar(Button({
 		size: "sm",
-		// Radix's Dialog hands focus back only to its own DialogTrigger, and
-		// this one opens without one; qrp-shadcdn's returns it to whatever was
-		// focused before. Blur first so closing leaves focus where ReUI does.
-		// TODO(qrp-shadcdn): Dialog option to skip focus return when opened without a trigger.
-		onclick: (e) => {
-			e.currentTarget.blur();
-			seedCreate(new Date());
-		}
+		onclick: () => seedCreate(new Date())
 	}, lucideIcon("plus", Plus, {
 		class: "size-4",
 		"aria-hidden": "true"
 	}), "Add event"))), EventCalendarContent()))), Dialog({
+		// Base UI returns focus only to a DialogTrigger, and this one has none.
+		returnFocus: false,
 		open: () => s.open,
 		onOpenChange: value => {
 			s.open = value;

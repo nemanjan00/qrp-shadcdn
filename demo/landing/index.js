@@ -23,21 +23,26 @@ const REUI = "https://reui.io";
 const KEENTHEMES = "https://keenthemes.com";
 const SHADCN = "https://ui.shadcn.com";
 
+// Published numbers: measured by bin/stats.js (npm run stats) into stats.json
+// and rewritten here — never edit a value between stats markers by hand.
 const COUNTS = {
-	components: 68,
-	primitives: 27,
-	patterns: "1,265",
-	patternCategories: 87,
-	blocks: 261,
-	shadcnBlocks: 129,
-	ownBlocks: 132,
-	templates: 6,
-	looks: 9,
-	styles: 18,
-	mcpTools: 16
+	components: /*stats:components*/68/*/stats*/,
+	primitives: /*stats:primitives*/27/*/stats*/,
+	patterns: /*stats:patterns*/"1,265"/*/stats*/,
+	patternCategories: /*stats:pattern-categories*/87/*/stats*/,
+	blocks: /*stats:blocks*/261/*/stats*/,
+	shadcnBlocks: /*stats:shadcn-blocks*/129/*/stats*/,
+	ownBlocks: /*stats:own-blocks*/132/*/stats*/,
+	templates: /*stats:templates*/6/*/stats*/,
+	looks: /*stats:looks*/9/*/stats*/,
+	styles: /*stats:registry-styles*/18/*/stats*/,
+	mcpTools: /*stats:mcp-tools*/16/*/stats*/,
+	qrpCore: /*stats:qrp-core*/"~6.2 KB"/*/stats*/
 };
 
 // tools/reui-port/snapshots/report.json and tools/shadcn-blocks/snapshots/report.json
+// (gitignored harness reports, as of 2026-12-08; not measured by bin/stats.js —
+// update by hand after a harness run)
 const HARNESS = {
 	patterns: { total: 1265, passed: 1168, referenceBugs: 28, failed: 69 },
 	blocks: { total: 129, passed: 128 }
@@ -83,6 +88,15 @@ const HEIGHT_MESSAGE = "qrp-preview:height";
 const THEME_MESSAGE = "qrp-preview:theme";
 
 const INSTALL = {
+	create: [
+		"npx @nemanjan00/qrp-shadcdn create saas-dashboard my-app",
+		"cd my-app",
+		"npm install",
+		"npm run dev",
+		"",
+		"# other templates:",
+		"npx @nemanjan00/qrp-shadcdn templates"
+	].join("\n"),
 	npm: [
 		"npm i @nemanjan00/qrp @nemanjan00/qrp-shadcdn",
 		"",
@@ -97,15 +111,19 @@ const INSTALL = {
 		"  Button({ onclick: () => alert(`Hi ${s.name}`) }, \"Greet\")));"
 	].join("\n"),
 	registry: [
+		"npm i @nemanjan00/qrp",
+		"",
 		"// components.json",
 		"\"registries\": {",
 		"  \"@qrp\": \"https://qrp-shadcdn.onrender.com/r/{style}/{name}.json\"",
 		"}",
 		"",
-		"npx shadcn@latest add @qrp/button @qrp/c-data-grid-1 @qrp/settings-01",
+		"npx shadcn@latest add @qrp/button @qrp/card @qrp/c-card-3",
+		"",
+		"// src/components/ui/button.js is yours now: edit it",
 		"",
 		"# without the shadcn CLI:",
-		"npx @nemanjan00/qrp-shadcdn add settings-01"
+		"npx @nemanjan00/qrp-shadcdn add button card c-card-3"
 	].join("\n"),
 	cdn: [
 		"<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/@nemanjan00/qrp-shadcdn/dist/qrp-shadcdn.css\">",
@@ -198,13 +216,13 @@ const pillar = (options, ...body) => el("section", { id: options.id, class: "scr
 
 const heading = (anchors) => el("div", { class: "space-y-6 pt-6 text-center sm:pt-12" },
 	external(QRP_SITE, [Badge({ variant: "outline", class: "gap-1.5 px-3 py-1" },
-		el("span", { class: "size-2 rounded-full bg-[#ffb23e]", "aria-hidden": "true" }), "Built on qrp, a ~6 KB reactive core")], { class: "inline-block" }),
+		el("span", { class: "size-2 rounded-full bg-[#ffb23e]", "aria-hidden": "true" }), `Built on qrp, a ${COUNTS.qrpCore} reactive core`)], { class: "inline-block" }),
 	el("h1", { id: "hero-title", class: "mx-auto max-w-3xl text-4xl font-bold tracking-tight text-balance sm:text-6xl" },
 		"shadcn/ui, ", el("span", { class: "underline decoration-[#ffb23e] decoration-4 underline-offset-8" }, "without React"), "."),
 	el("p", { class: "mx-auto max-w-2xl text-lg text-balance text-muted-foreground" },
-		`${COUNTS.components} shadcn/ui components, ${COUNTS.primitives} ReUI primitives, ${COUNTS.patterns} patterns, ${COUNTS.blocks} blocks and ${COUNTS.templates} templates, in ${COUNTS.looks} looks. Plain JavaScript on real DOM: import it from npm, or install the source with the shadcn CLI.`),
+		`You own the code: the shadcn CLI copies the components you pick into your project as plain JavaScript, and only what you use lands in your app. qrp, the reactive core underneath, is the one npm dependency they share. ${COUNTS.components} components, ${COUNTS.primitives} ReUI primitives, ${COUNTS.patterns} patterns, ${COUNTS.blocks} blocks, ${COUNTS.templates} templates, ${COUNTS.looks} looks.`),
 	el("div", { class: "flex flex-wrap items-center justify-center gap-3" },
-		Button({ as: "a", href: "/docs/get-started/", size: "lg" }, "Get started", ArrowRightIcon()),
+		Button({ as: "a", href: "/docs/tutorial/", size: "lg" }, "10-minute tutorial", ArrowRightIcon()),
 		Button({ as: "a", href: "/components/", size: "lg", variant: "outline" }, "Browse components"),
 		Button({ as: "a", href: anchors.components, size: "lg", variant: "ghost" }, "Live demo")
 	)
@@ -218,19 +236,24 @@ const stats = () => el("ul", { class: "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:
 
 const quickStart = () => el("section", { id: "start", class: "mx-auto max-w-3xl scroll-mt-20 space-y-4", "aria-labelledby": "start-title" },
 	el("h2", { id: "start-title", class: "text-center text-2xl font-semibold tracking-tight" }, "Start in a minute"),
-	Tabs({ defaultValue: "npm", class: "w-full" },
+	Tabs({ defaultValue: "registry", class: "w-full" },
 		TabsList({ class: "mx-auto" },
-			TabsTrigger({ value: "npm" }, "npm"),
 			TabsTrigger({ value: "registry" }, "shadcn CLI"),
+			TabsTrigger({ value: "npm" }, "npm"),
+			TabsTrigger({ value: "create" }, "Template"),
 			TabsTrigger({ value: "cdn" }, "CDN")),
-		TabsContent({ value: "npm", class: "space-y-3" },
-			codeBlock("terminal + app.js", INSTALL.npm),
-			el("p", { class: "text-sm text-muted-foreground" },
-				"Any bundler (Vite, esbuild, Rollup, webpack) keeps only what you import. Tailwind setup and the ReUI entry's optional peers: ", link("/docs/get-started/", "Get Started"), ".")),
 		TabsContent({ value: "registry", class: "space-y-3" },
 			codeBlock("components.json + terminal", INSTALL.registry),
 			el("p", { class: "text-sm text-muted-foreground" },
-				"Copies the source into your project to own and edit. A non-React project needs \"tsx\": false and a jsconfig.json: ", link("/docs/registry/", "Registry setup"), ".")),
+				"Copies each component into your project as source you own and edit; qrp stays a shared npm dependency, never copied. The ", link("/docs/tutorial/", "tutorial"), " sets it up from an empty folder in ten minutes; a non-React project needs \"tsx\": false and a jsconfig.json (", link("/docs/registry/", "Registry setup"), ").")),
+		TabsContent({ value: "create", class: "space-y-3" },
+			codeBlock("terminal", INSTALL.create),
+			el("p", { class: "text-sm text-muted-foreground" },
+				"A whole Vite app from one of the page templates, its blocks copied into src/blocks/ for you to edit. Its components come from the npm package; swap one for a copy with the shadcn CLI when you want to own it.")),
+		TabsContent({ value: "npm", class: "space-y-3" },
+			codeBlock("terminal + app.js", INSTALL.npm),
+			el("p", { class: "text-sm text-muted-foreground" },
+				"Prefer updates to ownership? Import the whole package; any bundler (Vite, esbuild, Rollup, webpack) keeps only what you import. Tailwind setup and the ReUI entry's optional peers: ", link("/docs/get-started/", "Get Started"), ".")),
 		TabsContent({ value: "cdn", class: "space-y-3" },
 			codeBlock("index.html", INSTALL.cdn),
 			el("p", { class: "text-sm text-muted-foreground" },

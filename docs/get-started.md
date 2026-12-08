@@ -5,6 +5,12 @@ description: Install qrp-shadcdn, set up Tailwind, and render your first compone
 
 # Get Started
 
+This page sets up the whole package from npm in a project you already have:
+you import the components and get fixes with `npm update`. To own the source
+instead, copying in only the components you use, follow the
+[Tutorial](/docs/tutorial/): from an empty folder to a deployed app in ten
+minutes with `npx shadcn@latest add @qrp/<name>`.
+
 ## Prerequisites
 
 - A bundler such as Vite, esbuild, Rollup or webpack. The CDN bundle (at the

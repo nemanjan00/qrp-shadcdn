@@ -12,8 +12,8 @@ the projects below endorse or maintain qrp-shadcdn.
 ## ReUI
 
 Components and examples ported from [ReUI](https://reui.io) by
-[Keenthemes](https://keenthemes.com) (MIT). That covers the 27 primitives in
-`@nemanjan00/qrp-shadcdn/reui/<name>` and the 1265 examples on the
+[Keenthemes](https://keenthemes.com) (MIT). That covers the <!-- stats:primitives -->27<!-- /stats --> primitives in
+`@nemanjan00/qrp-shadcdn/reui/<name>` and the <!-- stats:patterns -->1,265<!-- /stats --> examples on the
 [Patterns](/patterns/) pages. The layout of this documentation site follows
 ReUI's site, which is MIT licensed too. The [Agent Skill](/docs/agent-skills/)
 and the [MCP server](/docs/mcp/)'s tool set follow the structure of ReUI's

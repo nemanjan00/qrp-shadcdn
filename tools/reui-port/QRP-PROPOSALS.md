@@ -28,6 +28,13 @@ inside qrp-shadcdn that need no change to qrp.
 
 ## Part A: qrp
 
+**Status: P1-P5 shipped in qrp 0.16.0** (plus boolean `aria-*` written as
+`"true"`/`"false"` by `el()`, which replaced `utils/aria.js`). qrp-shadcdn
+0.5.0 requires it and has dropped the workarounds listed under each proposal,
+except `c-stepper-20.js`'s refocus in `onOpenChange` (B5: it needs a
+DropdownMenu `finalFocus` on the non-modal `moveFocus` path, a qrp-shadcdn
+change). The sections below are the original analysis.
+
 ### P1. A `DocumentFragment` child in a reactive position crashes `when()`, thunk children and `list()` [REPRODUCED]
 
 This is the most frequent issue in the port. It was reported separately by

@@ -1614,24 +1614,8 @@ const appendTo = (node, children) => {
 /*                                    Root                                    */
 /* -------------------------------------------------------------------------- */
 
-/* The shadcn Popover root, re-placed once its open animation ends.
-   TODO(qrp): behaviors/anchored measures the popup with
-   getBoundingClientRect, which includes the zoom-in-95 transform of the
-   opening animation, so a popup flipped above its trigger sits 5% of its
-   height too low until something else repositions it. Measuring the layout
-   box (offsetWidth/offsetHeight) would make this hook unnecessary. */
-const PickerPopover = popupRoot("popover", {
-	onOpen: ({ content, handle }) => {
-		const settle = (event) => {
-			if(event.target === content) {
-				content.removeEventListener("animationend", settle);
-				handle.update();
-			}
-		};
-
-		content.addEventListener("animationend", settle);
-	}
-});
+/* The shadcn Popover root. */
+const PickerPopover = popupRoot("popover");
 
 const PICKER_KEYS = [
 	"class", "multiple", "value", "bind", "defaultValue", "onValueChange", "max", "onEmojiSelect", "open", "defaultOpen",

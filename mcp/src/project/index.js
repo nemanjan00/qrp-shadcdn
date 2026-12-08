@@ -136,14 +136,16 @@ const context = (options) => {
 		return (cssPath ? readCss(root, cssPath) : Promise.resolve(null)).then((css) => {
 			const issues = [];
 			const add = (severity, code, message, fix) => issues.push({ severity, code, message, fix });
+			// qrp and qrp-shadcdn pinned to the release the snapshot describes.
+			const core = commands.corePackages(options.data);
 			if(!pkg) {
 				add("error", "no-package-json", `No package.json in ${root}.`, "Run the tool with the app's root as `cwd`.");
 			}
 			if(pkg && !declared[PACKAGE]) {
-				add("warning", "no-qrp-shadcdn", `${PACKAGE} is not a dependency.`, `npm install ${QRP} ${PACKAGE}, or \`npx shadcn@latest add @qrp/qrp-setup\`.`);
+				add("warning", "no-qrp-shadcdn", `${PACKAGE} is not a dependency.`, `npm install ${core.join(" ")}, or \`npx shadcn@latest add @qrp/qrp-setup\`.`);
 			}
 			if(pkg && !declared[QRP] && declared[PACKAGE]) {
-				add("error", "no-qrp", `${QRP} is not a dependency; qrp-shadcdn needs it as a peer.`, `npm install ${QRP}`);
+				add("error", "no-qrp", `${QRP} is not a dependency; qrp-shadcdn needs it as a peer.`, `npm install ${core[0]}`);
 			}
 			const qrpCopies = installed[QRP];
 			if(qrpCopies.length > 1) {

@@ -153,6 +153,9 @@ export const modalRoot = (name, options = {}) => (...args) => {
 			inside: triggers,
 			modal,
 			focus: true,
+			// Where focus goes on close: default the element focused before
+			// opening; `false` leaves it (Radix/Base UI, opened without a trigger).
+			returnFocus: props.returnFocus,
 			outside: options.outside !== false
 		}));
 

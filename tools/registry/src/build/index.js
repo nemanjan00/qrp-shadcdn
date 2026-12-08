@@ -8,6 +8,7 @@ import resolve from "../resolve/index.js";
 import emit from "../emit/index.js";
 import looks from "../looks/index.js";
 import templates from "../templates/index.js";
+import pins from "../pins/index.js";
 
 const percent = (part, whole) => (whole ? `${Math.round((part / whole) * 100)}%` : "-");
 
@@ -57,8 +58,10 @@ const build = {
 			.then((body) => JSON.parse(body))
 			.then((pkg) => catalog.load(options.root)
 				.then((items) => resolve.items(options.root, items))
+				// Installs get this release and its qrp range, not whatever npm has.
+				.then((items) => items.map((item) => pins.item(item, pins.rangesOf(pkg))))
 				.then((items) => emit.write({ out: options.out, items, looks: options.looks, homepage: pkg.homepage })
-					.then((results) => templates.pack({ root: options.root, out: join(options.out, "templates"), items })
+					.then((results) => templates.pack({ root: options.root, out: join(options.out, "templates"), items, ranges: pins.rangesOf(pkg) })
 						.then((zips) => ({ items, results, zips })))))
 			.then((built) => {
 				log(`registry built: ${options.out}/r/{style}/{name}.json (${built.items.length} items, ${((Date.now() - started) / 1000).toFixed(1)} s)`);

@@ -1,15 +1,16 @@
 # shadcn/ui, without React
 
-**qrp-shadcdn** is 68 [shadcn/ui](https://ui.shadcn.com) components (Dialog,
-Select, Combobox, DataTable, Sidebar, Chart, Sonner and the rest) and 27
-primitives ported from [ReUI](https://reui.io) (Data Grid, Filters, Event
-Calendar, Gantt, Kanban, Stepper…), running on
-[qrp](https://github.com/nemanjan00/qrp), a ~6 KB reactive core. Same look,
-same class strings, same composition as shadcn. No React, no virtual DOM, no
-build step required. Around them: 1,265 copy-in patterns (ReUI's examples,
-each checked against ReUI's React rendering), 261 blocks, 6 page templates,
-9 looks, a shadcn registry (`npx shadcn add @qrp/<name>`), and an MCP server
-and Agent Skill for coding agents.
+**qrp-shadcdn** is [shadcn/ui](https://ui.shadcn.com) without React: the same
+components, look and class strings, rendering real DOM. Like shadcn, **you own
+the code**. The shadcn CLI copies the components you pick into your project as
+plain JavaScript you edit, and only what you use lands in your app. The one
+dependency they share is [qrp](https://github.com/nemanjan00/qrp), a
+<!-- stats:qrp-core -->~6.2 KB<!-- /stats --> reactive core that stays an npm package.
+
+**New here? Start with the [10-minute tutorial](docs/tutorial.md).** From an
+empty folder to a deployed app: a Vite project, `npx shadcn@latest add
+@qrp/button`, an edit to the copied Button, a pattern made your own, state, a
+list, a form, then static files on any host.
 
 **[▶ Live demo](https://qrp-shadcdn.onrender.com/)** ·
 **[Docs](https://qrp-shadcdn.onrender.com/docs/)** ·
@@ -23,13 +24,16 @@ and Agent Skill for coding agents.
 [Changelog](CHANGELOG.md)
 
 ```sh
-npm i @nemanjan00/qrp @nemanjan00/qrp-shadcdn
+npm i @nemanjan00/qrp
+# components.json: "registries": { "@qrp": "https://qrp-shadcdn.onrender.com/r/{style}/{name}.json" }
+npx shadcn@latest add @qrp/button @qrp/card @qrp/input
 ```
 
 ```js
 import { state, mount } from "@nemanjan00/qrp";
-import { Button, Card, CardHeader, CardTitle, CardContent, Input } from "@nemanjan00/qrp-shadcdn";
-import "@nemanjan00/qrp-shadcdn/qrp-shadcdn.css";
+import { Button } from "./components/ui/button.js";
+import { Card, CardHeader, CardTitle, CardContent } from "./components/ui/card.js";
+import { Input } from "./components/ui/input.js";
 
 const s = state({ name: "" });
 
@@ -42,10 +46,13 @@ mount(document.body, () => Card({ class: "m-8 max-w-sm" },
 ));
 ```
 
-That is the whole app: no JSX, no providers. Any bundler works (Vite, esbuild,
-Rollup, webpack), and it keeps only the components you import. Sketching
-something in a single HTML file? The [CDN bundle](#cdn--prototypes-only) runs
-the same code with no install. Use it for prototypes, not for an app you ship.
+That is the whole app: no JSX, no providers, and `src/components/ui/` holds
+the three components as files you can change. Any bundler works (Vite,
+esbuild, Rollup, webpack). [Install](#install) has the full setup, and the
+other two ways in: import the whole package from npm if you prefer updates to
+ownership (your bundler still keeps only what you import), or the
+[CDN bundle](#cdn--prototypes-only) for a single-file prototype. Use the CDN for
+prototypes, not for an app you ship.
 
 > **📚 Before you write code, read qrp's docs.** Every component is built on
 > qrp, so its rules apply to your app code too. They ship in the package at
@@ -61,6 +68,18 @@ the same code with no install. Use it for prototypes, not for an app you ship.
 >   "I'm about to write X" → the qrp helper that already does it (polling,
 >   WebSocket, CSV export, hosting a canvas or chart widget, …).
 
+## What's in it
+
+- <!-- stats:components -->68<!-- /stats --> shadcn/ui components (Dialog, Select, Combobox, DataTable, Sidebar,
+  Chart, Sonner and the rest), ported from the v4 sources.
+- <!-- stats:primitives -->27<!-- /stats --> primitives ported from [ReUI](https://reui.io) (Data Grid, Filters,
+  Event Calendar, Gantt, Kanban, Stepper…).
+- <!-- stats:patterns -->1,265<!-- /stats --> copy-in patterns (ReUI's examples, each checked against ReUI's
+  React rendering), <!-- stats:blocks -->261<!-- /stats --> blocks and <!-- stats:templates -->6<!-- /stats --> page templates
+  (`npx @nemanjan00/qrp-shadcdn create <template>`).
+- <!-- stats:looks -->9<!-- /stats --> looks, a shadcn registry (`npx shadcn add @qrp/<name>`), and an MCP
+  server and Agent Skill for coding agents.
+
 ## Why without React?
 
 shadcn/ui is the best-looking component set around — and it assumes React,
@@ -70,12 +89,12 @@ drops the machinery:
 
 | | shadcn/ui on React | qrp-shadcdn |
 |---|---|---|
-| Runtime | React + ReactDOM (~45 KB gzip) + Radix | qrp core: **5.0 KB** gzip |
-| An app that uses one `Button` | React's runtime comes along | **~5.5 KB** gzip, qrp included |
+| Runtime | React + ReactDOM (~45 KB gzip) + Radix | qrp core: **<!-- stats:qrp-core -->~6.2 KB<!-- /stats -->** gzip |
+| An app that uses one `Button` | React's runtime comes along | **<!-- stats:button-app -->~6.6 KB<!-- /stats -->** gzip, qrp included |
 | Build step | required (JSX, Tailwind) | **optional** — a `<script type="module">` works |
 | Change one cell in a 10,000-row table | React 18 reconciles the list: ~800 µs | **~0.8 µs**, exactly 1 DOM node touched |
 | State | `useState`, props, context, re-renders | a `Proxy` — mutate it, the bindings update |
-| Getting it | copy component source in with the CLI | npm (tree-shaken) or one CDN import |
+| Getting it | copy component source in with the CLI | **the same**: `npx shadcn add @qrp/<name>` copies source you own; or npm (tree-shaken), or one CDN import |
 | Look, class strings, composition | shadcn | **shadcn** — ported from the v4 sources |
 
 Behavior is Radix's, reimplemented on qrp: keyboard navigation, focus trapping
@@ -84,17 +103,34 @@ when popups nest), `aria-*` wiring, `data-state` / `data-slot` attributes for
 styling, enter/exit animations, an inert background and scroll lock behind
 modals.
 
-The table numbers are qrp's published measurements (React 18.2 production
-build, keyed + `React.memo`, `flushSync`; see qrp's
-[benchmark notes](https://github.com/nemanjan00/qrp#-performance)); the bundle
-sizes are this package's tree-shake tests.
+The single-cell timings are qrp's published measurements (2026-07-14, real
+Chromium; React 18.2 production build, keyed + `React.memo`, `flushSync`; see qrp's
+[benchmark notes](https://github.com/nemanjan00/qrp#-performance)); the sizes
+are min+gzip, measured by `npm run stats` (esbuild, the same apps as the
+tree-shake tests).
 
 Built the way [shadcdn](https://github.com/magicpatterns/shadcdn) ships shadcn
 for React — one ES module on a CDN — and, unlike it, tree-shakeable from npm.
 
 ## Install
 
-### npm + a bundler (recommended)
+### The registry + a bundler: you own the source (recommended)
+
+```sh
+npm i @nemanjan00/qrp
+npx shadcn@latest add @qrp/button @qrp/dialog
+```
+
+The shadcn CLI copies each component, and the small helpers it needs, into
+`src/components/ui/` and `src/lib/qrp-shadcdn/`; patterns and blocks land in
+`src/components/examples/` and `src/blocks/`. Edit them like any of your
+files. qrp is never copied: it stays one npm dependency, because two copies
+of its core silently stop sharing reactivity. The first `add` also installs
+`@nemanjan00/qrp-shadcdn` for its theme stylesheet. `components.json` and
+`jsconfig.json` are in the [tutorial](docs/tutorial.md) and
+[docs/registry.md](docs/registry.md).
+
+### npm + a bundler: updates instead of ownership
 
 ```sh
 npm i @nemanjan00/qrp @nemanjan00/qrp-shadcdn
@@ -109,7 +145,7 @@ import "@nemanjan00/qrp-shadcdn/qrp-shadcdn.css";
 qrp is a peer dependency, so your app and the components share one copy. The
 package entry is the plain ES-module source — one file per component, no side
 effects — so the bundler keeps only what you import: a page using just `Button`
-ships about 5.5 KB gzipped (qrp included), one with a `Dialog` about 10.6 KB.
+ships <!-- stats:button-app -->~6.6 KB<!-- /stats --> gzipped (qrp included), one with a `Dialog` <!-- stats:dialog-app -->~14.0 KB<!-- /stats -->.
 
 ### Self-hosted, no tooling
 
@@ -198,7 +234,7 @@ straight in. **Dark mode:** add `class="dark"` to `<html>`.
 
 ### Looks
 
-new-york is the default. The eight looks of shadcn create and ReUI (vega,
+new-york is the default. The <!-- stats:extra-looks-word -->eight<!-- /stats --> looks of shadcn create and ReUI (vega,
 nova, maia, lyra, mira, luma, sera, rhea) restyle every component and ReUI
 primitive: import the look once, before rendering, and add its theme and
 classes to your Tailwind build (npm + a bundler only).
@@ -224,6 +260,14 @@ replaces a component's default classes slot by slot; the `class` you pass
 still wins. `@nemanjan00/qrp-shadcdn/styles` also exports `setStyle`,
 `getStyle` and `lookClasses(data, base, slot, variants)`. How the looks are
 extracted: `tools/styles/README.md`.
+
+A look costs JavaScript, and it does not tree-shake: its module carries the
+classes for every component and primitive, whatever you render. Measured with
+esbuild (bundled, minified, gzip -9): Rating alone from
+`@nemanjan00/qrp-shadcdn/reui/rating` is 11.3 KB with qrp's core, Rating plus
+`styles/nova.js` is 65.4 KB, so nova adds 54 KB min+gzip (vega 39 KB, the
+others 54 to 59 KB). A large app pays it once; for a page with two or three
+components, new-york (no look import) is the light option.
 
 ## Usage
 
@@ -294,7 +338,7 @@ el("span", { class: pill({ tone: () => s.level }) }, "Status");
 tailwind-merge does — the later class wins, so `Button({ class: "w-[200px] h-8" })`
 overrides the button's own width and height. The built-in resolver covers the
 utilities that actually collide (sizing, spacing, colors, typography, borders,
-radius, layout) in ~1 KB; for tailwind-merge's full coverage plug it in with
+radius, layout) in <!-- stats:merge-size -->~2.3 KB<!-- /stats --> min+gzip; for tailwind-merge's full coverage plug it in with
 `setClassMerge(twMerge)`.
 
 ## Built on qrp, not beside it
@@ -389,7 +433,7 @@ component with its API, live examples in every look, and its install command.
 ## ReUI primitives: `@nemanjan00/qrp-shadcdn/reui/<name>`
 
 Separate entries hold a port of [ReUI](https://reui.io) by Keenthemes (MIT):
-27 primitives the shadcn set does not have — Data Grid, Filters, Event
+<!-- stats:primitives -->27<!-- /stats --> primitives the shadcn set does not have — Data Grid, Filters, Event
 Calendar, Gantt, Kanban, Sortable, Tree, Stepper, Timeline, Cascader, Color
 Picker, Date Selector, Time Picker, Phone Input, Number Field, Rating,
 Signature Pad, Emoji Picker, Code Block and more — on the same qrp
@@ -418,7 +462,7 @@ use none:
 The aggregate `@nemanjan00/qrp-shadcdn/reui` still exports them all, but
 importing anything from it needs every optional peer installed: a bundler
 links every primitive the entry re-exports before it tree-shakes (Vite fails
-with `MISSING_EXPORT` otherwise). The 1265
+with `MISSING_EXPORT` otherwise). The <!-- stats:patterns -->1,265<!-- /stats -->
 ReUI examples are ported too, as copy-in
 [patterns](https://qrp-shadcdn.onrender.com/patterns/). qrp-shadcdn is not
 affiliated with or endorsed by Keenthemes; `reui/LICENSE` carries ReUI's MIT
@@ -426,21 +470,28 @@ notice.
 
 ## Blocks and templates
 
-Copy-in page sections, like shadcn's blocks: all 129 of
+Copy-in page sections, like shadcn's blocks: all <!-- stats:shadcn-blocks -->129<!-- /stats --> of
 [shadcn/ui's blocks](https://ui.shadcn.com/blocks) ported and checked against
-shadcn's React output (`tools/shadcn-blocks/ported/blocks/`), and 132 of
+shadcn's React output (`tools/shadcn-blocks/ported/blocks/`), and <!-- stats:own-blocks -->132<!-- /stats --> of
 qrp-shadcdn's own in [`blocks/`](blocks/README.md) (AI chat, data grids,
 pricing, checkout, settings, kanban, gantt…). `blocks/manifest.json` lists
-them all with registry metadata. Six full-page starters (SaaS dashboard,
+them all with registry metadata. <!-- stats:templates-word -->Six<!-- /stats --> full-page starters (SaaS dashboard,
 admin CRUD, landing page, auth flow, settings, AI chat) are runnable Vite
 projects in [`templates/`](templates/README.md). None of them ship in the
-npm package: you copy what you use.
+npm package: you copy what you use. Start a new app from a template with
+
+```sh
+npx @nemanjan00/qrp-shadcdn create saas-dashboard my-app   # `templates` lists them
+```
+
+It downloads the same `.zip` the docs site offers (the template with its
+blocks vendored into `src/blocks/`) and names the package after the folder.
 
 ## Registry: `npx shadcn add`
 
 The site is a [shadcn registry](https://ui.shadcn.com/docs/registry), shaped
 like ReUI's. It holds every ReUI example, every component and ReUI primitive as
-ejectable source, and every block and template, in new-york and the eight
+ejectable source, and every block and template, in new-york and the <!-- stats:extra-looks-word -->eight<!-- /stats -->
 looks. Add it to `components.json` and install with the shadcn CLI:
 
 ```json
@@ -480,8 +531,8 @@ extension. Setup for every client: [docs/mcp.md](docs/mcp.md),
 
 [qrp-shadcdn.onrender.com/docs](https://qrp-shadcdn.onrender.com/docs/) is
 laid out like reui.io: Components (API + every example, live), Patterns (the
-1265 ReUI examples by category), Blocks, Templates (live demo, `.zip`,
-install), Docs (get started, styling and looks, registry, MCP, llms.txt). A
+<!-- stats:patterns -->1,265<!-- /stats --> ReUI examples by category), Blocks, Templates (live demo, `.zip`,
+install), Docs (tutorial, get started, styling and looks, registry, MCP, llms.txt). A
 look switcher restyles every preview, the Code tab shows the source the
 registry installs in that look, and ⌘K searches everything. For agents, every
 page has a markdown twin at its URL plus `.md`, and

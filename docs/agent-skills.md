@@ -13,7 +13,7 @@ The qrp-shadcdn Agent Skill (`skills/qrp-shadcdn/` in the repository) teaches a 
 - **qrp idioms**: thunks are live and values are snapshots; `state()`, `batch()`, `effect()` and `untracked()`; `list()` for arrays that change and `when()` for conditions; `onDispose()` for cleanup; one qrp core, never a CDN copy next to npm.
 - **Component conventions**: `Component(props?, ...children)`, `class` merging, `as` instead of `asChild`, trigger parts wrapping their child, controllable values (plain, `[state, "key"]` or a thunk plus `onValueChange` / `onCheckedChange` / `onOpenChange`), the two entry points.
 - **ReUI's primitives on qrp**: DataGrid, Filters, Kanban, Sortable, Stepper and the rest, with their first-try contracts.
-- **Looks, Tailwind and the registry**: the eight looks and what they own, the stylesheet lines and the `@source` Tailwind needs, `components.json` for the shadcn CLI and the fallback installer.
+- **Looks, Tailwind and the registry**: the <!-- stats:extra-looks-word -->eight<!-- /stats --> looks and what they own, the stylesheet lines and the `@source` Tailwind needs, `components.json` for the shadcn CLI and the fallback installer.
 - **Design rules**: composition archetypes, layout and spacing defaults, color and state tokens, motion, icons, accessibility.
 - **Anti-patterns**: React habits next to their qrp form (JSX, `useState`, `onChange`, `asChild`, `...arr.map()`), each with the check that catches it.
 

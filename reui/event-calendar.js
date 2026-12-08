@@ -267,13 +267,10 @@ const navTooltip = (cal, content, button) => {
 		return button;
 	}
 
-	return nodesOf(Tooltip({ delayDuration: tooltips.delay },
+	return Tooltip({ delayDuration: tooltips.delay },
 		TooltipTrigger(tooltipFocusFromKeyboard(button)),
-		TooltipContent({ side: tooltips.side, class: tooltips.className }, content)));
+		TooltipContent({ side: tooltips.side, class: tooltips.className }, content));
 };
-
-/** A popup root returns a fragment; hand its nodes over as an array (a fragment empties on insert). */
-const nodesOf = (node) => (node instanceof DocumentFragment ? [...node.childNodes] : node);
 
 const isTodayInRange = (cal) => {
 	const now = new Date();
@@ -385,9 +382,7 @@ export const EventCalendarViewSwitcher = navPart((cal, props, children) => {
 		DropdownMenuGroup(
 			DropdownMenuLabel({ class: cn("text-muted-foreground font-normal", (vc.classNames || {}).viewSwitcherLabel) }, () => labels().selectView),
 			...cal.settings().views.flatMap((v) => (v === "days" ? vc.dayCountPresets.map((count) => item("days", count)) : [item(v)]))));
-	const menu = DropdownMenu(DropdownMenuTrigger(trigger), content);
-
-	return nodesOf(menu);
+	return DropdownMenu(DropdownMenuTrigger(trigger), content);
 });
 
 const RANGE_VIEWS = ["week", "days", "agenda"];
@@ -441,9 +436,7 @@ export const EventCalendarDatePicker = navPart((cal, props, children) => {
 
 			return Calendar({ mode: "single", selected: zoned, defaultMonth: untracked(zoned), onSelect: (value) => pick0(value), locale: s.locale, weekStartsOn: s.weekStartsOn });
 		}));
-	const popover = nodesOf(Popover({ open: [ui, "open"] }, PopoverTrigger(trigger), content));
-
-	return popover;
+	return Popover({ open: [ui, "open"] }, PopoverTrigger(trigger), content);
 });
 
 /**

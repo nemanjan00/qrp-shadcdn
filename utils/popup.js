@@ -190,7 +190,7 @@ export const popupRoot = (name, options = {}) => (...args) => {
 	return fragment;
 };
 
-const PLACEMENT_KEYS = ["side", "align", "sideOffset", "alignOffset", "avoidCollisions"];
+const PLACEMENT_KEYS = ["side", "align", "sideOffset", "alignOffset", "avoidCollisions", "fallbackAxisSide"];
 
 /**
  * Factory for popup content parts: a styled element that also records its

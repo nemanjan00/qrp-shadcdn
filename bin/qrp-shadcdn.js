@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// npx @nemanjan00/qrp-shadcdn create <template> [dir]   a new Vite app from a page template
+// npx @nemanjan00/qrp-shadcdn templates                 the templates `create` can start from
 // npx @nemanjan00/qrp-shadcdn add <name…>   install registry items (examples, ejected components, blocks)
 // npx @nemanjan00/qrp-shadcdn list [word]   items in the registry, filtered
 //
@@ -7,12 +9,21 @@
 //
 // Flags: --style <new-york|radix-nova|base-nova|…>  --registry <url with {style} and {name}>
 //        --css <stylesheet>  --cwd <dir>  --overwrite  --no-install
+//        --templates <zip URL or path with {name}>  (create; default: beside the registry)
 import { resolve } from "node:path";
 import registry from "../cli/registry/index.js";
+import create from "../cli/create/index.js";
 
-const USAGE = `usage: qrp-shadcdn add <name…> [--style s] [--registry url] [--css file] [--cwd dir] [--overwrite] [--no-install]
+const USAGE = `usage: qrp-shadcdn create <template> [dir] [--overwrite] [--templates url]
+       qrp-shadcdn templates
+       qrp-shadcdn add <name…> [--style s] [--registry url] [--css file] [--cwd dir] [--overwrite] [--no-install]
        qrp-shadcdn list [word] [--style s] [--registry url]`;
-const VALUE_FLAGS = ["style", "registry", "css", "cwd"];
+const VALUE_FLAGS = ["style", "registry", "css", "cwd", "templates"];
+const TEMPLATE_PREFIX = "template-";
+
+/** Template items in the registry index. */
+const templateItems = (options) => registry.list(null, options)
+	.then((items) => items.filter((item) => item.meta && item.meta.kind === "template"));
 
 /** argv → { command, names, flags }. */
 const parse = (argv) => argv.reduce((parsed, arg, index) => {
@@ -34,6 +45,22 @@ const parse = (argv) => argv.reduce((parsed, arg, index) => {
 }, { command: null, names: [], flags: {}, skip: -1 });
 
 const commands = {
+	create: (names, options, flags) => {
+		if(!names.length) {
+			throw new Error(`${USAGE}\n\nrun \`qrp-shadcdn templates\` for the template names`);
+		}
+		return create.create(names[0], Object.assign({}, flags, { cwd: options.cwd, dir: names[1], registry: options.registry }))
+			.then((result) => {
+				const cd = result.dir === "." ? "" : `  cd ${result.dir}\n`;
+				console.log(`created ${result.name} in ${result.dir} (${result.files.length} files)\n\nnext:\n${cd}  npm install\n  npm run dev`);
+			});
+	},
+
+	templates: (_names, options) => templateItems(options).then((items) => {
+		items.forEach((item) => console.log(`${item.name.slice(TEMPLATE_PREFIX.length).padEnd(20)} ${item.description || item.title || ""}`));
+		console.log("\nqrp-shadcdn create <template> [dir]");
+	}),
+
 	add: (names, options) => {
 		if(!names.length) {
 			throw new Error(USAGE);
@@ -66,7 +93,7 @@ Promise.resolve()
 			throw new Error(USAGE);
 		}
 		return registry.configOf(Object.assign({}, parsed.flags, { cwd: resolve(parsed.flags.cwd || ".") }))
-			.then((options) => command(parsed.names, options));
+			.then((options) => command(parsed.names, options, parsed.flags));
 	})
 	.catch((error) => {
 		console.error(error.message);

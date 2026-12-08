@@ -4,7 +4,7 @@ The MCP finds items and serves their APIs and sources; the shadcn CLI (or the pa
 
 ## When to reach for what
 
-- A full page or section (dashboard, settings, pricing, auth, landing): `compose_page` first. Also check the 6 templates (`search` with `type: "template"`): saas-dashboard, admin-crud, marketing-landing, auth-flow, settings, ai-chat.
+- A full page or section (dashboard, settings, pricing, auth, landing): `compose_page` first. Also check the <!-- stats:templates -->6<!-- /stats --> templates (`search` with `type: "template"`): saas-dashboard, admin-crud, marketing-landing, auth-flow, settings, ai-chat.
 - A data table with sorting, filtering, pagination or virtualization: `DataGrid` from `/reui/data-grid`, never a hand-rolled table.
 - A drag-and-drop board: `Kanban`. A reorderable list: `Sortable`.
 - Column filters, a date range, a tree, a stepper, a time or color picker: the matching ReUI primitive.

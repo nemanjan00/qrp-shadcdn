@@ -40,5 +40,10 @@ jobs:
       - name: Test
         run: npm test
 
+      # README / docs / demo / package.json numbers must match bin/stats.js's
+      # count; fix with `npm run stats`.
+      - name: Published numbers in sync
+        run: npm run stats:check
+
       - name: Build (bundle imports only the bare qrp core)
         run: npm run build

@@ -13,6 +13,7 @@ import resolve from "../tools/registry/src/resolve/index.js";
 import emit from "../tools/registry/src/emit/index.js";
 import styles from "../tools/styles/index.js";
 import registry from "../cli/registry/index.js";
+import pins from "../tools/registry/src/pins/index.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (path) => readFile(join(ROOT, path), "utf8");
@@ -120,3 +121,22 @@ test("fallback installer: item names and URLs", () => {
 	assert.equal(registry.urlOf("button", options), "https://x.test/r/base-lyra/button.json");
 	assert.equal(registry.urlOf("https://y.test/a.json", options), "https://y.test/a.json");
 });
+
+test("pins: items and template package.json ask for this release and its qrp peer range", () => read("package.json").then((body) => {
+	const pkg = JSON.parse(body);
+	const ranges = pins.rangesOf(pkg);
+	assert.equal(ranges["@nemanjan00/qrp-shadcdn"], `^${pkg.version}`);
+	assert.equal(ranges["@nemanjan00/qrp"], pkg.peerDependencies["@nemanjan00/qrp"]);
+
+	const item = pins.item({
+		name: "qrp-setup",
+		dependencies: ["@nemanjan00/qrp", "date-fns"],
+		perLook: { nova: { css: {}, dependencies: ["@nemanjan00/qrp-shadcdn", "tw-animate-css"] } }
+	}, { "@nemanjan00/qrp": "^9.1.0", "@nemanjan00/qrp-shadcdn": "^2.0.0" });
+	assert.deepEqual(item.dependencies, ["@nemanjan00/qrp@^9.1.0", "date-fns"]);
+	assert.deepEqual(item.perLook.nova.dependencies, ["@nemanjan00/qrp-shadcdn@^2.0.0", "tw-animate-css"]);
+
+	const text = pins.packageJson(JSON.stringify({ name: "t", dependencies: { "@nemanjan00/qrp": "^0.1.0", "@nemanjan00/qrp-shadcdn": "^0.1.0", lucide: "^1.0.0" } }, null, "\t"), { "@nemanjan00/qrp": "^9.1.0", "@nemanjan00/qrp-shadcdn": "^2.0.0" });
+	assert.ok(text.includes("\t\t\"@nemanjan00/qrp\": \"^9.1.0\""));
+	assert.deepEqual(JSON.parse(text).dependencies, { "@nemanjan00/qrp": "^9.1.0", "@nemanjan00/qrp-shadcdn": "^2.0.0", lucide: "^1.0.0" });
+}));

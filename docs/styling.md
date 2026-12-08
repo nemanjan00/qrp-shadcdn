@@ -1,6 +1,6 @@
 ---
 title: Styling
-description: Theme tokens, dark mode, and the eight looks that restyle every component.
+description: Theme tokens, dark mode, and the looks that restyle every component.
 ---
 
 # Styling
@@ -45,7 +45,7 @@ el("a", { href: "/", class: cn(buttonVariants({ variant: "outline" }), "gap-2") 
 
 ## Looks
 
-new-york is the default look. The eight looks of shadcn create and ReUI (vega,
+new-york is the default look. The <!-- stats:extra-looks-word -->eight<!-- /stats --> looks of shadcn create and ReUI (vega,
 nova, maia, lyra, mira, luma, sera and rhea) restyle every component and ReUI
 primitive. Use the look switcher on any page of this site to compare them.
 
@@ -90,6 +90,23 @@ rendered under one look keep it.
 `@nemanjan00/qrp-shadcdn/styles` also exports `setStyle`, `getStyle` and
 `lookClasses(data, base, slot, variants)`, which returns a part's classes in a
 look without a DOM.
+
+### What a look costs
+
+A look's module carries the classes for every component and ReUI primitive,
+so it adds the same JavaScript whatever you render; bundlers cannot
+tree-shake it. Measured with esbuild (bundled, minified, gzip -9):
+
+| Bundle | min+gzip |
+| :-- | --: |
+| Rating (`@nemanjan00/qrp-shadcdn/reui/rating`), with qrp's core | 11.3 KB |
+| Rating + `styles/nova.js` | 65.4 KB |
+| added by nova | 54 KB |
+| added by vega / the other looks | 39 KB / 54 to 59 KB |
+
+A large app pays it once. For a page with a few components, new-york (no look
+import) is the light option, and an ejected component has its look
+written into its source instead (below).
 
 ## Looks in the registry
 

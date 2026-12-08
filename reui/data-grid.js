@@ -850,27 +850,6 @@ const identityOf = (object) => {
 };
 
 /**
- * React reorders keyed rows and cells and the focused control stays focused
- * (a pinned row's button, a dragged row's grip). qrp's list moves nodes with
- * insertBefore, which drops focus when it moves the focused node: an element
- * that had focus as a list updated, and is still in the document, gets it
- * back once the update is done.
- */
-const keepFocusAcrossMove = () => {
-	const focused = document.activeElement;
-
-	if(!focused || focused === document.body) {
-		return;
-	}
-
-	queueMicrotask(() => {
-		if(focused.isConnected && (document.activeElement === document.body || document.activeElement === null)) {
-			focused.focus({ preventScroll: true });
-		}
-	});
-};
-
-/**
  * `list()` for table-core objects: keyed by `keyOf(item)` plus the object's
  * identity, never proxied.
  */
@@ -879,7 +858,6 @@ const objectList = (source, keyOf, render, ownerOf = (item) => item) => {
 
 	return list(() => {
 		byKey.clear();
-		keepFocusAcrossMove();
 
 		return source().map((item) => {
 			const key = `${keyOf(item)}\u0000${identityOf(ownerOf(item))}`;
@@ -3245,16 +3223,12 @@ export const DataGridPagination = (...args) => {
 			() => own.sizesSkeleton || Skeleton({ class: "h-8 w-44" }),
 			() => withGrid(grid, () => [
 				el("div", { class: "text-muted-foreground text-sm" }, rowsPerPageLabel),
-				// Select returns a DocumentFragment; a when() branch keeps the
-				// nodes it was given to remove them later, and a fragment empties
-				// on insert, so hand it the fragment's nodes instead.
-				// TODO(qrp): when()/list() should expand a DocumentFragment child into its nodes.
-				...fragmentNodes(Select({
+				Select({
 					value: () => String(pagination().pageSize),
 					onValueChange: (value) => table.setPageSize(Number(value))
 				},
 				SelectTrigger({ id: uid("data-grid-page-size"), "aria-label": rowsPerPageLabel, class: "w-fit min-w-16", size: "sm" }, SelectValue()),
-				SelectContent({ align: "start", class: "min-w-(--anchor-width)" }, ...sizes.map((size) => SelectItem({ value: String(size) }, String(size))))))
+				SelectContent({ align: "start", class: "min-w-(--anchor-width)" }, ...sizes.map((size) => SelectItem({ value: String(size) }, String(size)))))
 			]))),
 	el("div", { class: "order-1 flex flex-col items-center justify-center gap-2.5 pt-2.5 sm:order-2 sm:flex-row sm:justify-end sm:pt-0" },
 		when(() => grid.isLoading,
@@ -3267,8 +3241,6 @@ export const DataGridPagination = (...args) => {
 					arrow(label("nextPageLabel", "nextPage"), ChevronRightIcon({ class: "size-4" }), () => table.nextPage(), () => !table.getCanNextPage()))))
 			]))));
 };
-
-const fragmentNodes = (node) => (node instanceof DocumentFragment ? Array.from(node.childNodes) : [node]);
 
 // --- column header ----------------------------------------------------------------
 

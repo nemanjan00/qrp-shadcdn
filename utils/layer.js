@@ -200,6 +200,9 @@ const setState = (nodes, value) => nodes.forEach((node) => node.setAttribute("da
  * @param {boolean} [options.outside] dismiss on outside pointerdown (default true)
  * @param {boolean} [options.focus] move focus into content (default = modal);
  *   modal layers also trap Tab inside
+ * @param {(boolean|Element|Function|null)} [options.returnFocus] modal layers:
+ *   where focus goes on close (qrp trapFocus's returnFocus; default true = the
+ *   element focused before opening, false = leave it)
  * @param {object} [options.anchor] `{ reference, side, align, sideOffset, alignOffset }`
  *   (qrp anchored options; align defaults to "center", collisionPadding to 8)
  * @param {Node} [options.owner] where contexts resolve from (default: the first
@@ -252,7 +255,7 @@ export const openLayer = (options) => {
 			removers,
 			restore: modal ? hideOthers(nodes) : null,
 			position: options.anchor ? anchored(reference, content, Object.assign({}, PLACEMENT_DEFAULTS, options.anchor)) : null,
-			release: modal ? trapFocus(content) : (wantsFocus ? moveFocus(content) : null),
+			release: modal ? trapFocus(content, { returnFocus: options.returnFocus }) : (wantsFocus ? moveFocus(content) : null),
 			undismiss: dismissable(content, onDismiss, {
 				// Kept regions (the toasts) count as inside every layer: undoing a
 				// save from a toast must not dismiss the dialog it came from.

@@ -42,10 +42,12 @@ npm run templates -- pack --out <dir> [name…]   # <dir>/<name>.zip, default te
 
 `pack` copies the template without `node_modules`/`dist`, vendors the blocks
 it imports (and `lib/lucide.js`) into `src/blocks/`, and zips it. The zip's
-`package.json` depends on the published `@nemanjan00/qrp-shadcdn`: the
-blocks use components and ReUI primitives newer than 0.4.2, so before
-publishing zips, update that dependency to the release that ships them
-(`npm install @nemanjan00/qrp-shadcdn@latest -w <name>` here).
+`package.json` depends on the published `@nemanjan00/qrp-shadcdn` and
+`@nemanjan00/qrp`: both packers (this one and the site's,
+`tools/registry/src/templates`) rewrite those two ranges to the repository's
+own, `^<package.json version>` and its qrp peer range, so a download asks for
+the release its blocks were written against whatever the folder's
+package.json says.
 
 ## Why a zip and not a registry item
 

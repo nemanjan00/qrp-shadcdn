@@ -5,6 +5,44 @@ can land in a minor — they're marked ⚠️ **BREAKING**. Newest first.
 
 ## Unreleased
 
+- **Requires `@nemanjan00/qrp` `^0.16.0`.** qrp 0.16 takes over fixes this
+  package used to work around, so these now come from qrp:
+  - Popovers (and every anchored popup) are placed from their layout box, so
+    one aligned `end`/`center`, or flipped, no longer lands up to 5% off while
+    its zoom-in animation runs; the re-place after `animationend` is gone.
+  - A Tooltip, DropdownMenu or Popover returned from `when()`, a thunk child or
+    a `list()` row works as it is: qrp counts a DocumentFragment child as its
+    nodes, so no `[...x.childNodes]` unwrapping.
+  - A Data Grid row reorder (pinning, dragging) keeps focus on the moved
+    control: qrp's `list()` moves rows with `moveBefore` where the browser has
+    it, and puts focus back otherwise.
+  - Boolean `aria-*` props are written as `"true"`/`"false"` by qrp's `el()`
+    itself, so Checkbox and RadioGroup no longer rewrite them. ⚠️ **BREAKING**
+    for your own markup: qrp now writes `aria-x={false}` as `"false"` where it
+    used to remove the attribute, so a bare `[aria-x]` selector or
+    `hasAttribute("aria-x")` also matches false (see qrp's CHANGELOG).
+- **Dialog `returnFocus`:** where focus goes on close: `true` (default, the
+  element focused before opening), `false` (leave it, as Radix/Base UI do for
+  a dialog opened without a trigger), an element, or a function returning
+  one. Passed to qrp's `trapFocus`.
+- **`fallbackAxisSide` on popup contents** (PopoverContent, TooltipContent,
+  HoverCardContent, menu and Select contents): `"start"` | `"end"` | `"none"`
+  (default). When the popup fits on neither `side` nor its opposite, try the
+  perpendicular sides, like Base UI's `fallbackAxisSideDirection`.
+- **Filters:** value and operator popovers keep no gap to the viewport edge
+  before flipping (collision padding 0, as ReUI's Radix popover), so one near
+  the bottom of the page opens below its trigger as ReUI's does now that qrp
+  measures the popup's full size.
+- **Registry items pin their versions.** Every item depends on
+  `@nemanjan00/qrp-shadcdn@^0.5.0` and `@nemanjan00/qrp@^0.16.0` (read from
+  package.json when the registry is built), as do the template downloads'
+  package.json and the MCP server's install commands, so an install never
+  resolves 0.4.2, which lacks the per-primitive entries and looks the items
+  import.
+- **Docs: what a look costs.** A look module adds 39 to 59 KB min+gzip
+  whatever you render (nova: Rating alone 11.3 KB, with nova 65.4 KB); README
+  and the Styling page give the numbers.
+
 - **ReUI primitives.** 27 primitives ported from [ReUI](https://reui.io)
   (Keenthemes, MIT): Alert, Autocomplete, Badge, Cascader, Code Block, Color
   Picker, Data Grid (plus Data Grid Cell Selection), Date Selector, Emoji

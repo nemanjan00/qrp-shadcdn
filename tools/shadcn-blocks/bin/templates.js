@@ -14,15 +14,16 @@
 //                                          templates/.dist)
 //
 // Run `npm install` in templates/ first (one npm workspace for all of them).
-import { cp, mkdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import store from "../src/store/index.js";
 import templates from "../src/templates/index.js";
+import pins from "../../registry/src/pins/index.js";
 
-const { TEMPLATES, BLOCKS } = templates.paths;
+const { REPO, TEMPLATES, BLOCKS } = templates.paths;
 const DEFAULT_OUT = join(TEMPLATES, ".dist");
 const VIEWPORTS = [{ label: "mobile", width: 390, height: 844 }, { label: "desktop", width: 1280, height: 900 }];
 const THEMES = ["light", "dark"];
@@ -142,6 +143,9 @@ const packOne = (name) => {
 			.then(() => Promise.all(blocks.map((block) => cp(join(BLOCKS, `${block}.js`), join(staging, "src/blocks", `${block}.js`)))))
 			.then(() => cp(join(BLOCKS, "lib/lucide.js"), join(staging, "src/blocks/lib/lucide.js")))
 			.then(() => writeFile(join(staging, "src/blocks/README.md"), `Blocks from qrp-shadcdn (MIT), vendored by tools/shadcn-blocks/bin/templates.js: ${blocks.join(", ")}.\n`)))
+		// The download depends on this release and its qrp range (as the site's zips).
+		.then(() => Promise.all([readFile(join(REPO, "package.json"), "utf8"), readFile(join(staging, "package.json"), "utf8")]))
+		.then(([repo, own]) => writeFile(join(staging, "package.json"), pins.packageJson(own, pins.rangesOf(JSON.parse(repo)))))
 		.then(() => rm(join(out, `${name}.zip`), { force: true }))
 		.then(() => run("zip", ["-qr", `${name}.zip`, name], out))
 		.then(() => rm(staging, { recursive: true, force: true }))

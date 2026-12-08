@@ -275,7 +275,8 @@ const build = (options) => Promise.all([
 			format: FORMAT,
 			builtAt: new Date().toISOString(),
 			package: { name: pkg.name, version: pkg.version },
-			qrp: { version: loaded.qrpVersion },
+			// range: the qrp versions this release supports (its peer range), what installs ask for.
+			qrp: { version: loaded.qrpVersion, range: (pkg.peerDependencies || {})[QRP] || null },
 			homepage,
 			style: options.style || "new-york",
 			styles: STYLES,

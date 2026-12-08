@@ -140,12 +140,10 @@ export default function Pattern() {
 			radius: "full",
 			"aria-hidden": "true"
 		}, status),
-		// TODO(qrp): a when() branch that returns a DocumentFragment (Tooltip)
-		// throws on switch ("f.remove is not a function"); hand it the nodes.
 		// Base UI's TooltipTrigger renders its own <button> (with an id); ours
 		// marks a child, which keeps its own data-slot.
 		// No TooltipProvider in the source, so Base UI's 600ms default delay.
-		() => [...Tooltip({ delayDuration: 600 }, TooltipTrigger(el("button", {
+		() => Tooltip({ delayDuration: 600 }, TooltipTrigger(el("button", {
 			type: "button",
 			id: `stop-tooltip-${step}`,
 			"data-slot": "tooltip-trigger",
@@ -155,7 +153,7 @@ export default function Pattern() {
 		}, lucideIcon("info", Info, {
 			class: "text-muted-foreground hover:text-foreground size-3.5",
 			"aria-hidden": "true"
-		}))), TooltipContent(status)).childNodes]), step < stops.length && StepperSeparator({
+		}))), TooltipContent(status))), step < stops.length && StepperSeparator({
 			class: () => cn("from-ring/80 to-ring/80 data-[state=completed]:from-success pointer-events-none absolute start-1.75 top-4.5 m-0 -translate-x-1/2 bg-transparent bg-linear-to-b to-70% mask-[radial-gradient(circle_closest-side,#000_90%,transparent)] mask-size-[0.1875rem_0.3125rem] mask-center group-data-[orientation=vertical]/stepper-nav:h-3.5 group-data-[orientation=vertical]/stepper-nav:w-0.75 rtl:translate-x-1/2", step + 1 < s.current ? "to-success" : "data-[state=completed]:to-ring")
 		}));
 	})), Separator({

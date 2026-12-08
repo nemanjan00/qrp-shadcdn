@@ -295,9 +295,7 @@ export default function Pattern() {
 		}, data.name), data.issues ? Badge({
 			variant: "destructive-light"
 		}, data.issues) : null,
-		// TODO(qrp): a when() branch that returns a DocumentFragment (DropdownMenu)
-		// throws on switch ("f.remove is not a function"); hand it the nodes.
-		when(selected, () => [...DropdownMenu({
+		when(selected, () => DropdownMenu({
 			open: () => s.menuOpen,
 			onOpenChange: value => {
 				s.menuOpen = value;
@@ -322,7 +320,7 @@ export default function Pattern() {
 		}))), DropdownMenuContent({
 			align: "end",
 			class: "w-40"
-		}, DropdownMenuItem("Re-run step"), DropdownMenuItem("Assign reviewer"), DropdownMenuItem("Add comment"))).childNodes]))));
+		}, DropdownMenuItem("Re-run step"), DropdownMenuItem("Assign reviewer"), DropdownMenuItem("Add comment")))))));
 	};
 
 	// 288px, not the design's 240px: 14px step labels need room for their

@@ -3,6 +3,8 @@
 // installer, a direct item URL, and (for components) importing from npm.
 
 const HOMEPAGE = "https://qrp-shadcdn.onrender.com/";
+const PACKAGE = "@nemanjan00/qrp-shadcdn";
+const QRP = "@nemanjan00/qrp";
 const NAMESPACE = "@qrp";
 const RUNNERS = {
 	npm: { dlx: "npx", install: "npm install" },
@@ -70,6 +72,21 @@ const optionalPeersOf = (name, data) => {
 	return Array.from(new Set(reached)).filter((dep) => data.optionalPeers.includes(dep)).sort();
 };
 
+/** "name@range", or the bare name when the snapshot has no range for it. */
+const pinned = (name, range) => (range ? `${name}@${range}` : name);
+
+/**
+ * qrp and qrp-shadcdn as installs ask for them: the release the snapshot
+ * describes (`^<version>`) and the qrp range it supports, so a package
+ * manager never picks an older release than the APIs the answers describe.
+ * @returns {string[]}
+ */
+const corePackages = (data) => {
+	const pkg = (data && data.package) || {};
+	const qrp = (data && data.qrp) || {};
+	return [pinned(QRP, qrp.range), pinned(PACKAGE, pkg.version ? `^${pkg.version}` : null)];
+};
+
 /** The npm form for a component: packages to add and the import line. */
 const forImport = (component, data, options) => {
 	const runner = runnerOf((options || {}).packageManager);
@@ -78,7 +95,7 @@ const forImport = (component, data, options) => {
 	const peers = optionalPeersOf(component.name, data);
 	const names = component.exports.filter((entry) => /^[A-Z]/.test(entry.name) || /^use|Variants$/.test(entry.name)).map((entry) => entry.name).slice(0, 12);
 	return {
-		install: `${runner.install} @nemanjan00/qrp @nemanjan00/qrp-shadcdn${peers.length ? ` ${peers.join(" ")}` : ""}`,
+		install: `${runner.install} ${corePackages(data).concat(peers).join(" ")}`,
 		import: `import { ${names.join(", ")} } from "${component.entry}";`
 	};
 };
@@ -89,5 +106,6 @@ export default {
 	componentsJson,
 	jsconfigJson,
 	forItems,
-	forImport
+	forImport,
+	corePackages
 };

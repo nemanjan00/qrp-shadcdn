@@ -11,6 +11,8 @@ import { render as renderMarkdown } from "../markdown/index.js";
 import DESCRIPTIONS from "./descriptions.js";
 
 const DEMO_DIR = "demo/demos";
+// bin/stats.js keeps the published numbers in docs/*.md inside these markers.
+const STATS_MARKER = /<!-- \/?stats(?::[\w-]+)? -->/g;
 // `import { … } from "@nemanjan00/qrp-shadcdn/reui"` or `…/reui/<name>`.
 const REUI_IMPORT = /import\s*\{([^}]*)\}\s*from\s*"@nemanjan00\/qrp-shadcdn\/reui(?:\/[a-z0-9-]+)?"/g;
 // demo/demos names that are not a component's title.
@@ -34,6 +36,7 @@ const BLOCK_PREFIXES = /^(solution|data-grid)-/;
 // docs/ pages: [file, url slug, sidebar title]; optional ones appear when their file exists.
 const DOC_PAGES = [
 	{ file: "docs/introduction.md", slug: "", title: "Introduction" },
+	{ file: "docs/tutorial.md", slug: "tutorial", title: "Tutorial" },
 	{ file: "docs/get-started.md", slug: "get-started", title: "Get Started" },
 	{ file: "docs/styling.md", slug: "styling", title: "Styling" },
 	{ file: "docs/registry.md", slug: "registry", title: "Registry" },
@@ -298,7 +301,8 @@ const loadDocs = (root) => Promise.all(DOC_PAGES.map((page) => exists(join(root,
 		throw new Error(`docs page ${page.file} is missing`);
 	}
 	const body = found ? read(root, page.file) : Promise.resolve(MCP_PLACEHOLDER);
-	return body.then((markdown) => {
+	return body.then((source) => {
+		const markdown = source.replace(STATS_MARKER, "");
 		const rendered = renderMarkdown(markdown);
 		return Object.assign({}, page, { markdown, description: rendered.description, url: page.slug ? `/docs/${page.slug}/` : "/docs/" });
 	});

@@ -2,7 +2,7 @@
 
 ## Read your look
 
-qrp-shadcdn's default is shadcn's **new-york** (v4). Eight more looks restyle every component and ReUI primitive: **vega, nova, maia, lyra, mira, luma, sera, rhea** (the presets of shadcn create and ReUI). A look is two files and one import:
+qrp-shadcdn's default is shadcn's **new-york** (v4). <!-- stats:extra-looks-Word -->Eight<!-- /stats --> more looks restyle every component and ReUI primitive: **vega, nova, maia, lyra, mira, luma, sera, rhea** (the presets of shadcn create and ReUI). A look is two files and one import:
 
 ```js
 // once, before anything renders (main.js)

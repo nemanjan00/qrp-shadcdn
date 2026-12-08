@@ -67,7 +67,9 @@ test("get_examples / get_example: a family first, the source with its imports", 
 		assert.equal(example.found, true);
 		assert.equal(example.files[0].path, "components/examples/c-badge-1.js");
 		assert.ok(example.files[0].content.includes("from \"@nemanjan00/qrp-shadcdn/reui/badge\""));
-		assert.ok(example.dependencies.includes("@nemanjan00/qrp-shadcdn"));
+		// Pinned to the release the registry was built from (tools/registry/src/pins).
+		assert.ok(example.dependencies.some((name) => /^@nemanjan00\/qrp-shadcdn@\^\d/.test(name)), example.dependencies.join(" "));
+		assert.ok(example.dependencies.some((name) => /^@nemanjan00\/qrp@/.test(name)), example.dependencies.join(" "));
 	});
 }));
 
@@ -145,4 +147,11 @@ test("get_install_command: a ReUI primitive's own entry and only the optional pe
 	assert.ok(byName["data-grid"].install.includes("@tanstack/table-core") && !byName["data-grid"].install.includes("date-fns"));
 	assert.ok(byName["code-block"].install.includes("shiki"));
 	assert.ok(byName["phone-input"].install.includes("libphonenumber-js") && !byName["phone-input"].install.includes("@tanstack"));
+}));
+
+test("get_install_command: the npm form pins qrp-shadcdn to the snapshot's release and qrp to its peer range", () => helpers.context().then((built) => {
+	const answer = built.tools.get_install_command({ items: ["rating"] });
+	const data = built.data;
+	assert.ok(data.qrp.range, "the snapshot carries qrp's peer range");
+	assert.ok(answer.npm[0].install.startsWith(`npm install @nemanjan00/qrp@${data.qrp.range} @nemanjan00/qrp-shadcdn@^${data.package.version}`), answer.npm[0].install);
 }));

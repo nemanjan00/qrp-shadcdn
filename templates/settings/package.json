@@ -9,7 +9,7 @@
 		"preview": "vite preview"
 	},
 	"dependencies": {
-		"@nemanjan00/qrp": "^0.15.1",
+		"@nemanjan00/qrp": "^0.16.0",
 		"@nemanjan00/qrp-shadcdn": "^0.4.2",
 		"lucide": "^1.88.0"
 	},

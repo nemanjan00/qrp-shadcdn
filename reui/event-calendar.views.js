@@ -102,8 +102,6 @@ const memoBy = (deps, compute) => {
 
 const flag = (value) => (value ? "true" : null);
 
-const children = (node) => (node instanceof DocumentFragment ? [...node.childNodes] : node);
-
 const tzOf = (cal) => cal.settings().timeZone;
 
 const fmt = (cal, date, pattern) => format(toZoned(date, tzOf(cal)), pattern, { locale: cal.settings().locale });
@@ -436,9 +434,9 @@ export const eventChip = (cal, segment, view, opts = {}) => {
 		}
 	});
 
-	return children(Tooltip({ open: [tip, "open"], delayDuration: tooltipOpts && tooltipOpts.delay !== undefined ? tooltipOpts.delay : 600 },
+	return Tooltip({ open: [tip, "open"], delayDuration: tooltipOpts && tooltipOpts.delay !== undefined ? tooltipOpts.delay : 600 },
 		TooltipTrigger(tooltipFocusFromKeyboard(node, openAtOnce)),
-		tipContent));
+		tipContent);
 };
 
 /* ----------------------------------------------------------------- drag ghost */
@@ -585,7 +583,7 @@ const moreIndicator = (cal, day, overflow) => {
 	content.setAttribute("tabindex", "-1");
 	content.querySelectorAll("[data-slot=scroll-area-viewport]").forEach((viewport) => viewport.setAttribute("tabindex", "-1"));
 
-	return children(root);
+	return root;
 };
 
 const monthCell = (cal, ctx, row, day, col) => {

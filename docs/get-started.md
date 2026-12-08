@@ -11,6 +11,38 @@ instead, copying in only the components you use, follow the
 [Tutorial](/docs/tutorial/): from an empty folder to a deployed app in ten
 minutes with `npx shadcn@latest add @qrp/<name>`.
 
+## Let an AI agent do it
+
+Paste this prompt into Claude Code, Cursor or any coding agent, then describe
+the app you want:
+
+```text
+Build a web app with qrp-shadcdn: shadcn/ui components rewritten for qrp,
+a tiny reactive framework with no React, no JSX, no virtual DOM.
+
+Before writing code, read https://qrp-shadcdn.onrender.com/llms.txt for the
+install rules and page index (every docs page has a .md twin, and
+llms-full.txt has them all in one file). The essentials:
+
+- Install with the shadcn CLI. components.json needs
+  "registries": { "@qrp": "https://qrp-shadcdn.onrender.com/r/{style}/{name}.json" },
+  plus "tsx": false and a jsconfig.json with @/* path aliases.
+  Then: npx shadcn@latest add @qrp/button @qrp/card ...
+  (fallback without the CLI: npx @nemanjan00/qrp-shadcdn add <name>)
+- Components are plain functions: Component(props?, ...children) returning
+  real DOM nodes. Import from @nemanjan00/qrp-shadcdn (copied source from
+  @/components/ui/* after the CLI add).
+- State: const s = state({ ... }); mutate it and the DOM follows.
+  Reactive text and attrs are thunks: () => `Hi ${s.name}`.
+  Inputs bind with bind: [s, "key"].
+- Never write JSX, hooks, or React idioms. Plain JS only.
+
+My app: <describe your app here>
+```
+
+For a permanent setup, install the [Agent Skill and MCP server](/docs/agent-skills/)
+instead: the agent then searches and adds components itself.
+
 ## Prerequisites
 
 - A bundler such as Vite, esbuild, Rollup or webpack. The CDN bundle (at the

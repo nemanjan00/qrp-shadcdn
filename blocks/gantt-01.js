@@ -6,7 +6,7 @@
  */
 import { el } from "@nemanjan00/qrp";
 import { Card, CardContent } from "@nemanjan00/qrp-shadcdn";
-import { Gantt, GanttNav, GanttView } from "@nemanjan00/qrp-shadcdn/reui";
+import { Gantt, GanttNav, GanttView } from "@nemanjan00/qrp-shadcdn/reui/gantt";
 
 const DAY_MS = 86400000;
 const RESOURCES = [

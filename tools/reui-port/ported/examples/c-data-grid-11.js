@@ -1,7 +1,7 @@
 // Ported from ReUI's c-data-grid-11 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage } from "@nemanjan00/qrp-shadcdn";
-import { DataGrid, DataGridColumnHeader, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridColumnHeader, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 const demoData = [{
 	id: "1",
 	name: "Alex Johnson",

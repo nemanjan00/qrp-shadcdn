@@ -42,7 +42,7 @@ test("an E.164 value picks its country and shows international format", () => {
 
 test("typing formats national digits and emits E.164; typing +44 switches country", () => {
 	const seen = [];
-	const field = mount({ defaultCountry: "FR", onChange: (value) => seen.push(value) });
+	const field = mount({ defaultCountry: "FR", onValueChange: (value) => seen.push(value) });
 
 	type(field.tel, "0612345678");
 	assert.equal(field.tel.value, "06 12 34 56 78");
@@ -55,16 +55,14 @@ test("typing formats national digits and emits E.164; typing +44 switches countr
 	field.root.remove();
 });
 
-test("defaultValue seeds an uncontrolled input; onValueChange and onChange both fire", () => {
+test("defaultValue seeds an uncontrolled input; onValueChange fires", () => {
 	const values = [];
-	const aliased = [];
-	const field = mount({ defaultValue: "+31612345678", onValueChange: (value) => values.push(value), onChange: (value) => aliased.push(value) });
+	const field = mount({ defaultValue: "+31612345678", onValueChange: (value) => values.push(value) });
 
 	assert.equal(field.tel.value, "+31 6 12345678");
 	assert.equal(field.hidden.value, "NL");
 	type(field.tel, "+3161234567");
 	assert.equal(values[values.length - 1], "+3161234567");
-	assert.deepEqual(aliased, values);
 	assert.equal(field.tel.value, "+31 6 1234567");
 	field.root.remove();
 });

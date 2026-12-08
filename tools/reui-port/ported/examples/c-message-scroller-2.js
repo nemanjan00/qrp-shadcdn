@@ -1,7 +1,7 @@
 // Ported from ReUI's c-message-scroller-2 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, effect, onDispose, list } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Bubble, BubbleContent, Button, Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle, Message, MessageAvatar, MessageContent, MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport, Spinner } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { Sparkles } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const VIEWER_AVATAR = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&h=96&dpr=2&q=80";

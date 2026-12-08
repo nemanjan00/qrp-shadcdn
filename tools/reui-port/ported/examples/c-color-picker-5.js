@@ -1,7 +1,8 @@
 // Ported from ReUI's c-color-picker-5 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Field, FieldGroup, FieldLabel, Input } from "@nemanjan00/qrp-shadcdn";
-import { Badge, ColorPicker, ColorPickerContent, ColorPickerSwatch, ColorPickerSwatches, ColorPickerTrigger, getForegroundColor } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { ColorPicker, ColorPickerContent, ColorPickerSwatch, ColorPickerSwatches, ColorPickerTrigger, getForegroundColor } from "@nemanjan00/qrp-shadcdn/reui/color-picker";
 import { Plus } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const LABEL_COLORS = [{

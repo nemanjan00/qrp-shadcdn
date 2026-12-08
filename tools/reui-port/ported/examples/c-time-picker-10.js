@@ -1,7 +1,7 @@
 // Ported from ReUI's c-time-picker-10 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { uid, Field, FieldDescription, FieldLabel } from "@nemanjan00/qrp-shadcdn";
-import { TimePicker } from "@nemanjan00/qrp-shadcdn/reui";
+import { TimePicker } from "@nemanjan00/qrp-shadcdn/reui/time-picker";
 export default function Pattern() {
 	const id = uid("shift");
 	/* Only a committed value reaches this state. Column picks, Now and Clear

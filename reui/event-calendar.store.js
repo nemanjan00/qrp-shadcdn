@@ -6,7 +6,8 @@
  * Ported from ReUI (https://reui.io/docs/components/event-calendar, MIT, Keenthemes).
  */
 
-import { state, batch, untracked } from "@nemanjan00/qrp";
+import { state, batch } from "@nemanjan00/qrp";
+import { controllable } from "../utils/index.js";
 import {
 	buildEventIndex,
 	defaultEventOrder,
@@ -120,64 +121,18 @@ const resolveSettings = (raw, options) => {
 };
 
 /**
- * One state field with controllable() semantics (utils/index.js): a plain
- * value or `default<Key>` seeds internal state, a thunk is read-only (writes
- * go to the callback), a `[state, key]` tuple is two-way, and a write that
- * changes nothing is skipped. Unlike controllable(), internal state is a plain
- * box plus a revision counter instead of a qrp state(), so Dates and event
- * arrays are never wrapped in reactive proxies.
+ * One state field through controllable(): `key` (plain value, thunk or
+ * `[state, "key"]`), seeded by `default<Key>`, reported to `callbackKey`.
+ * Shallow, so Dates and event arrays are never wrapped in reactive proxies.
  */
 const makeField = (options, key, fallback, callbackKey) => {
-	const source = options[key];
-	const notify = (value) => {
+	const source = options[key] !== undefined ? options[key] : options[`default${capitalize(key)}`];
+
+	return controllable(source, fallback, (value) => {
 		if(options[callbackKey]) {
 			options[callbackKey](value);
 		}
-	};
-
-	if(isTuple(source)) {
-		const [obj, prop] = source;
-
-		return {
-			get: () => obj[prop],
-			set: (value) => {
-				if(obj[prop] !== value) {
-					obj[prop] = value;
-					notify(value);
-				}
-			}
-		};
-	}
-
-	if(typeof source === "function") {
-		return {
-			get: source,
-			set: (value) => {
-				if(untracked(source) !== value) {
-					notify(value);
-				}
-			}
-		};
-	}
-
-	const rev = state({ n: 0 });
-	const seed = options[`default${capitalize(key)}`];
-	const box = { value: source !== undefined ? source : (seed !== undefined ? seed : fallback) };
-
-	return {
-		get: () => {
-			touch(rev.n);
-
-			return box.value;
-		},
-		set: (value) => {
-			if(box.value !== value) {
-				box.value = value;
-				rev.n += 1;
-				notify(value);
-			}
-		}
-	};
+	}, { shallow: true });
 };
 
 /**

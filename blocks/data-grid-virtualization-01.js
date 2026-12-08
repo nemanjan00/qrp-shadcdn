@@ -6,7 +6,7 @@
  */
 import { el } from "@nemanjan00/qrp";
 import { Badge } from "@nemanjan00/qrp-shadcdn";
-import { DataGrid, DataGridContainer, DataGridScrollArea, DataGridTableVirtual, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridContainer, DataGridScrollArea, DataGridTableVirtual, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 
 const LEVELS = ["info", "info", "info", "warn", "error"];
 const MESSAGES = ["GET /api/orders 200", "cache miss orders:list", "slow query 812ms", "retrying webhook delivery", "POST /api/login 401"];

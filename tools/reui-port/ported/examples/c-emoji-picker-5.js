@@ -1,7 +1,7 @@
 // Ported from ReUI's c-emoji-picker-5 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, list } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, InputGroup, InputGroupAddon, InputGroupInput, Item, ItemContent, ItemMedia, ItemTitle, Separator } from "@nemanjan00/qrp-shadcdn";
-import { EMOJI_PICKER_CATEGORIES, EmojiPicker, EmojiPickerContent, EmojiPickerTrigger } from "@nemanjan00/qrp-shadcdn/reui";
+import { EMOJI_PICKER_CATEGORIES, EmojiPicker, EmojiPickerContent, EmojiPickerTrigger } from "@nemanjan00/qrp-shadcdn/reui/emoji-picker";
 import { Send } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /* Inline SVG so the example ships no image files. In an app these are the
@@ -280,7 +280,8 @@ export default function Pattern() {
 	}), InputGroupAddon({
 		align: "inline-end"
 	}, EmojiPicker({
-		value: null,
+		// Insert mode: a thunk holds no value, so picks never stick.
+		value: () => null,
 		"aria-label": "Add emoji",
 		customEmojis: TEAM_EMOJI,
 		customCategories: [WORKSPACE],

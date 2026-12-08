@@ -6,13 +6,13 @@ metadata:
   user-invocable: "false"
 ---
 
-> **qrp-shadcdn skill version `554bcba171`.** If the qrp-shadcdn MCP's `get_agent_skill` reports a newer `version`, tell the user an update is available and show them `get_agent_skill` -> `install.recommended`. Do not run the installer yourself unless the user asks you to.
+> **qrp-shadcdn skill version `6e54dfe02e`.** If the qrp-shadcdn MCP's `get_agent_skill` reports a newer `version`, tell the user an update is available and show them `get_agent_skill` -> `install.recommended`. Do not run the installer yourself unless the user asks you to.
 
 # qrp-shadcdn
 
 qrp-shadcdn is shadcn/ui (new-york v4) and ReUI's components ported to [qrp](https://github.com/nemanjan00/qrp), a small reactive core with real DOM and no virtual DOM, no JSX and no React. Each component is a function that returns a DOM node. Keep shadcn's look and ReUI's composition; write qrp, not React.
 
-Two entry points: `@nemanjan00/qrp-shadcdn` (shadcn's components, utilities, icons, and qrp re-exported) and `@nemanjan00/qrp-shadcdn/reui` (ReUI's primitives: data-grid, filters, kanban, stepper and the rest; `Badge` and `Alert` there are ReUI's, with more variants). Free and MIT throughout; there is no Pro tier, no license key and no account.
+Two entry points: `@nemanjan00/qrp-shadcdn` (shadcn's components, utilities, icons, and qrp re-exported) and one entry per ReUI primitive, `@nemanjan00/qrp-shadcdn/reui/<name>` (`/reui/data-grid`, `/reui/filters`, `/reui/rating`…; `/reui/badge` and `/reui/alert` are ReUI's, with more variants). Import a ReUI primitive from its own entry, never the aggregate `/reui`: that one makes the bundler link every optional peer. Free and MIT throughout; there is no Pro tier, no license key and no account.
 
 ## Order of authority
 

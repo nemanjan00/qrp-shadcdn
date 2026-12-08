@@ -1,7 +1,7 @@
 // Ported from ReUI's c-file-upload-2 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, list, when } from "@nemanjan00/qrp";
 import { Button, cn, createFileUpload, formatBytes } from "@nemanjan00/qrp-shadcdn";
-import { Alert, AlertDescription, AlertTitle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Alert, AlertDescription, AlertTitle } from "@nemanjan00/qrp-shadcdn/reui/alert";
 import { CircleAlert as LucideCircleAlert, User as LucideUser, X as LucideX } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 

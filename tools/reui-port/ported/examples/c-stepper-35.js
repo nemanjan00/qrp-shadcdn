@@ -1,7 +1,8 @@
 // Ported from ReUI's c-stepper-35 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { effect, el, onDispose, state, when } from "@nemanjan00/qrp";
 import { Button } from "@nemanjan00/qrp-shadcdn";
-import { Frame, Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
+import { Frame } from "@nemanjan00/qrp-shadcdn/reui/frame";
+import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui/stepper";
 import { Check, CircleDashed, LoaderCircle } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const steps = [{

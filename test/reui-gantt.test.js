@@ -69,8 +69,10 @@ test("Gantt renders the nav, the resource tree and one bar per event", () => {
 });
 
 test("nav buttons step the period and the api changes scale and events", () => {
-	const apiRef = { current: null };
-	const { host, dispose } = render({ apiRef });
+	const handle = { api: null };
+	const { host, dispose } = render({ setApi: (api) => {
+		handle.api = api;
+	} });
 
 	slots(host, "gantt-nav-next")[0].click();
 	assert.equal(title(host), "February 2026");
@@ -78,15 +80,15 @@ test("nav buttons step the period and the api changes scale and events", () => {
 	slots(host, "gantt-nav-prev")[0].click();
 	assert.equal(title(host), "December 2025");
 
-	apiRef.current.today();
-	apiRef.current.setScale("year");
+	handle.api.today();
+	handle.api.setScale("year");
 	assert.equal(slots(host, "gantt-view")[0].getAttribute("data-scale"), "year");
 	assert.equal(title(host), "2026");
 
-	apiRef.current.addEvent({ id: "c", title: "Regression", start: at("2026-01-20T00:00:00Z"), end: at("2026-01-22T00:00:00Z"), allDay: true, resourceId: "qa" });
-	assert.equal(apiRef.current.getEvents().length, 3);
-	apiRef.current.removeEvent("a");
-	assert.deepEqual(apiRef.current.getEvents().map((event) => event.id), ["b", "c"]);
+	handle.api.addEvent({ id: "c", title: "Regression", start: at("2026-01-20T00:00:00Z"), end: at("2026-01-22T00:00:00Z"), allDay: true, resourceId: "qa" });
+	assert.equal(handle.api.getEvents().length, 3);
+	handle.api.removeEvent("a");
+	assert.deepEqual(handle.api.getEvents().map((event) => event.id), ["b", "c"]);
 	dispose();
 });
 
@@ -127,10 +129,12 @@ test("clicking a bar selects it and a row checkbox toggles the row", () => {
 });
 
 test("onEventUpdate adjusts an api timing change", () => {
-	const apiRef = { current: null };
+	const handle = { api: null };
 	const seen = [];
 	const { dispose } = render({
-		apiRef,
+		setApi: (api) => {
+			handle.api = api;
+		},
 		onEventUpdate: (update) => {
 			seen.push(update.source);
 
@@ -138,10 +142,10 @@ test("onEventUpdate adjusts an api timing change", () => {
 		}
 	});
 
-	apiRef.current.updateEvent("b", { start: at("2026-01-13T00:00:00Z") });
+	handle.api.updateEvent("b", { start: at("2026-01-13T00:00:00Z") });
 	assert.deepEqual(seen, ["api"]);
-	assert.equal(iso(apiRef.current.getEvent("b").start), "2026-01-13T00:00:00.000Z");
-	assert.equal(iso(apiRef.current.getEvent("b").end), "2026-01-20T00:00:00.000Z");
+	assert.equal(iso(handle.api.getEvent("b").start), "2026-01-13T00:00:00.000Z");
+	assert.equal(iso(handle.api.getEvent("b").end), "2026-01-20T00:00:00.000Z");
 	dispose();
 });
 

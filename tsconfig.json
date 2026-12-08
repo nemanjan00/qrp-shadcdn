@@ -9,5 +9,5 @@
 		"skipLibCheck": false,
 		"types": []
 	},
-	"include": ["index.d.ts", "reui/*.d.ts", "styles/*.d.ts", "test/types.ts", "test/styles-types.ts"]
+	"include": ["index.d.ts", "reui/*.d.ts", "styles/*.d.ts", "test/types.ts", "test/styles-types.ts", "test/entries-types.ts"]
 }

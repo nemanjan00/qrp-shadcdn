@@ -1,7 +1,7 @@
 // Ported from ReUI's c-color-picker-7 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Card, CardContent } from "@nemanjan00/qrp-shadcdn";
-import { ColorPicker, ColorPickerArea, ColorPickerCopy, ColorPickerSlider, formatColor, useColorPicker } from "@nemanjan00/qrp-shadcdn/reui";
+import { ColorPicker, ColorPickerArea, ColorPickerCopy, ColorPickerSlider, formatColor, useColorPicker } from "@nemanjan00/qrp-shadcdn/reui/color-picker";
 const FORMATS = [{
 	format: "hex",
 	label: "HEX"

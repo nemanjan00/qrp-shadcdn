@@ -6,7 +6,7 @@
  */
 import { el } from "@nemanjan00/qrp";
 import { Button, Card, CardContent } from "@nemanjan00/qrp-shadcdn";
-import { createEventCalendar, EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui";
+import { createEventCalendar, EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui/event-calendar";
 import { Plus } from "lucide";
 import { icons } from "./lib/lucide.js";
 

@@ -1,7 +1,8 @@
 // Ported from ReUI's c-data-grid-28 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, onDispose, state, when } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Button, Card, CardAction, CardContent, CardHeader } from "@nemanjan00/qrp-shadcdn";
-import { Badge, DataGrid, DataGridColumnHeader, DataGridScrollArea, DataGridTableVirtual, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { DataGrid, DataGridColumnHeader, DataGridScrollArea, DataGridTableVirtual, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 import { CloudDownload, Download, RefreshCw } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const avatars = ["https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&h=96&dpr=2&q=80", "https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&h=96&dpr=2&q=80", "https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&h=96&dpr=2&q=80", "https://images.unsplash.com/photo-1485893086445-ed75865251e0?w=96&h=96&dpr=2&q=80", "https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=96&h=96&dpr=2&q=80", "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&h=96&dpr=2&q=80"];

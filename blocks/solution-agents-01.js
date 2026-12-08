@@ -6,7 +6,7 @@
  */
 import { el, state } from "@nemanjan00/qrp";
 import { Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Switch } from "@nemanjan00/qrp-shadcdn";
-import { IconTile } from "@nemanjan00/qrp-shadcdn/reui";
+import { IconTile } from "@nemanjan00/qrp-shadcdn/reui/icon-tile";
 import { Inbox, FileSearch, CalendarClock, Receipt } from "lucide";
 import { icons } from "./lib/lucide.js";
 

@@ -141,4 +141,4 @@ The server writes nothing. It reads the files of the folder a tool names (`get_p
 
 Until `@nemanjan00/qrp-shadcdn-mcp` is published, run it from a checkout: `npm install` in `mcp/`, then `npm run snapshot` (builds `data/snapshot.json.gz` from the repository; a checkout with a built registry also works without it) and point the client at `node <checkout>/mcp/bin/qrp-shadcdn-mcp.js`. `node <checkout>/mcp/bin/qrp-shadcdn-mcp.js install --self` writes that command into `.mcp.json`.
 
-The registry's examples import `@nemanjan00/qrp-shadcdn/reui` and the looks, which need a qrp-shadcdn release newer than 0.4.2; `get_project_context` warns when the installed release lacks them.
+The registry's examples import the per-primitive ReUI entries (`@nemanjan00/qrp-shadcdn/reui/<name>`) and the looks, which need a qrp-shadcdn release newer than 0.4.2; `get_project_context` warns when the installed release lacks them.

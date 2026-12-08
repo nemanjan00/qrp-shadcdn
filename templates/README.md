@@ -26,7 +26,7 @@ npm run dev -w marketing-landing     # or: cd marketing-landing && npx vite
 ```
 
 In the repository a template runs on the repo's own source: its
-`vite.config.js` aliases `@nemanjan00/qrp-shadcdn` (and `/reui`,
+`vite.config.js` aliases `@nemanjan00/qrp-shadcdn` (and `/reui`, `/reui/<name>`,
 `/theme.css`) to the source files and `@blocks/` to `/blocks`, and dedupes
 `@nemanjan00/qrp` so there is one reactive core. Outside it (a downloaded
 zip) the same config resolves the published package and `src/blocks/`.

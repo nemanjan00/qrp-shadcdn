@@ -1,7 +1,9 @@
 // Ported from ReUI's c-kanban-5 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, list, state } from "@nemanjan00/qrp";
 import { Progress, cn } from "@nemanjan00/qrp-shadcdn";
-import { Badge, Frame, FrameHeader, FramePanel, FrameTitle, Kanban, KanbanBoard, KanbanColumn, KanbanColumnContent, KanbanItem, KanbanItemHandle, KanbanOverlay } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { Frame, FrameHeader, FramePanel, FrameTitle } from "@nemanjan00/qrp-shadcdn/reui/frame";
+import { Kanban, KanbanBoard, KanbanColumn, KanbanColumnContent, KanbanItem, KanbanItemHandle, KanbanOverlay } from "@nemanjan00/qrp-shadcdn/reui/kanban";
 import { ArrowUp } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const COLUMNS = {

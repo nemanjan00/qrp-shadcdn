@@ -118,14 +118,13 @@ test("a controlled pad follows a [state, key] tuple both ways", () => {
 	pad.root.remove();
 });
 
-test("setApi hands back the API; apiRef stays as an alias", () => {
+test("setApi hands back the API", () => {
 	const seen = {};
-	const box = { current: null };
 	const pad = mount({ defaultValue: [STROKE], setApi: (api) => {
 		seen.api = api;
-	}, apiRef: box });
+	} });
 
-	assert.ok(seen.api === box.current);
+	assert.ok(seen.api);
 	assert.equal(seen.api.isEmpty, false);
 	seen.api.clear();
 	assert.equal(pad.strokes(), 0);

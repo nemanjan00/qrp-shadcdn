@@ -1,7 +1,7 @@
 // Ported from ReUI's c-filters-1 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarImage, cn } from "@nemanjan00/qrp-shadcdn";
-import { Filters, createFilterQuery, createFilterRule } from "@nemanjan00/qrp-shadcdn/reui";
+import { Filters, createFilterQuery, createFilterRule } from "@nemanjan00/qrp-shadcdn/reui/filters";
 import { Archive, BookUser, Building2, CircleDot, Globe, Hash, Star as StarGlyph, Type, UserMinus, UserRoundCheck } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /* -------------------------------------------------------------------------- */
@@ -483,7 +483,7 @@ const fields = [{
 	// the pinned picks lands near the bottom edge with barely a row of "the
 	// rest" below it. Both land on the panel after the primitive's own, so a
 	// `w-*` and the height variable simply win.
-	className: "w-64 [--cascader-max-height:26rem]",
+	class: "w-64 [--cascader-max-height:26rem]",
 	renderValue: ({
 		options
 	}) => StackedPeople({

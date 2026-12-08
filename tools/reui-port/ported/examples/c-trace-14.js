@@ -1,7 +1,7 @@
 // Ported from ReUI's c-trace-14 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { batch, effect, el, list, onDispose, state, untracked, when } from "@nemanjan00/qrp";
 import { Button, Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from "@nemanjan00/qrp-shadcdn";
-import { CodeBlock } from "@nemanjan00/qrp-shadcdn/reui";
+import { CodeBlock } from "@nemanjan00/qrp-shadcdn/reui/code-block";
 import { Webhook } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const PAYLOAD = `{

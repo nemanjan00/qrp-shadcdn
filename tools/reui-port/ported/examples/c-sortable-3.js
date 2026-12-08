@@ -2,7 +2,7 @@
 import { el, list, state } from "@nemanjan00/qrp";
 import { toast } from "@nemanjan00/qrp-shadcdn";
 import { Card, CardContent } from "@nemanjan00/qrp-shadcdn";
-import { Sortable, SortableItem, SortableItemHandle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Sortable, SortableItem, SortableItemHandle } from "@nemanjan00/qrp-shadcdn/reui/sortable";
 import { GripVertical } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const defaultOptionGroups = [{

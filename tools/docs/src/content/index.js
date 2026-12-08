@@ -5,11 +5,14 @@
 import { readFile, readdir, stat } from "node:fs/promises";
 import { join, basename } from "node:path";
 import catalog from "../../../registry/src/catalog/index.js";
+import entries from "../../../registry/src/entries/index.js";
 import api from "../api/index.js";
 import { render as renderMarkdown } from "../markdown/index.js";
 import DESCRIPTIONS from "./descriptions.js";
 
 const DEMO_DIR = "demo/demos";
+// `import { … } from "@nemanjan00/qrp-shadcdn/reui"` or `…/reui/<name>`.
+const REUI_IMPORT = /import\s*\{([^}]*)\}\s*from\s*"@nemanjan00\/qrp-shadcdn\/reui(?:\/[a-z0-9-]+)?"/g;
 // demo/demos names that are not a component's title.
 const DEMO_SLUGS = { "Promise dialogs": "prompt", "Input OTP": "input-otp" };
 const FRAMES = "tools/shadcn-blocks/frames.json";
@@ -176,7 +179,12 @@ const componentOf = (root, item, apis) => {
 	const source = item.files[0].source;
 	const reui = source.startsWith("reui/");
 	const slug = basename(source, ".js");
+	// A ReUI primitive is imported from its own entry; a helper with none
+	// (code-block-highlight) from the primitive that re-exports it.
+	const own = reui ? entries.primitives(root).find((entry) => entry.file === source) : null;
 	return read(root, source).then((code) => {
+		const host = reui && !own ? api.exportsOf(code).map((name) => entries.exportMap(root).get(name)).find(Boolean) : null;
+		const entry = reui ? (own ? own.specifier : host || entries.REUI) : entries.PACKAGE;
 		const doc = headerDoc(code);
 		const reference = api.reference(reui ? apis.reui : apis.stock, api.exportsOf(code));
 		const description = DESCRIPTIONS[item.name] || (reui ? doc.summary : DESCRIPTIONS[slug]) || doc.summary || item.description;
@@ -185,6 +193,9 @@ const componentOf = (root, item, apis) => {
 			slug,
 			reui,
 			title: titleOf(slug),
+			entry,
+			// Optional peer dependencies its entry reaches (date-fns for Gantt…).
+			peers: reui ? entries.peersOf(root, source) : [],
 			description,
 			about: doc.markdown,
 			api: reference,
@@ -211,8 +222,8 @@ const exampleOf = (root, item) => read(root, item.files[0].source).then((code) =
 		description: item.description || item.title,
 		source: cleanSource(code),
 		file: item.files[0].source,
-		usesReui: /from "@nemanjan00\/qrp-shadcdn\/reui"/.test(code),
-		reuiImports: ((code.match(/import\s*\{([^}]*)\}\s*from\s*"@nemanjan00\/qrp-shadcdn\/reui"/) || [])[1] || "").split(",").map((part) => part.trim()),
+		usesReui: Array.from(code.matchAll(REUI_IMPORT)).length > 0,
+		reuiImports: Array.from(code.matchAll(REUI_IMPORT)).flatMap((match) => match[1].split(",").map((part) => part.trim())),
 		url: `/patterns/${family}/${item.name}/`
 	};
 });

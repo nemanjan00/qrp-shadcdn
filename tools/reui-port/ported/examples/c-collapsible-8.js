@@ -1,7 +1,7 @@
 // Ported from ReUI's c-collapsible-8 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Collapsible, CollapsibleContent, CollapsibleTrigger } from "@nemanjan00/qrp-shadcdn";
-import { Frame, FrameHeader, FramePanel } from "@nemanjan00/qrp-shadcdn/reui";
+import { Frame, FrameHeader, FramePanel } from "@nemanjan00/qrp-shadcdn/reui/frame";
 import { ChevronRight as LucideChevronRight, Clock as LucideClock, MapPin as LucideMapPin, MessageSquare as LucideMessageSquare } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {

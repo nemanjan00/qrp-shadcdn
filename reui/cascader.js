@@ -785,7 +785,7 @@ const computed = (fn) => {
 // --- the controller -----------------------------------------------------------
 
 const ROOT_PROPS = ["items", "getParent", "getChildren", "onSearch", "searchDebounce", "loadKey", "prefetch", "onLoadError",
-	"value", "defaultValue", "onValueChange", "multiple", "selectable", "indicator", "cascade", "max", "mode", "expandTrigger",
+	"value", "bind", "defaultValue", "onValueChange", "multiple", "selectable", "indicator", "cascade", "max", "mode", "expandTrigger",
 	"path", "defaultPath", "onPathChange", "expanded", "defaultExpanded", "onExpandedChange", "open", "defaultOpen", "onOpenChange",
 	"closeOnSelect", "inputValue", "defaultInputValue", "onInputValueChange", "searchScope", "filter", "revealSelected", "maxHeight",
 	"virtualize", "virtualizeThreshold", "estimateRowSize", "overscan", "labels", "renderItem", "renderLabel", "disabled", "name",
@@ -1152,7 +1152,7 @@ const createCascader = (props) => {
 		virtualized: false
 	});
 
-	const value = controllable(own.value, own.defaultValue !== undefined ? own.defaultValue : (multiple ? [] : ""));
+	const value = controllable(own.bind || own.value, own.defaultValue !== undefined ? own.defaultValue : (multiple ? [] : ""));
 	const reasons = { path: "external", open: "none" };
 	const path = controllable(own.path, own.defaultPath || [], (next) => {
 		if(own.onPathChange) {

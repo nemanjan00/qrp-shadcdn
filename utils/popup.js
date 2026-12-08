@@ -11,6 +11,7 @@
 import { el, effect, onDispose } from "@nemanjan00/qrp";
 import { parseArgs, pick, cn, uid, withRole, splitContent } from "./index.js";
 import { layerWhen, openState } from "./layer.js";
+import { placementDefaults } from "./style-hook.js";
 
 const placements = new WeakMap();
 
@@ -204,7 +205,7 @@ const PLACEMENT_KEYS = ["side", "align", "sideOffset", "alignOffset", "avoidColl
 export const contentPart = (slot, base, defaults = {}, extra = null) => (...args) => {
 	const { props, children } = parseArgs(args);
 	const [own, rest] = pick(props, PLACEMENT_KEYS.concat(["class"]));
-	const placement = Object.assign({}, defaults);
+	const placement = Object.assign({}, placementDefaults(slot, defaults));
 
 	PLACEMENT_KEYS.forEach((key) => {
 		if(own[key] !== undefined) {

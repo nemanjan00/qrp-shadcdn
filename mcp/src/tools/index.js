@@ -134,7 +134,7 @@ const create = (context) => {
 				count: components.length,
 				components,
 				icons: (data.exports["@nemanjan00/qrp-shadcdn"] || []).filter((name) => /Icon$/.test(name) && name !== "Icon"),
-				note: "Stock components come from \"@nemanjan00/qrp-shadcdn\", ReUI's from \"@nemanjan00/qrp-shadcdn/reui\" (Badge and Alert exist in both: reui-badge and reui-alert are ReUI's). get_component returns the API."
+				note: "Stock components come from \"@nemanjan00/qrp-shadcdn\", each ReUI primitive from its own entry, \"@nemanjan00/qrp-shadcdn/reui/<name>\" (the `entry` field; Badge and Alert exist in both: reui-badge and reui-alert are ReUI's). Import ReUI from the per-primitive entry: the aggregate \"/reui\" puts every optional peer into the bundler's graph. get_component returns the API."
 			};
 		},
 

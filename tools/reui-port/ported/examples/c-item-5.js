@@ -1,7 +1,7 @@
 // Ported from ReUI's c-item-5 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 export default function Pattern() {
 	return el("div", {
 		class: "mx-auto flex w-full max-w-md flex-col"

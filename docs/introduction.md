@@ -16,9 +16,10 @@ DOM, and none of them need React.
   DataTable, Sidebar, Chart, Sonner and the rest) with shadcn's class strings
   and composition. Import them from `@nemanjan00/qrp-shadcdn`.
 - **ReUI primitives.** Data Grid, Filters, Event Calendar, Gantt, Kanban,
-  Stepper, Color Picker and 20 more, ported from ReUI. Import them from the
-  separate entry `@nemanjan00/qrp-shadcdn/reui`, because Alert and Badge use
-  the same names as the stock components.
+  Stepper, Color Picker and 20 more, ported from ReUI. Import each from its
+  own entry, `@nemanjan00/qrp-shadcdn/reui/<name>` (`/reui/rating`), apart
+  from the stock components because Alert and Badge share their names. A
+  primitive's entry needs only the optional packages that primitive uses.
 - **Patterns.** 1265 examples, ported from ReUI's free examples. Each one is
   one file you can copy or install.
 - **Blocks and templates.** Page sections (dashboards, pricing, checkout,

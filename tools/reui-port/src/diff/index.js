@@ -269,6 +269,96 @@ const calendarAttributes = (attributes, inCalendar) => {
 		.map(([name, value]) => (name === "aria-label" ? [name, value.replace(/(\d+)(?:st|nd|rd|th)\b/g, "$1").replace(/, selected$/, "")] : [name, value])));
 };
 
+// Intended differences: where qrp-shadcdn deliberately behaves otherwise than
+// the radix-vega reference (maintainer decisions, listed under "Intended
+// differences" in README.md; the numbers are theirs). Each rule is narrow: it
+// excuses one attribute on one kind of node, only in the direction the
+// decision names; everything else on that node still compares.
+const tokensOf = (value) => (value || "").split(" ").filter(Boolean);
+// A reference token (`#tree/0/2`, see renumberIds) pointing inside the node at `at`.
+const pointsInside = (token, at) => Boolean(at) && token.startsWith(`#${at}/`);
+const hasItemChild = (node, tags) => (node.children || []).some((child) => child.text === undefined && tags.includes(child.tag) && slotOf(child) === "item");
+const onlyActual = (expected, actual) => expected === undefined && actual !== undefined;
+const INTENDED = [
+	// 1. A SelectTrigger labels itself by its SelectValue (aria-labelledby →
+	// the value span, which therefore carries an id), so the trigger announces
+	// the chosen value. Radix's trigger has no such reference. Only tokens
+	// pointing into the trigger itself are dropped; a label's still compares.
+	{
+		slot: "select-trigger",
+		attribute: "aria-labelledby",
+		normalize: (value, node) => tokensOf(value).filter((token) => !pointsInside(token, node.at)).join(" ") || undefined
+	},
+	{ slot: "select-value", attribute: "id", when: onlyActual },
+	// 2. Command highlights its first item from the start: the input and the
+	// list carry aria-activedescendant at once (so the item carries an id),
+	// where cmdk sets none until a key moves the selection. Once both have
+	// one, it compares.
+	{ slot: /^command-(input|list)$/, attribute: "aria-activedescendant", when: onlyActual },
+	// …and keeps it on a live item while typing filters the list, where cmdk's
+	// still names the item the filter just removed (a reference to no element).
+	{ slot: /^command-(input|list)$/, attribute: "aria-activedescendant", when: (expected, actual) => /^#dangling\d+$/.test(expected || "") && Boolean(actual) && !actual.startsWith("#dangling") },
+	{ slot: "command-item", attribute: "id", when: onlyActual },
+	// …and CommandSeparator is presentational (no role), cmdk's role="separator".
+	{ slot: "command-separator", attribute: "role", when: (expected, actual) => expected === "separator" && (actual === undefined || NO_OP_ROLES.includes(actual)) },
+	// 5. Button writes type="button" inside a form too (a submit button says
+	// type: "submit"); a radix-vega Button with no type submits its form.
+	{ slot: "button", tag: "button", attribute: "type", when: (expected, actual, context) => context.inForm && expected === undefined && actual === "button" },
+	// 7. An ItemGroup whose Items are links or buttons drops role="list" (a
+	// list may only own listitems, and such an Item keeps its own role).
+	{ slot: "item-group", attribute: "role", when: (expected, actual, context) => expected === "list" && actual === undefined && hasItemChild(context.actual, ["a", "button"]) },
+	// 3. DropdownMenuContent's default align: new-york keeps Radix's center;
+	// the eight looks default to start, like radix-<look> and ReUI. Excused
+	// only in a run without a look (no REUI_STYLE), where the qrp side is
+	// new-york; under a look it compares.
+	{ slot: "dropdown-menu-content", attribute: "data-align", when: (expected, actual) => !look.name && expected === "start" && actual === "center" }
+];
+const ruleMatches = (rule, slot, tag, name) => rule.attribute === name && (!rule.tag || rule.tag === tag) &&
+	(rule.slot instanceof RegExp ? rule.slot.test(slot || "") : rule.slot === slot);
+const withoutAttribute = (attributes, name) => Object.fromEntries(Object.entries(attributes).filter(([key]) => key !== name));
+/**
+ * Applies the intended-difference rules to both sides' canonical attributes.
+ * @param {object} context
+ * @param {boolean} context.inForm
+ * @param {object} context.expected  the reference node
+ * @param {object} context.actual  the qrp node
+ * @returns {[object, object]} expected and actual attributes
+ */
+const withIntendedDifferences = (expectedAttributes, actualAttributes, context) => {
+	const slot = expectedAttributes["data-slot"] || actualAttributes["data-slot"];
+	const names = new Set(Object.keys(expectedAttributes).concat(Object.keys(actualAttributes)));
+	return INTENDED.filter((rule) => names.has(rule.attribute) && ruleMatches(rule, slot, context.actual.tag, rule.attribute))
+		.reduce(([expected, actual], rule) => {
+			const name = rule.attribute;
+			if (rule.normalize) {
+				return [[expected, context.expected], [actual, context.actual]].map(([attributes, node]) => {
+					const value = rule.normalize(attributes[name], node);
+					return value === undefined ? withoutAttribute(attributes, name) : { ...attributes, [name]: value };
+				});
+			}
+			return rule.when(expected[name], actual[name], context)
+				? [withoutAttribute(expected, name), withoutAttribute(actual, name)]
+				: [expected, actual];
+		}, [expectedAttributes, actualAttributes]);
+};
+
+// Drawer focus: qrp-shadcdn's Drawer moves focus into the open modal, as the
+// WAI-ARIA dialog pattern asks; vaul leaves it on the trigger. In a state
+// where the reference's focus is on a drawer-trigger and the port's is inside
+// an open drawer-content, the two focus marks are that one difference.
+const focusedPath = (nodes, slots = []) => nodes.reduce((found, node) => {
+	if (found || node.text !== undefined) {
+		return found;
+	}
+	const here = slots.concat(slotOf(node) || "");
+	return node.focused ? here : focusedPath(node.children || [], here);
+}, null);
+const drawerFocus = (expectedDom, actualDom) => {
+	const expected = focusedPath(expectedDom.tree.concat(expectedDom.portals));
+	const actual = focusedPath(actualDom.tree.concat(actualDom.portals));
+	return Boolean(expected && actual) && expected[expected.length - 1] === "drawer-trigger" && actual.includes("drawer-content");
+};
+
 /**
  * Walks both trees in order and lists every difference with its path.
  * @param {object} options
@@ -292,8 +382,9 @@ const diffNodes = (expected, actual, path, options) => {
 	const inCalendar = options.inCalendar || (expected.attributes || []).some(([name, value]) => name === "data-slot" && value === "calendar");
 	const dir = options.dir || { expected: "ltr", actual: "ltr" };
 	const inToaster = options.inToaster || isToaster(expected);
-	const expectedAttributes = withoutModalityMarker(calendarAttributes(canonicalAttributes(expected.tag, expected.attributes, { inForm: Boolean(options.inForm), dir: dir.expected }), inCalendar), actual);
-	const actualAttributes = toasterSlot(withoutModalityMarker(calendarAttributes(canonicalAttributes(actual.tag, actual.attributes, { inForm: Boolean(options.inForm), dir: dir.actual }), inCalendar), expected), expectedAttributes, inToaster);
+	const expectedCanonical = withoutModalityMarker(calendarAttributes(canonicalAttributes(expected.tag, expected.attributes, { inForm: Boolean(options.inForm), dir: dir.expected }), inCalendar), actual);
+	const actualCanonical = toasterSlot(withoutModalityMarker(calendarAttributes(canonicalAttributes(actual.tag, actual.attributes, { inForm: Boolean(options.inForm), dir: dir.actual }), inCalendar), expected), expectedCanonical, inToaster);
+	const [expectedAttributes, actualAttributes] = withIntendedDifferences(expectedCanonical, actualCanonical, { inForm: Boolean(options.inForm), expected, actual });
 	const attributeDiffs = Array.from(new Set([...Object.keys(expectedAttributes), ...Object.keys(actualAttributes)]))
 		.filter((name) => expectedAttributes[name] !== actualAttributes[name])
 		.filter((name) => !IF_BOTH.includes(name) || (name in expectedAttributes && name in actualAttributes))
@@ -429,24 +520,47 @@ const isPositioner = (node) => node.tag === "div" && (node.children || []).lengt
 const stripScaffolding = (nodes) => nodes
 	.filter((node) => node.text !== undefined || !(isFocusGuard(node) || isOwnsMarker(node) || isDismissControl(node) || node.tag === "noscript"))
 	.map((node) => (node.children ? { ...node, children: stripScaffolding(node.children) } : node));
+// Id references are compared structurally: every token becomes the place of
+// the element carrying that id (`#tree/0/2`, `#portals/1/0/3`), so an id one
+// side adds (qrp-shadcdn's SelectValue, the Command item its input points
+// at) does not shift every later reference the way numbering in document
+// order would. A token no element carries (a dangling reference) is numbered
+// among the dangling ones. Each node keeps its own place as `at`, for the
+// rules that ask whether a reference points into the node itself.
 const renumberIds = (trees) => {
-	const ids = new Map();
-	const idFor = (token) => {
-		if (!ids.has(token)) {
-			ids.set(token, `#id${ids.size + 1}`);
+	const places = new Map();
+	const rootName = (index) => (index === 0 ? "tree" : "portals");
+	const collect = (node, at) => {
+		if (node.text !== undefined) {
+			return;
 		}
-		return ids.get(token);
+		const id = node.attributes.find(([name]) => name === "id");
+		if (id) {
+			id[1].split(" ").filter(Boolean).forEach((token) => places.set(token, at));
+		}
+		(node.children || []).forEach((child, index) => collect(child, `${at}/${index}`));
 	};
-	const walk = (node) => {
+	trees.forEach((nodes, tree) => nodes.forEach((node, index) => collect(node, `${rootName(tree)}/${index}`)));
+	const dangling = new Map();
+	const idFor = (token) => {
+		if (places.has(token)) {
+			return `#${places.get(token)}`;
+		}
+		if (!dangling.has(token)) {
+			dangling.set(token, `#dangling${dangling.size + 1}`);
+		}
+		return dangling.get(token);
+	};
+	const walk = (node, at) => {
 		if (node.text !== undefined) {
 			return node;
 		}
 		const attributes = node.attributes.map(([name, value]) => (ID_REF_ATTRIBUTES.includes(name)
 			? [name, value.split(" ").filter(Boolean).map(idFor).join(" ")]
 			: [name, value]));
-		return { ...node, attributes, ...(node.children ? { children: node.children.map(walk) } : {}) };
+		return { ...node, at, attributes, ...(node.children ? { children: node.children.map((child, index) => walk(child, `${at}/${index}`)) } : {}) };
 	};
-	return trees.map((nodes) => nodes.map(walk));
+	return trees.map((nodes, tree) => nodes.map((node, index) => walk(node, `${rootName(tree)}/${index}`)));
 };
 // The stock ScrollArea (`div[data-slot=scroll-area]`) differs by framework,
 // not by port. Radix (radix-vega) mounts a scrollbar only while hovered or
@@ -659,10 +773,11 @@ const diff = {
 			}
 			const expectedDom = withoutScaffolding(expected.dom);
 			const actualDom = withoutScaffolding(actual.dom);
+			const intendedFocus = drawerFocus(expectedDom, actualDom);
 			const domDiffs = [
 				...diffNodes({ tag: "root", classes: [], attributes: [], children: expectedDom.tree }, { tag: "root", classes: [], attributes: [], children: actualDom.tree }, "", options),
 				...diffNodes({ tag: "portals", classes: [], attributes: [], children: expectedDom.portals }, { tag: "portals", classes: [], attributes: [], children: actualDom.portals }, "", options)
-			];
+			].filter((entry) => !(intendedFocus && entry.kind === "focus"));
 			const pixels = pixelDiff(expected.screenshot, actual.screenshot);
 			const ratio = Number(pixels.ratio.toFixed(4));
 			const visual = (() => {

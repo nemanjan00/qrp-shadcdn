@@ -1,6 +1,6 @@
 // Ported from ReUI's c-file-type-14 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
-import { FileType } from "@nemanjan00/qrp-shadcdn/reui";
+import { FileType } from "@nemanjan00/qrp-shadcdn/reui/file-type";
 const BADGES = [{
 	type: "pdf",
 	name: "Pill",

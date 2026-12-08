@@ -1,7 +1,7 @@
 // Ported from ReUI's c-event-calendar-1 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, Button, buttonVariants, Card, CardContent, Label, Popover, PopoverContent, PopoverTrigger, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@nemanjan00/qrp-shadcdn";
-import { createEventCalendar, EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui";
+import { createEventCalendar, EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui/event-calendar";
 import { Plus, Settings2 } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 import { addDays, addMinutes, setHours, startOfDay, startOfWeek } from "date-fns";

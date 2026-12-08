@@ -95,8 +95,10 @@ fail); under a look there should be far fewer.
 After every scenario step it compares:
 
 - **Structure and text:** the same tags, in the same order, with the same text.
-- **Attributes:** `role`, `aria-*`, ids (as references, so `aria-controls`
-  must point at the right element), form attributes, `data-slot`,
+- **Attributes:** `role`, `aria-*`, ids (as references: each id reference
+  is compared as the place of the element it points at, so `aria-controls`
+  must point at the right element, and an id only one side adds does not
+  shift every later reference), form attributes, `data-slot`,
   `data-state` (the Base UI parts still under a few ReUI pieces write
   `data-open`/`data-checked`…, folded into it), `data-orientation`,
   `data-disabled` and a few more. Other `data-*` are framework detail and
@@ -121,6 +123,51 @@ After every scenario step it compares:
   - Above 0.5% differing pixels is reported (`visual-drift`).
   - Above 3% fails (`visual`).
 - **Console errors** on the qrp side fail.
+
+## Intended differences
+
+Where qrp-shadcdn deliberately behaves otherwise than the radix-vega
+reference (maintainer decisions). The first group is excused by narrow rules
+(`INTENDED` and `drawerFocus` in `src/diff/index.js`, shared with
+`tools/shadcn-blocks`): each excuses one attribute on one kind of node, in
+the named direction only; everything else on that node still compares.
+
+1. **Select trigger labels itself.** `SelectTrigger` has
+   `aria-labelledby` pointing at its `SelectValue` (which carries an id), so
+   the trigger announces the chosen value. Only the tokens pointing into the
+   trigger are dropped; a label's reference still compares.
+2. **Command highlights its first item from the start.** The input and list
+   carry `aria-activedescendant` (and the item an id) at once, where cmdk
+   sets none until a key moves the selection. Once both sides have one, it
+   compares. While typing filters the list, the port's stays on a live item
+   where cmdk's still names the item the filter removed (a reference to no
+   element). `CommandSeparator` is presentational (no role) where cmdk
+   writes `role="separator"`.
+3. **DropdownMenu default align.** new-york keeps Radix's `center`; under any
+   of the eight looks the default is `start` (as radix-<look> and ReUI),
+   applied through the look's `placement` data (`styles/`,
+   `utils/style-hook.js`). Excused only in a run without a look
+   (`REUI_STYLE` unset); under a look it compares.
+5. **Button `type="button"` inside a form too.** A submit button says
+   `type: "submit"`; a radix-vega Button with no type submits its form.
+7. **ItemGroup of link or button Items has no `role="list"`.** A list may
+   only own listitems, and such an Item keeps its own role.
+- **Drawer focus.** The Drawer moves focus into the open modal, as the
+  WAI-ARIA dialog pattern asks; vaul leaves it on the trigger. In a state
+  where the reference's focus is on the `drawer-trigger` and the port's is
+  inside an open `drawer-content`, the focus difference is not reported.
+
+Kept as they are, with no rule: the examples' scenarios avoid them or note
+them.
+
+4. **Slider thumbs do not cross.** Dragging one thumb past another stops at
+   it.
+6. **Combobox highlights on open.** An item is highlighted as soon as the
+   list opens, where the reference waits for a key. `c-combobox-25` does not
+   capture its reopen step for this reason.
+
+Not a harness rule, but deliberate: a Calendar without `mode`, `selected` or
+`onSelect` is a read-only display (CHANGELOG, BREAKING).
 
 ## Scenarios
 

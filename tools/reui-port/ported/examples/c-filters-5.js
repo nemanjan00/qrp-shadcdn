@@ -1,7 +1,7 @@
 // Ported from ReUI's c-filters-5 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, untracked } from "@nemanjan00/qrp";
 import { Button, Calendar, Input } from "@nemanjan00/qrp-shadcdn";
-import { Filters, createFilterQuery, createFilterRule, formatFilterDate, parseFilterDate, resolveFilterDate, toFilterDateValue } from "@nemanjan00/qrp-shadcdn/reui";
+import { Filters, createFilterQuery, createFilterRule, formatFilterDate, parseFilterDate, resolveFilterDate, toFilterDateValue } from "@nemanjan00/qrp-shadcdn/reui/filters";
 import { Calendar as CalendarGlyph, CalendarRange } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /**

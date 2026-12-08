@@ -6,7 +6,7 @@
  */
 import { el, state } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, Badge, Button, Card, CardFooter, CardHeader, CardTitle, Input } from "@nemanjan00/qrp-shadcdn";
-import { DataGrid, DataGridColumnHeader, DataGridColumnVisibility, DataGridPagination, DataGridScrollArea, DataGridTable, DataGridTableRowSelect, DataGridTableRowSelectAll, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridColumnHeader, DataGridColumnVisibility, DataGridPagination, DataGridScrollArea, DataGridTable, DataGridTableRowSelect, DataGridTableRowSelectAll, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 import { Settings2 } from "lucide";
 import { icons } from "./lib/lucide.js";
 

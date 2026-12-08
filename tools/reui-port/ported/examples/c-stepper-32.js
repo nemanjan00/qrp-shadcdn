@@ -1,7 +1,8 @@
 // Ported from ReUI's c-stepper-32 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { effect, el, onDispose, state, when } from "@nemanjan00/qrp";
 import { Button, cn } from "@nemanjan00/qrp-shadcdn";
-import { IconTile, Stepper, StepperContent, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
+import { IconTile } from "@nemanjan00/qrp-shadcdn/reui/icon-tile";
+import { Stepper, StepperContent, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui/stepper";
 const stages = [{
 	title: "Lead",
 	description: "Inbound request from the pricing page, assigned to a rep."

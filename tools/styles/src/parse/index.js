@@ -184,6 +184,68 @@ const readClassName = (expression, context, scope) => {
 
 const jsxAttribute = (opening, name) => opening.attributes.find((attribute) => attribute.type === "JSXAttribute" && attribute.name.name === name);
 
+// Popup placement props a look may default differently (radix-<look>'s
+// DropdownMenuContent defaults `align = "start"`, new-york leaves Radix's
+// center): written as a literal on the slotted element, or forwarded from a
+// destructured parameter with a literal default.
+const PLACEMENT_PROPS = ["side", "align", "sideOffset", "alignOffset"];
+
+const literalValue = (node) => {
+	if (!node) {
+		return undefined;
+	}
+	if (node.type === "NumericLiteral") {
+		return node.value;
+	}
+	if (node.type === "UnaryExpression" && node.operator === "-" && node.argument.type === "NumericLiteral") {
+		return -node.argument.value;
+	}
+	const text = staticString(node);
+	return text === null ? undefined : text;
+};
+
+// `align={align}` where `align` is `{ align = "start" }` in the component's
+// parameters → "start".
+const parameterDefault = (identifier, scope) => {
+	const binding = scope ? scope.getBinding(identifier.name) : null;
+	if (!binding || binding.kind !== "param") {
+		return undefined;
+	}
+	// A destructured parameter's binding path is the whole pattern: find the
+	// `name = default` inside it that declares this identifier.
+	const find = (node) => {
+		if (!node) {
+			return undefined;
+		}
+		if (node.type === "AssignmentPattern") {
+			return node.left === binding.identifier ? literalValue(node.right) : find(node.left);
+		}
+		if (node.type === "ObjectPattern") {
+			return node.properties.reduce((found, property) => (found !== undefined ? found : find(property.type === "ObjectProperty" ? property.value : property.argument)), undefined);
+		}
+		return undefined;
+	};
+	return find(binding.path.node);
+};
+
+const placementOf = (opening, scope) => PLACEMENT_PROPS.reduce((placement, name) => {
+	const attribute = jsxAttribute(opening, name);
+	const value = (() => {
+		if (!attribute || !attribute.value) {
+			return undefined;
+		}
+		if (attribute.value.type === "StringLiteral") {
+			return attribute.value.value;
+		}
+		const expression = attribute.value.type === "JSXExpressionContainer" ? attribute.value.expression : null;
+		if (expression && expression.type === "Identifier") {
+			return parameterDefault(expression, scope);
+		}
+		return literalValue(expression);
+	})();
+	return value === undefined ? placement : { ...placement, [name]: value };
+}, {});
+
 // Base UI parts render another element through `render={<span className="…" />}`
 // (shadcn's ComboboxItem indicator): that element's className is the part's.
 const renderClassName = (opening) => {
@@ -280,6 +342,10 @@ const parseItem = (source) => {
 				});
 			if (inner.some(Boolean)) {
 				read.inner = inner;
+			}
+			const placement = placementOf(path.node, path.scope);
+			if (Object.keys(placement).length) {
+				read.placement = placement;
 			}
 			const previous = context.slots[slot];
 			// The first element with classes wins; later ones (a second render

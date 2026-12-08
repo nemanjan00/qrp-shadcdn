@@ -5,7 +5,7 @@
  * @categories how-it-works, marketing
  */
 import { el } from "@nemanjan00/qrp";
-import { IconTile } from "@nemanjan00/qrp-shadcdn/reui";
+import { IconTile } from "@nemanjan00/qrp-shadcdn/reui/icon-tile";
 import { Download, Puzzle, Rocket } from "lucide";
 import { icons } from "./lib/lucide.js";
 

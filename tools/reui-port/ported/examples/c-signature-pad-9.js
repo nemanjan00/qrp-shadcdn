@@ -1,7 +1,8 @@
 // Ported from ReUI's c-signature-pad-9 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { uid, Field, FieldContent, FieldDescription, FieldLabel, Switch } from "@nemanjan00/qrp-shadcdn";
-import { Badge, SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadControls, SignaturePadGuide, SignaturePadPlaceholder } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadControls, SignaturePadGuide, SignaturePadPlaceholder } from "@nemanjan00/qrp-shadcdn/reui/signature-pad";
 const INPUT_LABEL = {
 	pen: "Stylus, width from pressure",
 	touch: "Finger, width from speed",

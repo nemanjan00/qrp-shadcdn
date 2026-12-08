@@ -1,7 +1,7 @@
 // Ported from ReUI's c-emoji-picker-4 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when, onDispose } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Badge, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Card, CardContent, CardHeader, PopoverTitle, Separator, uid } from "@nemanjan00/qrp-shadcdn";
-import { EmojiPicker, EmojiPickerCategories, EmojiPickerContent, EmojiPickerFooter, EmojiPickerHeader, EmojiPickerList, EmojiPickerPreview, EmojiPickerSearch, EmojiPickerSkinTone, EmojiPickerTrigger, EmojiPickerValue, withEmojiPicker } from "@nemanjan00/qrp-shadcdn/reui";
+import { EmojiPicker, EmojiPickerCategories, EmojiPickerContent, EmojiPickerFooter, EmojiPickerHeader, EmojiPickerList, EmojiPickerPreview, EmojiPickerSearch, EmojiPickerSkinTone, EmojiPickerTrigger, EmojiPickerValue, withEmojiPicker } from "@nemanjan00/qrp-shadcdn/reui/emoji-picker";
 import { FileText, SmilePlus } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const RANDOM_CATEGORIES = new Set(["nature", "food", "travel", "activities", "objects"]);

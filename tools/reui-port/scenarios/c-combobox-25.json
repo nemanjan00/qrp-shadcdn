@@ -1,6 +1,6 @@
 [
 	{ "do": "click", "selector": "[data-slot=combobox-trigger]" },
 	{ "do": "click", "selector": "[role=option] >> nth=2" },
-	{ "do": "click", "selector": "[data-slot=combobox-trigger]" },
+	{ "do": "click", "selector": "[data-slot=combobox-trigger]", "capture": false },
 	{ "do": "click", "selector": "[role=option] >> nth=0" }
 ]

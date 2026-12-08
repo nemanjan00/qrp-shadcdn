@@ -1,7 +1,7 @@
 // Ported from ReUI's c-emoji-picker-3 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, list } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Button, Item, ItemContent, ItemMedia, ItemTitle, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, uid } from "@nemanjan00/qrp-shadcdn";
-import { DEFAULT_EMOJI_PICKER_I18N, EmojiPicker, EmojiPickerCategories, EmojiPickerContent, EmojiPickerFooter, EmojiPickerHeader, EmojiPickerList, EmojiPickerPreview, EmojiPickerSearch, EmojiPickerSkinTone, EmojiPickerTrigger, EmojiPickerValue, findEmoji, getEmojiValue, withEmojiPicker } from "@nemanjan00/qrp-shadcdn/reui";
+import { DEFAULT_EMOJI_PICKER_I18N, EmojiPicker, EmojiPickerCategories, EmojiPickerContent, EmojiPickerFooter, EmojiPickerHeader, EmojiPickerList, EmojiPickerPreview, EmojiPickerSearch, EmojiPickerSkinTone, EmojiPickerTrigger, EmojiPickerValue, findEmoji, getEmojiValue, withEmojiPicker } from "@nemanjan00/qrp-shadcdn/reui/emoji-picker";
 import { SmilePlus } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const INITIAL_REACTIONS = [{
@@ -164,7 +164,8 @@ export default function Pattern() {
 	}, "Dark mode is live for 10% of workspaces. If error rates hold, everyone gets it on Thursday."), TooltipProvider(el("div", {
 		class: "flex flex-wrap items-center gap-1.5 pt-2"
 	}, list(() => s.reactions.map(reaction => reaction.emoji), key => key, pill), EmojiPicker({
-		value: null,
+		// Insert mode: a thunk holds no value, so picks never stick.
+		value: () => null,
 		"aria-label": "Add reaction",
 		onEmojiSelect: ({
 			value,

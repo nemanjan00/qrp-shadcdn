@@ -1,7 +1,7 @@
 // Ported from ReUI's c-tree-6 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, list } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage } from "@nemanjan00/qrp-shadcdn";
-import { Tree, TreeItem, TreeItemLabel, createTree, hotkeysCoreFeature, syncDataLoaderFeature } from "@nemanjan00/qrp-shadcdn/reui";
+import { Tree, TreeItem, TreeItemLabel, createTree, hotkeysCoreFeature, syncDataLoaderFeature } from "@nemanjan00/qrp-shadcdn/reui/tree";
 const items = {
 	company: {
 		name: "Acme Inc.",

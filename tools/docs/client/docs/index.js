@@ -3,7 +3,7 @@
 // height), Preview/Code tabs, copy buttons, install command tabs, filters,
 // the search dialog, the "View code" sheet and the table of contents.
 import { el, state, scoped, effect } from "@nemanjan00/qrp";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@nemanjan00/qrp-shadcdn";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, switchTheme } from "@nemanjan00/qrp-shadcdn";
 import prefs from "../prefs/index.js";
 import code from "../code/index.js";
 import { createSearch } from "../search/index.js";
@@ -52,7 +52,13 @@ window.addEventListener("message", (event) => {
 	iframe.style.height = `${Math.max(min, Number(event.data.height) || 0)}px`;
 });
 
+// Same-origin frames are switched directly too, so they change in the same
+// frame as the page and land inside the theme reveal; the message covers the rest.
 const broadcastTheme = () => $$("iframe").forEach((iframe) => {
+	const frameDoc = iframe.contentDocument;
+	if(frameDoc && frameDoc.documentElement) {
+		frameDoc.documentElement.classList.toggle("dark", prefs.isDark());
+	}
 	if(iframe.contentWindow) {
 		iframe.contentWindow.postMessage({ type: THEME_MESSAGE, dark: prefs.isDark() }, "*");
 	}
@@ -168,10 +174,14 @@ document.addEventListener("change", (event) => {
 });
 
 document.addEventListener("click", (event) => {
-	if(event.target.closest("[data-theme-toggle]")) {
-		prefs.setDark(!prefs.isDark());
-		broadcastTheme();
-		updateOpenLinks();
+	const toggle = event.target.closest("[data-theme-toggle]");
+	if(toggle) {
+		const dark = !prefs.isDark();
+		switchTheme(() => {
+			prefs.setDark(dark);
+			broadcastTheme();
+			updateOpenLinks();
+		}, { origin: toggle });
 	}
 });
 

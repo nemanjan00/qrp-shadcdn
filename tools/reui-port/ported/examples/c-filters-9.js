@@ -1,7 +1,7 @@
 // Ported from ReUI's c-filters-9 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, Input, InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, Textarea, cn, uid } from "@nemanjan00/qrp-shadcdn";
-import { Filters, createFilterQuery, createFilterRule } from "@nemanjan00/qrp-shadcdn/reui";
+import { Filters, createFilterQuery, createFilterRule } from "@nemanjan00/qrp-shadcdn/reui/filters";
 import { Banknote, Globe, KeyRound, Tags } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const asArray = value => Array.isArray(value) ? value : [];

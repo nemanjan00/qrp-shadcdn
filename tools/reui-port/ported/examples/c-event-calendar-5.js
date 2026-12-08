@@ -1,7 +1,7 @@
 // Ported from ReUI's c-event-calendar-5 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Button, Card, CardContent } from "@nemanjan00/qrp-shadcdn";
-import { createEventCalendar, EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui";
+import { createEventCalendar, EventCalendar, EventCalendarContent, EventCalendarNav, EventCalendarToolbar } from "@nemanjan00/qrp-shadcdn/reui/event-calendar";
 import { List, Plus } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 import { addMinutes, setHours, startOfDay } from "date-fns";

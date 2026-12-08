@@ -1,13 +1,13 @@
 /**
  * reui/rating.js — Rating: read-only or clickable stars, partial stars for
- * decimal scores. `rating` (number, thunk, or `[state, "key"]`), `maxRating`,
- * `size: "sm" | "default" | "lg"`, `showValue`, `starClassName` (styles the
- * value), `editable`, `onRatingChange`.
+ * decimal scores. `value` (number, thunk, or `[state, "key"]`),
+ * `defaultValue`, `onValueChange`, `maxRating`, `size: "sm" | "default" |
+ * "lg"`, `showValue`, `starClassName` (styles the value), `editable`.
  * Ported from ReUI (https://reui.io/docs/components/rating, MIT, Keenthemes).
  */
 
 import { el, state, list } from "@nemanjan00/qrp";
-import { parseArgs, pick, variants, cn, read } from "../utils/index.js";
+import { parseArgs, pick, variants, cn, controllable } from "../utils/index.js";
 import { StarIcon } from "../icons/index.js";
 
 export const ratingVariants = variants("flex items-center", {
@@ -51,38 +51,26 @@ export const ratingValueVariants = variants("text-muted-foreground w-5", {
 
 /**
  * @param {object} props
- * @param {number|Function|Array} props.rating score, thunk, or [state, key]; decimals draw partial stars
+ * @param {number|Function|Array} [props.value] score, thunk, or [state, key]; decimals draw partial stars
+ * @param {number} [props.defaultValue] initial score when uncontrolled (default 0)
+ * @param {Function} [props.onValueChange] (value) => void, whole numbers 1..maxRating
  * @param {number} [props.maxRating] number of stars (default 5)
  * @param {("sm"|"default"|"lg")} [props.size]
  * @param {boolean} [props.showValue] show the score as a number
  * @param {string} [props.starClassName] classes for the value span
  * @param {boolean} [props.editable] stars take clicks and preview on hover
- * @param {Function} [props.onRatingChange] (rating) => void, whole numbers 1..maxRating
  */
 export const Rating = (...args) => {
 	const { props } = parseArgs(args);
-	const [own, rest] = pick(props, ["class", "rating", "maxRating", "size", "showValue", "starClassName", "editable", "onRatingChange"]);
+	const [own, rest] = pick(props, ["class", "value", "bind", "defaultValue", "onValueChange", "maxRating", "size", "showValue", "starClassName", "editable"]);
 	const maxRating = own.maxRating === undefined ? 5 : own.maxRating;
 	const hover = state({ rating: null });
-	const rating = () => {
-		const value = own.rating;
-
-		if(Array.isArray(value)) {
-			return value[0][value[1]];
-		}
-
-		return read(value);
-	};
+	const model = controllable(own.bind || own.value, own.defaultValue === undefined ? 0 : own.defaultValue, own.onValueChange);
+	const rating = () => model.get();
 	const display = () => (own.editable && hover.rating !== null ? hover.rating : rating());
 	const choose = (value) => {
-		if(!own.editable) {
-			return;
-		}
-		if(Array.isArray(own.rating)) {
-			own.rating[0][own.rating[1]] = value;
-		}
-		if(own.onRatingChange) {
-			own.onRatingChange(value);
+		if(own.editable) {
+			model.set(value);
 		}
 	};
 	const starClass = ratingStarVariants({ size: own.size });

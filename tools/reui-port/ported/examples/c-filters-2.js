@@ -1,6 +1,6 @@
 // Ported from ReUI's c-filters-2 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { state } from "@nemanjan00/qrp";
-import { Filters, createFilterQuery, createFilterRule } from "@nemanjan00/qrp-shadcdn/reui";
+import { Filters, createFilterQuery, createFilterRule } from "@nemanjan00/qrp-shadcdn/reui/filters";
 import { Hash, Layers, List, MapPin, SquareCheck, Tags, Type, User, Users } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /* -------------------------------------------------------------------------- */

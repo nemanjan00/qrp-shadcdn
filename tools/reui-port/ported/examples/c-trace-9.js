@@ -1,7 +1,7 @@
 // Ported from ReUI's c-trace-9 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { effect, el, onDispose, state, untracked, when } from "@nemanjan00/qrp";
 import { Button, Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from "@nemanjan00/qrp-shadcdn";
-import { CodeBlock } from "@nemanjan00/qrp-shadcdn/reui";
+import { CodeBlock } from "@nemanjan00/qrp-shadcdn/reui/code-block";
 import { CircleCheck, CircleDashed, CircleX, LoaderCircle } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const FAILURE_LOG = `FAIL search-input.test.tsx

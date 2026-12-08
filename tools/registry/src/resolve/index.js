@@ -5,9 +5,11 @@
 import { readFile, readdir, access } from "node:fs/promises";
 import { join, posix } from "node:path";
 import source from "../source/index.js";
+import entriesOf from "../entries/index.js";
 
 const PACKAGE = "@nemanjan00/qrp-shadcdn";
-// The package's JavaScript entries and the files they are.
+// The package's JavaScript entries and the files they are; each ReUI
+// primitive's own entry (`/reui/rating`) is added from package.json.
 const ENTRY_FILES = { [PACKAGE]: "index.js", [`${PACKAGE}/reui`]: "reui/index.js" };
 const QRP = "@nemanjan00/qrp";
 // Templates import their blocks through a Vite alias.
@@ -69,9 +71,11 @@ const peerIndex = (root) => readFile(join(root, "package.json"), "utf8").then((b
 		.then((lists) => lists.flat());
 	// A bundler links every module an entry re-exports before it tree-shakes,
 	// so an app importing anything from an entry needs the optional peers the
-	// entry reaches statically (Vite fails the build on a missing one).
-	const entries = Object.keys(ENTRY_FILES);
-	return Promise.all([exportsOf("components"), exportsOf("reui"), exportsOf("utils")].concat(entries.map((entry) => cachedPeersOf(ENTRY_FILES[entry], true))))
+	// entry reaches statically (Vite fails the build on a missing one): all of
+	// them for the aggregate `/reui`, only its own for `/reui/<name>`.
+	const entryFiles = entriesOf.primitives(root).reduce((all, entry) => Object.assign({}, all, { [entry.specifier]: entry.file }), ENTRY_FILES);
+	const entries = Object.keys(entryFiles);
+	return Promise.all([exportsOf("components"), exportsOf("reui"), exportsOf("utils")].concat(entries.map((entry) => cachedPeersOf(entryFiles[entry], true))))
 		.then((lists) => ({
 			optional,
 			exportFile: new Map(lists.slice(0, 3).flat()),

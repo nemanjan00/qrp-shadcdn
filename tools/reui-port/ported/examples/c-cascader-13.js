@@ -1,7 +1,9 @@
 // Ported from ReUI's c-cascader-13 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, cn } from "@nemanjan00/qrp-shadcdn";
-import { Badge, Cascader, CascaderColumns, CascaderContent, CascaderInput, CascaderNav, CascaderPanel, CascaderStatus, CascaderTrigger, IconTile, useCascaderSelection, withCascader } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { Cascader, CascaderColumns, CascaderContent, CascaderInput, CascaderNav, CascaderPanel, CascaderStatus, CascaderTrigger, useCascaderSelection, withCascader } from "@nemanjan00/qrp-shadcdn/reui/cascader";
+import { IconTile } from "@nemanjan00/qrp-shadcdn/reui/icon-tile";
 import { Book, Code, Compass, FileText, FlaskConical, Headphones, Layers, LayoutTemplate, LifeBuoy, Megaphone, MessageCircle, Mic, Monitor, Palette, Rocket, ShieldCheck, Sparkles, Users, Video, Wrench } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /* -------------------------------------------------------------------------- */

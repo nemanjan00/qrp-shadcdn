@@ -122,8 +122,11 @@ export function part(
 	options?: { own?: string[]; attrs?: Record<string, string>; data?: (own: Record<string, any>) => Record<string, string> }
 ): QsComponent;
 
-/** Value state that is internal, bound to `[state, key]`, or driven by a thunk. */
-export function controllable<T>(source: Controllable<T> | undefined, fallback: T, onChange?: (value: T) => void): {
+/**
+ * Value state that is internal, bound to `[state, key]`, or driven by a thunk.
+ * `shallow` stores the internal value unproxied (replaced, never mutated).
+ */
+export function controllable<T>(source: Controllable<T> | undefined, fallback: T, onChange?: (value: T) => void, options?: { shallow?: boolean }): {
 	get(): T;
 	set(value: T): void;
 };
@@ -151,6 +154,27 @@ export function watchTree(root: Element, sync: () => void): () => void;
 
 /** Resolve after a node's exit animation (or at once without one). */
 export function animateOut(node: Element): Promise<void>;
+
+export interface SwitchThemeOptions {
+	/** Where the circle starts: the toggle element, its click event, or a point. Default: top-right corner. */
+	origin?: Element | Event | { x: number; y: number };
+	/** Reveal length in ms (default 1000). */
+	duration?: number;
+	/** CSS easing (default "ease-in-out"). */
+	easing?: string;
+	/** For a function `theme`: false when the resolved theme stays the same (instant, no reveal). */
+	changed?: boolean;
+	/** Max ms to wait for a closing menu/popover before the old snapshot (default 400; 0 = don't wait). */
+	settle?: number;
+}
+
+/**
+ * Switch the theme with a circular View Transition reveal growing from the toggle.
+ * `theme` is the next theme (toggles `.dark` on <html>) or a function that applies
+ * the change itself inside the transition. Instant without startViewTransition,
+ * under prefers-reduced-motion, or when the theme does not change.
+ */
+export function switchTheme(theme: "light" | "dark" | "system" | (() => void | Promise<unknown>), options?: SwitchThemeOptions): Promise<void>;
 
 // --- icons (lucide, ISC) -----------------------------------------------------
 

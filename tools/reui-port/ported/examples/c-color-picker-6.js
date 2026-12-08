@@ -1,7 +1,8 @@
 // Ported from ReUI's c-color-picker-6 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, InputGroup, InputGroupAddon, InputGroupInput, Label } from "@nemanjan00/qrp-shadcdn";
-import { Badge, ColorPicker, ColorPickerChannelInput, ColorPickerCopy, ColorPickerSlider, getForegroundColor, isColorInSrgb, parseColor } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { ColorPicker, ColorPickerChannelInput, ColorPickerCopy, ColorPickerSlider, getForegroundColor, isColorInSrgb, parseColor } from "@nemanjan00/qrp-shadcdn/reui/color-picker";
 const CHANNELS = [{
 	channel: "lightness",
 	short: "L"

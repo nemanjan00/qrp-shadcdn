@@ -1,7 +1,7 @@
 // Ported from ReUI's c-cascader-21 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, Field, FieldDescription, FieldLabel } from "@nemanjan00/qrp-shadcdn";
-import { Cascader, CascaderBreadcrumb, CascaderContent, CascaderEmpty, CascaderInput, CascaderItems, CascaderList, CascaderNav, CascaderPanel, CascaderStatus, CascaderTrigger, CascaderValue } from "@nemanjan00/qrp-shadcdn/reui";
+import { Cascader, CascaderBreadcrumb, CascaderContent, CascaderEmpty, CascaderInput, CascaderItems, CascaderList, CascaderNav, CascaderPanel, CascaderStatus, CascaderTrigger, CascaderValue } from "@nemanjan00/qrp-shadcdn/reui/cascader";
 // Two "Chargers" rows on purpose: a storefront taxonomy repeats names across
 // departments, and only the trail under each hit tells them apart.
 const catalog = [{

@@ -1,7 +1,8 @@
 // Ported from ReUI's c-sortable-1 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, list, state } from "@nemanjan00/qrp";
 import { toast } from "@nemanjan00/qrp-shadcdn";
-import { Badge, Sortable, SortableItem, SortableItemHandle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { Sortable, SortableItem, SortableItemHandle } from "@nemanjan00/qrp-shadcdn/reui/sortable";
 import { FileText, GripVertical, Image, Music, Video } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const defaultItems = [{

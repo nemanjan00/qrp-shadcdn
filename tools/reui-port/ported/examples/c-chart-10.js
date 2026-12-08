@@ -1,7 +1,7 @@
 // Ported from ReUI's c-chart-10 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Bar, BarChart, Card, CardContent, CardDescription, CardHeader, CardTitle, ChartContainer, ChartTooltip, ChartTooltipContent, XAxis } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { TrendingUp as LucideTrendingUp } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const chartData = [{

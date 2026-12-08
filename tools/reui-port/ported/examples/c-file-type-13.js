@@ -1,7 +1,7 @@
 // Ported from ReUI's c-file-type-13 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 // A factory per icon: each file draws it twice (outline and solid).
 import { el } from "@nemanjan00/qrp";
-import { FileType } from "@nemanjan00/qrp-shadcdn/reui";
+import { FileType } from "@nemanjan00/qrp-shadcdn/reui/file-type";
 import { CloudUpload, EyeOff, Link, Lock, ShieldCheck, Star } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const FILES = [{

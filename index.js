@@ -11,6 +11,7 @@ export * from "@nemanjan00/qrp";
 export { html, ref } from "@nemanjan00/qrp/html";
 
 export * from "./utils/index.js";
+export * from "./utils/theme-transition.js";
 export * from "./icons/index.js";
 
 export * from "./components/alert.js";

@@ -81,9 +81,9 @@ export const useStepItem = (node) => StepItemContext.read(node);
  */
 export const Stepper = (...args) => {
 	const { props, children } = parseArgs(args);
-	const [own, rest] = pick(props, ["class", "value", "defaultValue", "onValueChange", "orientation", "indicators"]);
+	const [own, rest] = pick(props, ["class", "value", "bind", "defaultValue", "onValueChange", "orientation", "indicators"]);
 	const orientation = own.orientation || "horizontal";
-	const value = controllable(own.value, own.defaultValue === undefined ? 1 : own.defaultValue, own.onValueChange);
+	const value = controllable(own.bind || own.value, own.defaultValue === undefined ? 1 : own.defaultValue, own.onValueChange);
 	const items = members();
 
 	const stepper = {

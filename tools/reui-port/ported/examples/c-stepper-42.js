@@ -1,7 +1,7 @@
 // Ported from ReUI's c-stepper-42 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
 import { Button, Separator } from "@nemanjan00/qrp-shadcdn";
-import { Stepper, StepperContent, StepperDescription, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
+import { Stepper, StepperContent, StepperDescription, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui/stepper";
 const steps = [{
 	title: "Resolution Planning",
 	detail: "Hotfix chosen over a rollback, with an owner per service."

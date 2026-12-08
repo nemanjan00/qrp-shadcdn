@@ -141,7 +141,6 @@ const freezeRange = (range) => (range ? Object.freeze({ year: range.year, value:
  * @param {object} [options]
  * @param {Function} [options.value] () => controlled value (or undefined)
  * @param {Function} [options.onValueChange] (value) => void — on mount and on every change
- * @param {Function} [options.onChange] ReUI's name for onValueChange (both are called)
  * @param {string} [options.defaultPeriodType] "day"
  * @param {string} [options.defaultFilterType] "is"
  * @param {string} [options.presetMode] a fixed operator
@@ -345,7 +344,7 @@ export const createDateSelector = (options = {}) => {
 		});
 	});
 
-	// onChange on mount and after every change, like ReUI's effect.
+	// onValueChange on mount and after every change, like ReUI's effect.
 	const last = { key: null };
 
 	effect(() => {
@@ -356,7 +355,9 @@ export const createDateSelector = (options = {}) => {
 			if(key !== last.key) {
 				last.key = key;
 
-				[options.onValueChange, options.onChange].filter(Boolean).forEach((handler) => handler(value));
+				if(options.onValueChange) {
+					options.onValueChange(value);
+				}
 			}
 		});
 	});
@@ -652,7 +653,6 @@ const periodView = (selector, i18n, period) => {
  * @param {object|Function|Array} [props.value] the value: plain, thunk, or `[state, key]`
  * @param {object} [props.defaultValue] the initial value when `value` is not given
  * @param {Function} [props.onValueChange] (value) => void, also called once on mount
- * @param {Function} [props.onChange] ReUI's name for onValueChange (both are called)
  * @param {boolean} [props.allowRange] offer "between" (default true)
  * @param {string[]} [props.periodTypes] periods offered (default all five)
  * @param {string} [props.defaultPeriodType] "day"
@@ -675,24 +675,20 @@ const periodView = (selector, i18n, period) => {
 export const DateSelector = (...args) => {
 	const { props } = parseArgs(args);
 	const [own, rest] = pick(props, [
-		"class", "value", "defaultValue", "onValueChange", "onChange", "allowRange", "periodTypes", "defaultPeriodType", "defaultFilterType", "presetMode",
+		"class", "value", "bind", "defaultValue", "onValueChange", "allowRange", "periodTypes", "defaultPeriodType", "defaultFilterType", "presetMode",
 		"showInput", "showTwoMonths", "label", "yearRange", "baseYear", "minYear", "maxYear", "i18n", "inputHint",
 		"dayDateFormat", "dayDateFormats", "weekStartsOn"
 	]);
 	const allowRange = own.allowRange !== false;
-	// onValueChange is the house name; onChange (ReUI's) still works.
-	const notify = (next) => {
-		[own.onValueChange, own.onChange].filter(Boolean).forEach((handler) => handler(next));
-	};
-	const value = controllable(own.value, own.defaultValue, notify);
+	const value = controllable(own.bind || own.value, own.defaultValue, own.onValueChange);
 	const readValue = value.get;
-	const onChange = value.set;
+	const writeValue = value.set;
 	const i18n = () => Object.assign({}, DEFAULT_DATE_SELECTOR_I18N, read(own.i18n));
 	const dayDateFormat = () => read(own.dayDateFormat) || "MM/dd/yyyy";
 
 	const selector = createDateSelector({
 		value: readValue,
-		onChange,
+		onValueChange: writeValue,
 		defaultPeriodType: own.defaultPeriodType,
 		defaultFilterType: own.defaultFilterType,
 		presetMode: own.presetMode,
@@ -785,7 +781,7 @@ export const DateSelector = (...args) => {
 				const parsed = parseInput(field.text);
 
 				if(parsed) {
-					onChange(parsed);
+					writeValue(parsed);
 				}
 			}
 		}),

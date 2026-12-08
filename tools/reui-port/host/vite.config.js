@@ -12,6 +12,8 @@ export default defineConfig({
 	resolve: {
 		alias: [
 			{ find: /^@nemanjan00\/qrp-shadcdn\/reui$/, replacement: fileURLToPath(new URL("../../../reui/index.js", import.meta.url)) },
+			// A primitive's own entry (`/reui/rating`): reui/<name>.js.
+			{ find: /^@nemanjan00\/qrp-shadcdn\/reui\/([a-z0-9-]+)$/, replacement: `${fileURLToPath(new URL("../../../reui/", import.meta.url))}$1.js` },
 			{ find: /^@nemanjan00\/qrp-shadcdn$/, replacement: fileURLToPath(new URL("../../../index.js", import.meta.url)) }
 		],
 		dedupe: ["@nemanjan00/qrp"]

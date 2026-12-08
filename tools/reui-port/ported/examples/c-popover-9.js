@@ -1,7 +1,7 @@
 // Ported from ReUI's c-popover-9 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, onDispose } from "@nemanjan00/qrp";
 import { Popover, PopoverContent, PopoverTrigger } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { format, formatDistanceToNow } from "date-fns";
 export default function Pattern() {
 	const s = state({

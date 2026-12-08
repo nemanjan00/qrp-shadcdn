@@ -1,6 +1,6 @@
 /** Sortable — drag-to-reorder lists and grids (ReUI, MIT, Keenthemes). */
 
-import type { BaseProps, Controllable, QsComponent } from "../index.js";
+import type { BaseProps, BindTuple, Controllable, QsComponent } from "../index.js";
 import type { Renderable } from "@nemanjan00/qrp";
 
 /** A drag event as dnd-kit reports it. */
@@ -31,8 +31,12 @@ export interface SortableMoveEvent {
 }
 
 export interface SortableProps<T = any> extends BaseProps {
-	/** Items: array, thunk, or `[state, key]` (written on every reorder). */
-	value: Controllable<T[]>;
+	/** Items: a plain array seeds them, a thunk drives them, `[state, key]` binds them (written on every reorder). */
+	value?: Controllable<T[]>;
+	/** Two-way binding, as every value control takes. */
+	bind?: BindTuple;
+	/** Initial items when uncontrolled. */
+	defaultValue?: T[];
 	/** Unique id of an item; matches its SortableItem `value`. */
 	getItemValue: (item: T) => string | number;
 	onValueChange?: (items: T[]) => void;

@@ -1,7 +1,7 @@
 // Ported from ReUI's c-button-group-41 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { state } from "@nemanjan00/qrp";
 import { Button, ButtonGroup, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, cn } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { Brain as LucideBrain, FlaskConical as LucideFlaskConical, Zap as LucideZap } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const models = [{

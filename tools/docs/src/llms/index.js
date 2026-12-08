@@ -7,7 +7,7 @@ const INSTALL_RULE = [
 	"Install rule: every item installs with the shadcn CLI as `@qrp/<name>` (`npx shadcn@latest add @qrp/<name>`) once components.json has",
 	"`\"registries\": {\"@qrp\": \"{origin}/r/{style}/{name}.json\"}`, `\"tsx\": false` and a jsconfig.json with `@/*` paths (see {origin}/docs/registry.md).",
 	"For a pattern or block, `<name>` is the last segment of its URL. Without the shadcn CLI: `npx @nemanjan00/qrp-shadcdn add <name>`.",
-	"To import instead: `npm i @nemanjan00/qrp @nemanjan00/qrp-shadcdn`; components come from `@nemanjan00/qrp-shadcdn`, ReUI primitives from `@nemanjan00/qrp-shadcdn/reui`.",
+	"To import instead: `npm i @nemanjan00/qrp @nemanjan00/qrp-shadcdn`; components come from `@nemanjan00/qrp-shadcdn`, each ReUI primitive from its own entry, `@nemanjan00/qrp-shadcdn/reui/<name>` (the aggregate `/reui` makes a bundler link every optional peer).",
 	"Components are plain functions `Component(props?, ...children)` on qrp (no React, no JSX); reactive values are thunks or `[state, \"key\"]` pairs."
 ].join("\n");
 
@@ -54,7 +54,7 @@ export const index = (model, origin) => {
 		"",
 		`## ReUI Primitives (${reui.length})`,
 		"",
-		"Import from `@nemanjan00/qrp-shadcdn/reui`. Ported from ReUI by Keenthemes (MIT).",
+		"Import each from its own entry, `@nemanjan00/qrp-shadcdn/reui/<name>`. Ported from ReUI by Keenthemes (MIT).",
 		"",
 		...reui.map((component) => line(origin, component.title, component.url, component.description)),
 		"",
@@ -93,7 +93,7 @@ export const full = (model, origin) => [
 	"",
 	`## Components (${model.components.length})`,
 	"",
-	...model.components.map((component) => `${line(origin, component.title, component.url, component.description)} Install: \`@qrp/${component.name}\`. Import from \`${component.reui ? "@nemanjan00/qrp-shadcdn/reui" : "@nemanjan00/qrp-shadcdn"}\`.`),
+	...model.components.map((component) => `${line(origin, component.title, component.url, component.description)} Install: \`@qrp/${component.name}\`. Import from \`${component.entry}\`.`),
 	"",
 	`## Patterns (${model.examples.length})`,
 	"",

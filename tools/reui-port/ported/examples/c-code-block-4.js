@@ -1,7 +1,8 @@
 // Ported from ReUI's c-code-block-4 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, effect, list, onDispose } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage } from "@nemanjan00/qrp-shadcdn";
-import { CodeBlock, CodeBlockCopyButton, Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle, markdownFences } from "@nemanjan00/qrp-shadcdn/reui";
+import { CodeBlock, CodeBlockCopyButton, markdownFences } from "@nemanjan00/qrp-shadcdn/reui/code-block";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@nemanjan00/qrp-shadcdn/reui/frame";
 const reply = `Use the streaming helper, then render it:
 
 \`\`\`tsx

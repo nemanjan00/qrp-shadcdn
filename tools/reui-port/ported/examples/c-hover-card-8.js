@@ -1,7 +1,7 @@
 // Ported from ReUI's c-hover-card-8 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, HoverCard, HoverCardContent, HoverCardTrigger } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { ArrowLeft as LucideArrowLeft, ArrowRight as LucideArrowRight } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const releases = [{

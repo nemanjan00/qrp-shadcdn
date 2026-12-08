@@ -1,7 +1,7 @@
 // Ported from ReUI's c-marker-5 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Marker, MarkerContent, MarkerIcon } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { Pencil, Plus, Trash2 } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const CHANGES = [{

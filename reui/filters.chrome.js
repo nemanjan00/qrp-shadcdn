@@ -776,7 +776,7 @@ const inputGroup = (...children) => ButtonGroup({ class: "w-full" }, ...children
 export const FilterTextEditor = (props) => {
 	const field = props.field;
 
-	return editorPanel(cn("w-72 max-w-[calc(100vw-2rem)] min-w-0", field.className), inputGroup(
+	return editorPanel(cn("w-72 max-w-[calc(100vw-2rem)] min-w-0", field.class), inputGroup(
 		Input(Object.assign({}, props.autoFocusProps, {
 			value: props.value === undefined || props.value === null ? "" : String(props.value),
 			placeholder: field.placeholder === undefined ? props.labels.valuePlaceholder : field.placeholder,
@@ -792,7 +792,7 @@ export const FilterTextEditor = (props) => {
 export const FilterNumberEditor = (props) => {
 	const field = props.field;
 
-	return editorPanel(cn("w-56 min-w-0", field.className), inputGroup(
+	return editorPanel(cn("w-56 min-w-0", field.class), inputGroup(
 		Input(Object.assign({}, props.autoFocusProps, {
 			type: "number",
 			value: props.value === undefined || props.value === null ? "" : String(props.value),
@@ -904,7 +904,7 @@ const optionEditor = (multiple) => (props) => {
 
 	menu.input.setAttribute("data-autofocus", "");
 
-	return editorPanel(cn("w-48 min-w-0 gap-0 p-0", field.className), menu.panel, menu.hidden);
+	return editorPanel(cn("w-48 min-w-0 gap-0 p-0", field.class), menu.panel, menu.hidden);
 };
 
 /** One option. */
@@ -946,7 +946,7 @@ export const FilterBooleanEditor = (props) => {
 
 	menu.input.setAttribute("data-autofocus", "");
 
-	return editorPanel(cn("w-40 min-w-0 gap-0 p-0", field.className), menu.panel, menu.hidden);
+	return editorPanel(cn("w-40 min-w-0 gap-0 p-0", field.class), menu.panel, menu.hidden);
 };
 
 export const DEFAULT_FILTER_EDITORS = {

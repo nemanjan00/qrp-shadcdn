@@ -6,7 +6,7 @@
  */
 import { el, state } from "@nemanjan00/qrp";
 import { Label, Slider } from "@nemanjan00/qrp-shadcdn";
-import { DataGrid, DataGridColumnFilter, DataGridContainer, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridColumnFilter, DataGridContainer, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 
 const CATEGORIES = ["Hardware", "Software", "Services"];
 const REGIONS = ["EMEA", "Americas", "APAC"];

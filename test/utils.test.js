@@ -91,6 +91,21 @@ test("controllable: internal, bound tuple, and driven thunk", () => {
 	assert.deepEqual(changes, [true, false]);
 });
 
+test("controllable: shallow keeps values unproxied, and a two-entry value is not a binding", () => {
+	const events = [{ id: "a", start: new Date(0) }];
+	const shallow = controllable(undefined, events, null, { shallow: true });
+
+	assert.ok(shallow.get() === events, "the very array comes back");
+	const next = events.concat([{ id: "b", start: new Date(1) }]);
+
+	shallow.set(next);
+	assert.ok(shallow.get() === next);
+
+	const pair = controllable(["bold", "italic"], []);
+
+	assert.deepEqual(pair.get(), ["bold", "italic"], "a plain value that happens to be [string, string]");
+});
+
 test("cn resolves Tailwind conflicts last-wins, per variant prefix", () => {
 	assert.equal(cn("h-9 w-full px-4", "h-8 w-[200px]"), "px-4 h-8 w-[200px]");
 	assert.equal(cn("bg-primary hover:bg-primary/90", "bg-red-500"), "hover:bg-primary/90 bg-red-500");

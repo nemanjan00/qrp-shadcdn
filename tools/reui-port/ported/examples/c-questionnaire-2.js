@@ -1,7 +1,7 @@
 // Ported from ReUI's c-questionnaire-2 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { batch, el, state, when } from "@nemanjan00/qrp";
 import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Questionnaire, QuestionnaireActions, QuestionnaireChoice, QuestionnaireChoiceDescription, QuestionnaireChoices, QuestionnaireError, QuestionnaireItem, QuestionnaireNext, QuestionnairePrevious, QuestionnaireProgress, QuestionnaireSubmit, QuestionnaireTitle } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 const WORKFLOWS = [{
 	value: "digest",
 	label: "Daily digest",

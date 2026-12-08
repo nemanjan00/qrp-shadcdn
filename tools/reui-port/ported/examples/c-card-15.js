@@ -1,7 +1,7 @@
 // Ported from ReUI's c-card-15 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Button, Card, CardContent, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Separator } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { ArrowDown as LucideArrowDown, ArrowUp as LucideArrowUp, MoreHorizontal as LucideMoreHorizontal, Pin as LucidePin, Settings as LucideSettings, Share2 as LucideShare2, Trash as LucideTrash, TriangleAlert as LucideTriangleAlert } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {

@@ -1,7 +1,7 @@
 /** Autocomplete — a text input with filtered suggestions (ReUI, MIT, Keenthemes; Base UI's Autocomplete). */
 
 import type { Renderable } from "@nemanjan00/qrp";
-import type { BaseProps, ClassValue, Controllable, MaybeThunk, QsComponent } from "../index.js";
+import type { BaseProps, BindTuple, ClassValue, Controllable, MaybeThunk, QsComponent } from "../index.js";
 
 export type AutocompleteSize = "sm" | "default" | "lg";
 
@@ -10,6 +10,8 @@ export interface AutocompleteProps {
 	items?: MaybeThunk<any[]>;
 	/** The input text: value, thunk, or `[state, key]`. */
 	value?: Controllable<string>;
+	/** Two-way binding, as every value control takes (same as a `[state, "key"]` value). */
+	bind?: BindTuple;
 	defaultValue?: string;
 	/** Called on typing and on picking a suggestion. */
 	onValueChange?: (value: string) => void;

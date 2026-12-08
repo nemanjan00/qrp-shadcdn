@@ -71,42 +71,6 @@ export const arrayMove = (array, from, to) => {
 	return next;
 };
 
-/** A `[state, "key"]` binding, told apart from a two-entry array of items. */
-export const isBinding = (source) => Array.isArray(source) && source.length === 2 &&
-	typeof source[0] === "object" && source[0] !== null && !Array.isArray(source[0]) && typeof source[1] === "string";
-
-/**
- * Read/write access to a value given as a plain value, thunk, or `[state, key]`.
- *
- * @param {*} source
- * @param {Function} [onChange] (value) => void
- * @returns {{ get: Function, set: Function }}
- */
-export const valueSource = (source, onChange) => {
-	const local = state({ value: isBinding(source) || typeof source === "function" ? null : source });
-
-	return {
-		get: () => {
-			if(isBinding(source)) {
-				return source[0][source[1]];
-			}
-
-			return typeof source === "function" ? source() : local.value;
-		},
-		set: (value) => {
-			if(isBinding(source)) {
-				source[0][source[1]] = value;
-			} else if(typeof source !== "function") {
-				local.value = value;
-			}
-
-			if(onChange) {
-				onChange(value);
-			}
-		}
-	};
-};
-
 /**
  * Run `fn` (a value change that may move nodes) and give focus back to the
  * element that had it if the move blurred it, as React does after a commit

@@ -42,6 +42,9 @@ const compactSlot = (slot) => {
 	if (slot.inner) {
 		out.inner = slot.inner;
 	}
+	if (slot.placement && Object.keys(slot.placement).length) {
+		out.placement = slot.placement;
+	}
 	return out;
 };
 

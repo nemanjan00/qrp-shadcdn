@@ -1,7 +1,7 @@
 /** Cascader — pick a value out of a tree: drill, columns or tree mode (ReUI, MIT, Keenthemes). */
 
 import type { QrpRenderable, Renderable } from "@nemanjan00/qrp";
-import type { BaseProps, ClassValue, Controllable, MaybeThunk } from "../index.js";
+import type { BaseProps, BindTuple, ClassValue, Controllable, MaybeThunk } from "../index.js";
 
 /** One row of the tree. `data` carries anything the consumer wants back. */
 export interface CascaderNode<T = any> {
@@ -77,6 +77,8 @@ export interface CascaderProps extends BaseProps {
 	onLoadError?: (error: unknown, node: CascaderNode | null) => void;
 	/** A string, or a string[] with `multiple`. */
 	value?: Controllable<string | string[]>;
+	/** Two-way binding, as every value control takes (same as a `[state, "key"]` value). */
+	bind?: BindTuple;
 	defaultValue?: string | string[];
 	onValueChange?: (value: any, details: CascaderValueChangeDetails) => void;
 	multiple?: boolean;

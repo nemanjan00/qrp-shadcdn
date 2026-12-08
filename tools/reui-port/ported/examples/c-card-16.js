@@ -1,7 +1,7 @@
 // Ported from ReUI's c-card-16 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage, Button, Card, CardContent, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { Check as LucideCheck, MoreVertical as LucideMoreVertical } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {

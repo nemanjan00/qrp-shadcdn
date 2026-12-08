@@ -6,7 +6,7 @@
  */
 import { el, state } from "@nemanjan00/qrp";
 import { Button } from "@nemanjan00/qrp-shadcdn";
-import { DataGrid, DataGridContainer, DataGridScrollArea, DataGridTableDnd, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridContainer, DataGridScrollArea, DataGridTableDnd, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 
 const ROWS = [
 	{ id: "o1", order: "#5821", customer: "Hana P.", city: "Osaka", items: 3, total: "$142" },

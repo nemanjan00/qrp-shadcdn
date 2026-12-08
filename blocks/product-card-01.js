@@ -6,7 +6,7 @@
  */
 import { el, state } from "@nemanjan00/qrp";
 import { Badge, Button, Card, CardContent, CardFooter } from "@nemanjan00/qrp-shadcdn";
-import { Rating } from "@nemanjan00/qrp-shadcdn/reui";
+import { Rating } from "@nemanjan00/qrp-shadcdn/reui/rating";
 import { ShoppingBag, Check, Heart } from "lucide";
 import { icons } from "./lib/lucide.js";
 
@@ -28,7 +28,7 @@ export default function ProductCard01() {
 					s.liked = !s.liked;
 				} }, I.Heart({ class: () => (s.liked ? "fill-current" : "") }))),
 			CardContent({ class: "flex flex-col gap-2" },
-				el("div", { class: "flex items-center gap-2 text-sm text-muted-foreground" }, Rating({ rating: 4.5, size: "sm" }), "(212)"),
+				el("div", { class: "flex items-center gap-2 text-sm text-muted-foreground" }, Rating({ value: 4.5, size: "sm" }), "(212)"),
 				el("h3", { class: "font-semibold" }, "Field Tote, 18 L"),
 				el("p", { class: "text-sm text-muted-foreground" }, () => `Colour: ${current().label}`),
 				el("div", { class: "flex gap-2", role: "radiogroup", "aria-label": "Colour" }, COLORS.map((color) => el("button", {

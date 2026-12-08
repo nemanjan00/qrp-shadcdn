@@ -234,3 +234,30 @@
 	--color-invert: var(--invert);
 	--color-invert-foreground: var(--invert-foreground);
 }
+
+/*
+ * Theme switch reveal (switchTheme, utils/theme-transition.js): the new theme
+ * grows as a circle from the toggle. Scoped to html[data-qs-theme-transition],
+ * which switchTheme sets (with the centre/radius vars) only for the length of
+ * a theme switch, so an app's other view transitions keep their own motion.
+ */
+@keyframes qs-theme-reveal {
+	from { clip-path: circle(0 at var(--qs-theme-x, 100%) var(--qs-theme-y, 0)); }
+	to { clip-path: circle(var(--qs-theme-r, 150vmax) at var(--qs-theme-x, 100%) var(--qs-theme-y, 0)); }
+}
+
+html[data-qs-theme-transition]::view-transition-old(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+html[data-qs-theme-transition]::view-transition-new(root) {
+	animation: qs-theme-reveal var(--qs-theme-duration, 1s) var(--qs-theme-easing, ease-in-out) both;
+	mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html[data-qs-theme-transition]::view-transition-new(root) {
+		animation: none;
+	}
+}

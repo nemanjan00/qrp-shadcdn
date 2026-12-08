@@ -10,11 +10,11 @@ Surfaces, text and borders use the theme tokens (`background`, `foreground`, `ca
 
 - Meaning (a state, emphasis, a surface, text) takes semantic tokens, through the Badge or Alert variant that already carries them.
 - Identity (a chart series, a tag color, a team, an avatar) may use raw palette. Always pair it for dark: `text-violet-600 dark:text-violet-400`.
-- **Incorrect:** `el("span", { class: "text-green-600" }, "Active")` (raw palette for a state). **Correct:** `Badge({ variant: "success-light" }, "Active")` with ReUI's `Badge` from `@nemanjan00/qrp-shadcdn/reui`.
+- **Incorrect:** `el("span", { class: "text-green-600" }, "Active")` (raw palette for a state). **Correct:** `Badge({ variant: "success-light" }, "Active")` with ReUI's `Badge` from `@nemanjan00/qrp-shadcdn/reui/badge`.
 
 ## State recipes
 
-- State badge: ReUI's `Badge` (from `/reui`) with `variant: "success-light"`, also `info-light`, `warning-light`, `destructive-light`, and `primary-light` for brand or pending. Neutral badge: `variant: "outline"`. The main entry's shadcn `Badge` has only `default`, `secondary`, `destructive`, `outline`, `ghost`, `link`.
+- State badge: ReUI's `Badge` (from `/reui/badge`) with `variant: "success-light"`, also `info-light`, `warning-light`, `destructive-light`, and `primary-light` for brand or pending. Neutral badge: `variant: "outline"`. The main entry's shadcn `Badge` has only `default`, `secondary`, `destructive`, `outline`, `ghost`, `link`.
 - Inline status text: `text-success-foreground dark:text-success`.
 - Tinted surface: `border-success/15 bg-success/10 text-success-foreground dark:border-success/25 dark:bg-success/15 dark:text-success`.
 - A message block: ReUI's `Alert({ variant: "success" })`, also `info`, `warning`, `destructive`, `invert`.

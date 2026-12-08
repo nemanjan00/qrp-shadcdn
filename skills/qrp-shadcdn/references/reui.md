@@ -1,6 +1,6 @@
 # ReUI primitives on qrp
 
-`@nemanjan00/qrp-shadcdn/reui` ports ReUI's components (https://reui.io, MIT, Keenthemes): `Alert`, `Autocomplete`, `Badge`, `Cascader`, `CodeBlock`, `ColorPicker`, `DataGrid` (+ `DataGridCellSelection`), `DateSelector`, `EmojiPicker`, `EventCalendar`, `FileType`, `Filters`, `Frame`, `Gantt`, `IconStack`, `IconTile`, `Kanban`, `NumberField`, `PhoneInput`, `Rating`, `Scrollspy`, `SignaturePad`, `Sortable`, `Stepper`, `TimePicker`, `Timeline`, `Tree`. ReUI's 1265 free `c-*` examples are ported too and install as `@qrp/c-<family>-<n>`.
+`@nemanjan00/qrp-shadcdn/reui/<name>` (one entry per primitive: `/reui/data-grid`, `/reui/rating`, `/reui/code-block`…) ports ReUI's components (https://reui.io, MIT, Keenthemes): `Alert`, `Autocomplete`, `Badge`, `Cascader`, `CodeBlock`, `ColorPicker`, `DataGrid` (+ `DataGridCellSelection`), `DateSelector`, `EmojiPicker`, `EventCalendar`, `FileType`, `Filters`, `Frame`, `Gantt`, `IconStack`, `IconTile`, `Kanban`, `NumberField`, `PhoneInput`, `Rating`, `Scrollspy`, `SignaturePad`, `Sortable`, `Stepper`, `TimePicker`, `Timeline`, `Tree`. ReUI's 1265 free `c-*` examples are ported too and install as `@qrp/c-<family>-<n>`.
 
 **Rule one: never guess a primitive's API.** Call `get_component(name)`, then `get_examples(name)` and read one example's source with `get_example`. The contracts below are first-try orientation; the API is the reference. React-only shapes in ReUI's docs translate as: JSX children → call arguments, `render={<X />}` → `as` (or the documented `render: X(…)`), `useState` → `state()`, React context → children passed as **thunks** where the API says so.
 
@@ -10,7 +10,7 @@ TanStack Table v9 (`@tanstack/table-core`, an optional peer) with qrp state. It 
 
 ```js
 import { el, state } from "@nemanjan00/qrp";
-import { DataGrid, DataGridColumnHeader, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridColumnHeader, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 
 const s = state({ pagination: { pageIndex: 0, pageSize: 10 }, sorting: [] });
 const columns = [
@@ -63,12 +63,13 @@ Kanban({ value: [s, "columns"], getItemValue: (task) => task.id },
 - `DateSelector({ value: [s, "due"], label: "Due date" })` (needs `date-fns`); `TimePicker({ value: [s, "time"], minuteStep: 15 })` with `"HH:mm"` strings, never a Date.
 - `EventCalendar({ calendar: createEventCalendar({ defaultEvents, defaultView: "month" }), class: "h-[640px]" }, EventCalendarNav(), EventCalendarContent())`: give the root a height.
 - `Gantt({ defaultEvents, resources, defaultScale: "month" }, GanttNav(), GanttView())`: give the root a height.
+- Imperative control is `setApi: (api) => …` (Gantt, EventCalendar, SignaturePad, DataGridCellSelection: `api.goTo(date)`, `api.clear()`, `api.focusCell(…)`), never ReUI's `apiRef` `{ current }` box. Values are always `value` / `defaultValue` / `onValueChange` (Rating's too, PhoneInput's too: no `onChange`); classes are `class`, also in config objects (`offDays: { class }`).
 - `Tree({ tree: createTree({ … }), indent: 20 }, list(() => tree.getItems(), (item) => item.getId(), (item) => TreeItem({ item }, TreeItemLabel())))`.
 - `NumberField({ defaultValue: 5, min: 0, max: 100 }, NumberFieldGroup(NumberFieldDecrement(), NumberFieldInput(), NumberFieldIncrement()))`.
 - `PhoneInput({ defaultCountry: "NL", value: [s, "phone"] })` (needs `libphonenumber-js`); the value is E.164.
-- `ColorPicker({ value: [s, "color"], alpha: true })`; `Rating({ rating: [s, "stars"], editable: true })`; `SignaturePad({ onValueChange }, SignaturePadArea(…))`.
+- `ColorPicker({ value: [s, "color"], alpha: true })`; `Rating({ value: [s, "stars"], editable: true })`; `SignaturePad({ onValueChange }, SignaturePadArea(…))`.
 - `Frame({ spacing: "default" }, FramePanel(FrameHeader(FrameTitle("Orders")), …))`: the operational panel; `Card` for marketing and bounded sections.
-- `Badge({ variant: "success-light" }, "Paid")`, `Alert({ variant: "warning" }, AlertTitle(…), AlertDescription(…))`: the ReUI ones, from `/reui`.
+- `Badge({ variant: "success-light" }, "Paid")`, `Alert({ variant: "warning" }, AlertTitle(…), AlertDescription(…))`: the ReUI ones, from `/reui/badge` and `/reui/alert`.
 - `CodeBlock({ code, language: "ts", showLineNumbers: true })` (needs `shiki`, loaded lazily).
 
 ## Examples are the fastest correct path

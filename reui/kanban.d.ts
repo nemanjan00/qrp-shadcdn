@@ -1,6 +1,6 @@
 /** Kanban — a board of sortable columns whose items move between them (ReUI, MIT, Keenthemes). */
 
-import type { BaseProps, Controllable, QsComponent } from "../index.js";
+import type { BaseProps, BindTuple, Controllable, QsComponent } from "../index.js";
 import type { Renderable } from "@nemanjan00/qrp";
 import type { DndAccessibility, DndEvent } from "./sortable.js";
 
@@ -18,8 +18,12 @@ export interface KanbanCommitMeta<T> extends KanbanMoveEvent {
 }
 
 export interface KanbanProps<T = any> extends BaseProps {
-	/** `{ [column]: items[] }`: object, thunk, or `[state, key]`. */
-	value: Controllable<Record<string, T[]>>;
+	/** `{ [column]: items[] }`: a plain object seeds it, a thunk drives it, `[state, key]` binds it. */
+	value?: Controllable<Record<string, T[]>>;
+	/** Two-way binding, as every value control takes. */
+	bind?: BindTuple;
+	/** Initial columns when uncontrolled. */
+	defaultValue?: Record<string, T[]>;
 	/** Unique id of an item; matches its KanbanItem `value`. */
 	getItemValue: (item: T) => string | number;
 	/** Every live-preview move while dragging. */

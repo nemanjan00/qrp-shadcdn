@@ -1,6 +1,6 @@
 // Ported from ReUI's c-autocomplete-7 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
-import { Autocomplete, AutocompleteContent, AutocompleteEmpty, AutocompleteInput, AutocompleteItem, AutocompleteList } from "@nemanjan00/qrp-shadcdn/reui";
+import { Autocomplete, AutocompleteContent, AutocompleteEmpty, AutocompleteInput, AutocompleteItem, AutocompleteList } from "@nemanjan00/qrp-shadcdn/reui/autocomplete";
 export default function Pattern() {
 	const s = state({
 		value: ""

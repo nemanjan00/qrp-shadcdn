@@ -6,7 +6,7 @@
  */
 import { el, state } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, Badge, Button, Card, CardContent, CardHeader, CardTitle, Checkbox, Label } from "@nemanjan00/qrp-shadcdn";
-import { Stepper, StepperIndicator, StepperItem, StepperNav, StepperSeparator, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
+import { Stepper, StepperIndicator, StepperItem, StepperNav, StepperSeparator, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui/stepper";
 
 const STAGES = ["Qualified", "Demo", "Proposal", "Negotiation", "Won"];
 const TASKS = [["t1", "Send security questionnaire"], ["t2", "Schedule pricing call"], ["t3", "Draft order form"]];

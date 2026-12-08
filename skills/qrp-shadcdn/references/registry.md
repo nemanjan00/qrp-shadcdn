@@ -74,6 +74,6 @@ shadcn's own MCP server (`npx shadcn@latest mcp`) also browses and installs `@qr
 
 ## Limits
 
-- Examples import `@nemanjan00/qrp-shadcdn/reui` and `styles/<look>.js`, which need a qrp-shadcdn release newer than 0.4.2.
-- Anything importing `/reui` lists all of that entry's optional peers as dependencies (bundlers link the whole entry).
+- Examples import the per-primitive entries (`@nemanjan00/qrp-shadcdn/reui/<name>`) and `styles/<look>.js`, which need a qrp-shadcdn release newer than 0.4.2.
+- An item lists only the optional peers its primitives use as dependencies (a Rating example: none; a Data Grid one: `@tanstack/*`).
 - An ejected component is a separate copy: examples and blocks keep importing the package's `Button`, not your `components/ui/button.js`.

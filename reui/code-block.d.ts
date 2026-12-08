@@ -177,7 +177,6 @@ export interface CodeBlockProps extends BaseProps {
 export interface CodeBlockContentProps {
 	/** Classes for the viewport. */
 	class?: ClassValue;
-	className?: ClassValue;
 }
 
 export type CodeBlockButtonVariant = "default" | "outline" | "secondary" | "ghost" | "destructive" | "link";

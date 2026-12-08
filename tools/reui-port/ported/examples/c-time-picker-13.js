@@ -1,7 +1,7 @@
 // Ported from ReUI's c-time-picker-13 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, Calendar, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@nemanjan00/qrp-shadcdn";
-import { TimePicker, TimePickerColumns, TimePickerPanel } from "@nemanjan00/qrp-shadcdn/reui";
+import { TimePicker, TimePickerColumns, TimePickerPanel } from "@nemanjan00/qrp-shadcdn/reui/time-picker";
 /* Plain arrays rather than Intl or toLocale*, so the server and the browser
    always print the same summary. */
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

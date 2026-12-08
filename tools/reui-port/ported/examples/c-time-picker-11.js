@@ -1,7 +1,7 @@
 // Ported from ReUI's c-time-picker-11 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Card, Tabs, TabsContent, TabsList, TabsTrigger } from "@nemanjan00/qrp-shadcdn";
-import { TimePicker, TimePickerPanel } from "@nemanjan00/qrp-shadcdn/reui";
+import { TimePicker, TimePickerPanel } from "@nemanjan00/qrp-shadcdn/reui/time-picker";
 const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 
 /* Module scope keeps each `i18n` object stable, so the picker merges it

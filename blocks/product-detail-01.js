@@ -6,7 +6,7 @@
  */
 import { el, state } from "@nemanjan00/qrp";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, Label, ToggleGroup, ToggleGroupItem } from "@nemanjan00/qrp-shadcdn";
-import { Rating } from "@nemanjan00/qrp-shadcdn/reui";
+import { Rating } from "@nemanjan00/qrp-shadcdn/reui/rating";
 import { ShoppingBag, Truck } from "lucide";
 import { icons } from "./lib/lucide.js";
 
@@ -36,7 +36,7 @@ export default function ProductDetail01() {
 		el("div", { class: "flex flex-col gap-6" },
 			el("div", { class: "flex flex-col gap-2" },
 				el("h1", { class: "text-3xl font-semibold tracking-tight" }, "Packable rain shell"),
-				el("div", { class: "flex items-center gap-2 text-sm text-muted-foreground" }, Rating({ rating: 4.7, size: "sm" }), "4.7 · 1,204 reviews"),
+				el("div", { class: "flex items-center gap-2 text-sm text-muted-foreground" }, Rating({ value: 4.7, size: "sm" }), "4.7 · 1,204 reviews"),
 				el("p", { class: "text-2xl font-semibold" }, "$165")),
 			el("p", { class: "text-muted-foreground" }, "Three-layer waterproof fabric that packs into its own pocket. Taped seams, pit zips, and a hood that moves with you."),
 			el("div", { class: "flex flex-col gap-3" },

@@ -1,7 +1,7 @@
 // Ported from ReUI's c-file-type-8 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, list, state, when } from "@nemanjan00/qrp";
 import { Button, Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemTitle, Progress } from "@nemanjan00/qrp-shadcdn";
-import { FileType, getFileType } from "@nemanjan00/qrp-shadcdn/reui";
+import { FileType, getFileType } from "@nemanjan00/qrp-shadcdn/reui/file-type";
 import { RotateCw, X } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /**

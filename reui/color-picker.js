@@ -1177,7 +1177,7 @@ const escapeRevert = (input, editing, revert) => {
 /*                                    Root                                    */
 /* -------------------------------------------------------------------------- */
 
-const ROOT_KEYS = ["class", "value", "defaultValue", "onValueChange", "onValueCommit", "format", "alpha", "swatches", "open", "defaultOpen", "onOpenChange", "disabled", "readOnly", "invalid", "name", "form", "required", "inputRef", "id", "aria-label", "aria-labelledby", "aria-describedby", "i18n", "placeholder"];
+const ROOT_KEYS = ["class", "value", "bind", "defaultValue", "onValueChange", "onValueCommit", "format", "alpha", "swatches", "open", "defaultOpen", "onOpenChange", "disabled", "readOnly", "invalid", "name", "form", "required", "inputRef", "id", "aria-label", "aria-labelledby", "aria-describedby", "i18n", "placeholder"];
 
 const FIELD_CLASS = "pointer-events-none absolute size-px max-w-px opacity-0";
 
@@ -1217,7 +1217,7 @@ export const ColorPicker = (...args) => {
 	const alpha = Boolean(own.alpha);
 	const i18n = mergeColorPickerI18n(own.i18n);
 	const initialValue = own.defaultValue === undefined ? null : own.defaultValue;
-	const value = controllable(own.value === undefined ? initialValue : own.value, null, own.onValueChange);
+	const value = controllable(own.bind || own.value, initialValue, own.onValueChange);
 	const open = controllable(own.open, Boolean(own.defaultOpen), own.onOpenChange);
 	const raw = () => value.get() || null;
 	const st = state({
@@ -2642,7 +2642,7 @@ const formatMenu = (link, formats, shown, setFormat) => DropdownMenu(
 /**
  * A format menu and the value's channels as joined fields: one hex field,
  * or three channels, plus opacity when the picker takes alpha. `format`
- * (controlled), `defaultFormat`, `onFormatChange`, `formats` (one hides the
+ * (plain value, thunk or `[state, "key"]`), `defaultFormat`, `onFormatChange`, `formats` (one hides the
  * menu). The shown format never changes what `onValueChange` emits.
  */
 export const ColorPickerFields = (...args) => {
@@ -2651,31 +2651,20 @@ export const ColorPickerFields = (...args) => {
 	const formats = own.formats || COLOR_PICKER_FORMATS;
 	const menu = formats.length > 1;
 	const link = pickerLink();
-	const local = state({ format: null });
+	// Unset, the shown format follows `defaultFormat`, then the picker's own.
+	const formatModel = controllable(own.format, own.defaultFormat || null, own.onFormatChange);
 	const shown = () => {
-		const controlled = read(own.format);
+		const chosen = formatModel.get();
 
-		if(controlled) {
-			return controlled;
-		}
-
-		if(local.format) {
-			return local.format;
+		if(chosen) {
+			return chosen;
 		}
 
 		const ctx = link.ctx();
 
-		return own.defaultFormat || (ctx ? ctx.format : "hex");
+		return ctx ? ctx.format : "hex";
 	};
-	const setFormat = (next) => {
-		if(own.format === undefined) {
-			local.format = next;
-		}
-
-		if(own.onFormatChange) {
-			own.onFormatChange(next);
-		}
-	};
+	const setFormat = (next) => formatModel.set(next);
 
 	/* The fields report the format they show, so a copy takes what is seen. */
 	effect(() => {

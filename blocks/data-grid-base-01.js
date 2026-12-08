@@ -6,7 +6,7 @@
  */
 import { el, state } from "@nemanjan00/qrp";
 import { Badge } from "@nemanjan00/qrp-shadcdn";
-import { DataGrid, DataGridColumnHeader, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridColumnHeader, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 
 const CUSTOMERS = ["Brightwave", "Kestrel Labs", "Morrow & Pike", "Northline", "Quill Studio", "Halcyon", "Ferro Works"];
 const STATUSES = ["paid", "open", "overdue"];

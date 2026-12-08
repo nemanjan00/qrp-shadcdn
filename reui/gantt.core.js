@@ -11,14 +11,14 @@
  * interactions; each controlled through a value/thunk + `on*Change`, or
  * uncontrolled through `default*`) and hands it to its parts through a qrp
  * context. Every other option is a value or a thunk; callbacks (`on*`,
- * `can*`, `render*`, `get*`) are plain functions. `apiRef` (an object with
- * `current`, or a function) receives the imperative api.
+ * `can*`, `render*`, `get*`) are plain functions. `setApi(api)` (as
+ * Carousel's) receives the imperative api.
  * Ported from ReUI (https://reui.io/docs/components/gantt, MIT, Keenthemes).
  */
 
-import { el, state, derive, effect, untracked, when, renderable } from "@nemanjan00/qrp";
+import { el, state, derive, effect, untracked, when, renderable, raw } from "@nemanjan00/qrp";
 import { createContext } from "@nemanjan00/qrp/context";
-import { read } from "../utils/index.js";
+import { read, controllable } from "../utils/index.js";
 import { Tooltip, TooltipTrigger, TooltipContent } from "../components/tooltip.js";
 import { mergeGanttI18n } from "./gantt.i18n.js";
 import { buildEventIndex, defaultEventOrder, eventsOverlap, findResource, getGanttDateRange, getRangeKey, stepGanttDate, toZoned } from "./gantt.lib.js";
@@ -74,7 +74,7 @@ export const OPTION_KEYS = ["events", "defaultEvents", "scale", "defaultScale", 
 export const VIEW_CONFIG_KEYS = ["nowIndicator", "interval", "scrollbars", "displayScheduleHint", "initialCenter", "displayCreateTaskHint",
 	"dragCreate", "zoomControl", "wheelZoom", "navButtonVariant", "navButtonSize", "offDays", "columns", "columnsMenu", "treePanel",
 	"metrics", "timelineLines", "barLabel", "offscreenIndicators", "infiniteScroll", "zoomRange", "stickyNav", "rowCheckboxes",
-	"selectedRows", "onSelectedRowsChange", "collapsedGroups", "defaultCollapsedGroups", "onCollapsedGroupsChange", "zoom",
+	"selectedRows", "defaultSelectedRows", "onSelectedRowsChange", "collapsedGroups", "defaultCollapsedGroups", "onCollapsedGroupsChange", "zoom",
 	"defaultZoom", "onZoomChange", "parentScheduling", "summaryBars", "baselineBars", "dependencyLines", "scheduleMode", "rowAlign",
 	"classNames", "renderEvent", "renderEventMenu", "renderResourceLabel", "renderResourceMenu", "renderNoResources",
 	"renderDragPreview", "renderResizeIndicator", "renderScheduleHint", "renderSummary", "renderBaseline", "renderRowBaseline",
@@ -85,25 +85,37 @@ const isBinding = (value) => Array.isArray(value) && value.length === 2 && typeo
 	value[0] !== null && typeof value[0] === "object";
 
 /**
- * Reads a controlled option the way `controllable()` accepts it: a plain
- * value, a thunk, or a `[state, "key"]` binding.
+ * Reads an option the way `controllable()` accepts it: a plain value, a
+ * thunk, or a `[state, "key"]` binding.
  *
  * @param {*} source
  * @returns {*}
  */
-export const readSource = (source) => (isBinding(source) ? source[0][source[1]] : read(source));
+export const readSource = (source) => (isBinding(source) ? raw(source[0][source[1]]) : read(source));
 
 /**
- * Writes `next` back through a `[state, "key"]` binding; values and thunks
- * are left to their owner's `on*Change`.
+ * One controlled field of an option bag through controllable(): `bag[key]`
+ * (plain value seeds, thunk drives, `[state, "key"]` binds), else
+ * `bag[default<Key>]`, reported to `bag[callbackKey]`. Shallow, so Dates and
+ * event arrays stay unproxied.
  *
- * @param {*} source
- * @param {*} next
+ * @param {object} bag option props
+ * @param {string} key
+ * @param {*} fallback
+ * @param {string} callbackKey e.g. "onScaleChange"
+ * @returns {{ get: Function, set: Function, driven: boolean }}
  */
-export const writeSource = (source, next) => {
-	if(isBinding(source) && source[0][source[1]] !== next) {
-		source[0][source[1]] = next;
-	}
+export const ganttField = (bag, key, fallback, callbackKey) => {
+	const defaultKey = `default${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+	const source = bag[key] !== undefined ? bag[key] : bag[defaultKey];
+	const field = controllable(source, fallback, (next) => {
+		if(bag[callbackKey]) {
+			bag[callbackKey](next);
+		}
+	}, { shallow: true });
+
+	// A thunk is driven from outside: its writes only reach the callback.
+	return Object.assign(field, { driven: typeof bag[key] === "function" });
 };
 
 /** Callback props are plain functions; every other prop may be a thunk. */
@@ -201,13 +213,23 @@ export const warnOnce = (key, message) => {
  */
 export const createGanttState = (props = {}) => {
 	const value = (key) => (isCallbackKey(key) ? props[key] : readSource(props[key]));
-	const controlled = (key) => props[key] !== undefined;
+	const fields = {
+		scale: ganttField(props, "scale", "day", "onScaleChange"),
+		date: ganttField(props, "date", new Date(), "onDateChange"),
+		events: ganttField(props, "events", [], "onEventsChange"),
+		selection: ganttField(props, "selection", EMPTY_SELECTION, "onSelectionChange"),
+		interactions: ganttField(props, "interactions", {}, "onInteractionsChange")
+	};
+	const interactionsCache = { input: undefined, merged: null };
+	const mergedInteractions = (input) => {
+		if(!interactionsCache.merged || interactionsCache.input !== input) {
+			interactionsCache.input = input;
+			interactionsCache.merged = Object.assign({}, DEFAULT_INTERACTIONS, input);
+		}
+
+		return interactionsCache.merged;
+	};
 	const internal = state({
-		scale: readSource(props.defaultScale) || "day",
-		date: readSource(props.defaultDate) || new Date(),
-		events: box(readSource(props.defaultEvents) || []),
-		selection: box(readSource(props.defaultSelection) || EMPTY_SELECTION),
-		interactions: box(Object.assign({}, DEFAULT_INTERACTIONS, readSource(props.defaultInteractions))),
 		drag: box(null),
 		slotDraft: box(null),
 		before: 0,
@@ -245,8 +267,8 @@ export const createGanttState = (props = {}) => {
 
 	const computeState = () => {
 		const resolved = settings();
-		const scale = controlled("scale") ? value("scale") : internal.scale;
-		const date = controlled("date") ? value("date") : internal.date;
+		const scale = fields.scale.get() || "day";
+		const date = fields.date.get() || new Date();
 		const rangeOpts = { timeZone: resolved.timeZone, weekStartsOn: resolved.weekStartsOn };
 		const base = getGanttDateRange(scale, date, rangeOpts);
 		const before = internal.before;
@@ -265,9 +287,9 @@ export const createGanttState = (props = {}) => {
 			date,
 			visibleRange,
 			activeRange: base.activeRange,
-			events: controlled("events") ? value("events") || [] : internal.events.v,
-			selection: controlled("selection") ? value("selection") : internal.selection.v,
-			interactions: controlled("interactions") ? Object.assign({}, DEFAULT_INTERACTIONS, value("interactions")) : internal.interactions.v,
+			events: fields.events.get() || [],
+			selection: fields.selection.get() || EMPTY_SELECTION,
+			interactions: mergedInteractions(fields.interactions.get()),
 			loading: loading === undefined ? false : loading,
 			drag: internal.drag.v,
 			slotDraft: internal.slotDraft.v,
@@ -302,12 +324,7 @@ export const createGanttState = (props = {}) => {
 		});
 	});
 
-	const CHANGE_CALLBACKS = { scale: "onScaleChange", date: "onDateChange", events: "onEventsChange", selection: "onSelectionChange", interactions: "onInteractionsChange" };
-	const BOXED = ["events", "selection", "interactions"];
-
 	const setField = (key, next) => untracked(() => {
-		const isControlled = controlled(key);
-
 		if(key === "date" || key === "scale") {
 			const current = getState()[key];
 			const same = key === "date" ? current.getTime() === next.getTime() : current === next;
@@ -323,18 +340,7 @@ export const createGanttState = (props = {}) => {
 			flags.lastAnchorChangeWasSlide = false;
 		}
 
-		if(!isControlled) {
-			internal[key] = BOXED.includes(key) ? box(next) : next;
-		}
-
-		writeSource(props[key], next);
-
-		const callback = props[CHANGE_CALLBACKS[key]];
-
-		if(callback) {
-			callback(next);
-		}
-
+		fields[key].set(next);
 		emitRangeIfChanged();
 	});
 
@@ -525,21 +531,14 @@ export const createGanttState = (props = {}) => {
 			// at capacity: slide the anchor one period instead
 			const next = stepGanttDate(current.scale, current.date, direction === "before" ? -1 : 1, { timeZone: resolved.timeZone });
 
-			if(controlled("date")) {
-				if(resolved.onDateChange) {
-					resolved.onDateChange(next);
-				}
+			if(fields.date.driven) {
+				fields.date.set(next);
 
 				return false;
 			}
 
-			internal.date = next;
+			fields.date.set(next);
 			flags.lastAnchorChangeWasSlide = true;
-
-			if(resolved.onDateChange) {
-				resolved.onDateChange(next);
-			}
-
 			emitRangeIfChanged();
 
 			return true;

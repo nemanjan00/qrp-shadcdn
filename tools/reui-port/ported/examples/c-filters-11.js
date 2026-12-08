@@ -1,7 +1,7 @@
 // Ported from ReUI's c-filters-11 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarImage, Button, Card, CardContent, cn } from "@nemanjan00/qrp-shadcdn";
-import { Filters, countFilterRules, createFilterGroup, createFilterQuery, createFilterRule, isFilterRule } from "@nemanjan00/qrp-shadcdn/reui";
+import { Filters, countFilterRules, createFilterGroup, createFilterQuery, createFilterRule, isFilterRule } from "@nemanjan00/qrp-shadcdn/reui/filters";
 import { CircleDot, FolderGit2, Hash, Signal, Tags, Type, UserRoundCheck } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /* -------------------------------------------------------------------------- */
@@ -242,8 +242,8 @@ const fields = [{
 	// The option panel, widened by the field that needs it. The built-in menu
 	// defaults to `w-48`, which holds a status or a tag; these rows carry a
 	// 20px face and a full name, and at the default width a two-part name
-	// truncates. `className` lands last in the panel's own `cn`, so this wins.
-	className: "w-56",
+	// truncates. `class` lands last in the panel's own `cn`, so this wins.
+	class: "w-56",
 	options: TEAM.map(person => ({
 		value: person.value,
 		label: person.label,

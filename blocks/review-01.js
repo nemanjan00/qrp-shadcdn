@@ -6,7 +6,7 @@
  */
 import { el } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, Badge, Button, Progress, Separator } from "@nemanjan00/qrp-shadcdn";
-import { Rating } from "@nemanjan00/qrp-shadcdn/reui";
+import { Rating } from "@nemanjan00/qrp-shadcdn/reui/rating";
 
 const DISTRIBUTION = [
 	{ stars: 5, count: 412 },
@@ -29,7 +29,7 @@ export default function Review01() {
 			el("div", { class: "flex items-center gap-3" },
 				el("span", { class: "text-4xl font-semibold tabular-nums" }, AVERAGE.toFixed(1)),
 				el("div", { class: "flex flex-col gap-1" },
-					Rating({ rating: AVERAGE, size: "sm" }),
+					Rating({ value: AVERAGE, size: "sm" }),
 					el("span", { class: "text-sm text-muted-foreground" }, `${TOTAL} reviews`))),
 			el("ul", { class: "flex flex-col gap-2" }, DISTRIBUTION.map((row) => el("li", { class: "flex items-center gap-3 text-sm" },
 				el("span", { class: "w-10 shrink-0 tabular-nums" }, `${row.stars} star`),
@@ -43,6 +43,6 @@ export default function Review01() {
 				el("div", { class: "flex flex-col" },
 					el("span", { class: "flex items-center gap-2 font-medium" }, review.name, Badge({ variant: "secondary" }, "Verified")),
 					el("span", { class: "text-xs text-muted-foreground" }, review.date))),
-			Rating({ rating: review.rating, size: "sm" }),
+			Rating({ value: review.rating, size: "sm" }),
 			el("p", { class: "text-sm leading-6" }, review.text)))));
 }

@@ -6,7 +6,7 @@
  */
 import { el, list, state } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, Badge, Button, Card, CardContent } from "@nemanjan00/qrp-shadcdn";
-import { Kanban, KanbanBoard, KanbanColumn, KanbanColumnContent, KanbanItem, KanbanItemHandle, KanbanOverlay } from "@nemanjan00/qrp-shadcdn/reui";
+import { Kanban, KanbanBoard, KanbanColumn, KanbanColumnContent, KanbanItem, KanbanItemHandle, KanbanOverlay } from "@nemanjan00/qrp-shadcdn/reui/kanban";
 import { Plus } from "lucide";
 import { icons } from "./lib/lucide.js";
 

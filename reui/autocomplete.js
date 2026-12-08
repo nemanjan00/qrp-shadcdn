@@ -197,7 +197,7 @@ const setFlag = (node, name, on) => {
  */
 export const Autocomplete = (...args) => {
 	const { props, children } = parseArgs(args);
-	const value = controllable(props.value, props.defaultValue === undefined ? "" : props.defaultValue, props.onValueChange);
+	const value = controllable(props.bind || props.value, props.defaultValue === undefined ? "" : props.defaultValue, props.onValueChange);
 	const open = openState(props);
 	const toString = props.itemToStringValue || null;
 	const disabled = Boolean(props.disabled);

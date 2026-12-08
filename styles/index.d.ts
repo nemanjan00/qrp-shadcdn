@@ -14,6 +14,8 @@ export interface LookSlot {
 	cva?: string;
 	/** Static variant values the slot passes to its cva. */
 	props?: Record<string, string>;
+	/** A popup content's placement defaults in this look (`align`, `side`, `sideOffset`, `alignOffset`). */
+	placement?: { side?: string; align?: string; sideOffset?: number; alignOffset?: number };
 }
 
 /** A cva() definition as the registry source writes it. */

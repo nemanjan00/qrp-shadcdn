@@ -3,7 +3,7 @@
 // checked on submit only (mode and reValidateMode "onSubmit").
 import { el, state } from "@nemanjan00/qrp";
 import { Alert, AlertDescription, Button, Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSet, toast } from "@nemanjan00/qrp-shadcdn";
-import { Autocomplete, AutocompleteContent, AutocompleteEmpty, AutocompleteInput, AutocompleteItem, AutocompleteList } from "@nemanjan00/qrp-shadcdn/reui";
+import { Autocomplete, AutocompleteContent, AutocompleteEmpty, AutocompleteInput, AutocompleteItem, AutocompleteList } from "@nemanjan00/qrp-shadcdn/reui/autocomplete";
 import { CircleAlert } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 

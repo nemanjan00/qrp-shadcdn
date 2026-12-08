@@ -1,6 +1,6 @@
 /** TimePicker — hour, minute, second and AM/PM columns in a popover or inline (ReUI, MIT, Keenthemes). */
 
-import type { BaseProps, Controllable, MaybeThunk, QsComponent, Renderable } from "../index.js";
+import type { BaseProps, BindTuple, Controllable, MaybeThunk, QsComponent, Renderable } from "../index.js";
 
 /** A time of day. `hour` runs from 0 to 23 whatever the hour cycle. */
 export interface TimePickerTime {
@@ -74,6 +74,8 @@ export interface TimePickerApi {
 export interface TimePickerProps {
 	/** `HH:mm` or `HH:mm:ss` in 24-hour time; `null` is empty. */
 	value?: Controllable<string | null>;
+	/** Two-way binding, as every value control takes (same as a `[state, "key"]` value). */
+	bind?: BindTuple;
 	defaultValue?: string | null;
 	onValueChange?: (value: string | null) => void;
 	open?: Controllable<boolean>;
@@ -103,7 +105,7 @@ export interface TimePickerProps {
 	form?: string;
 	required?: boolean;
 	/** The hidden form field. */
-	inputRef?: ((node: HTMLInputElement) => void) | { current: HTMLInputElement | null };
+	inputRef?: (node: HTMLInputElement) => void;
 	/** Lands on the trigger or the input. */
 	id?: string;
 	"aria-label"?: string;
@@ -113,7 +115,6 @@ export interface TimePickerProps {
 	/** Without children the picker renders a trigger and a popover; these reach the trigger. */
 	placeholder?: string;
 	class?: string;
-	className?: string;
 }
 
 export interface TimePickerButtonProps extends BaseProps {

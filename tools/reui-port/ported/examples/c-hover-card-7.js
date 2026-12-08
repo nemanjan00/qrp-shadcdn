@@ -1,7 +1,7 @@
 // Ported from ReUI's c-hover-card-7 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, onDispose } from "@nemanjan00/qrp";
 import { HoverCard, HoverCardContent, HoverCardTrigger, Separator } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { format, formatDistanceToNow } from "date-fns";
 export default function Pattern() {
 	const s = state({

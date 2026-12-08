@@ -2,7 +2,8 @@
 import { el, list, state } from "@nemanjan00/qrp";
 import { toast } from "@nemanjan00/qrp-shadcdn";
 import { Button, Card, CardContent, CardHeader } from "@nemanjan00/qrp-shadcdn";
-import { Badge, Kanban, KanbanBoard, KanbanColumn, KanbanColumnContent, KanbanColumnHandle, KanbanItem, KanbanItemHandle, KanbanOverlay } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { Kanban, KanbanBoard, KanbanColumn, KanbanColumnContent, KanbanColumnHandle, KanbanItem, KanbanItemHandle, KanbanOverlay } from "@nemanjan00/qrp-shadcdn/reui/kanban";
 import { GripVertical } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const COLUMN_TITLES = {

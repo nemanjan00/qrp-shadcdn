@@ -1,7 +1,7 @@
 // Ported from ReUI's c-tooltip-5 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { ArrowRight as LucideArrowRight, Info as LucideInfo } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {

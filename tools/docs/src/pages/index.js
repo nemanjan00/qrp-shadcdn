@@ -158,7 +158,7 @@ export const build = (model, site) => {
 	// --- component pages ---------------------------------------------------------------
 
 	model.components.forEach((component, index) => {
-		const entry = component.reui ? "@nemanjan00/qrp-shadcdn/reui" : "@nemanjan00/qrp-shadcdn";
+		const entry = component.entry;
 		const family = familiesBySlug.get(component.examples.length ? component.examples[0].family : component.slug);
 		const top = component.demo
 			? { name: component.demo.id, title: `${component.title} demo`, source: component.demo.source, sourceFile: component.demo.file, kind: "demo" }
@@ -168,10 +168,7 @@ export const build = (model, site) => {
 		const importLine = pascal.length
 			? `import { ${pascal.slice(0, 8).join(", ")}${pascal.length > 8 ? ", …" : ""} } from "${entry}";`
 			: `import { ${component.exports.slice(0, 6).join(", ")} } from "${entry}";`;
-		const peers = component.reui && /data-grid/.test(component.name) ? " @tanstack/table-core @tanstack/virtual-core"
-			: component.reui && /event-calendar|gantt|date-selector/.test(component.name) ? " date-fns @date-fns/tz"
-				: component.reui && component.name === "phone-input" ? " libphonenumber-js"
-					: component.reui && /code-block/.test(component.name) ? " shiki" : "";
+		const peers = component.peers.map((name) => ` ${name}`).join("");
 		const page = builder(linkFor(component.files[0]));
 		const extra = h("div", { class: "flex flex-wrap items-center gap-2" },
 			sourceBadge(component.reui),
@@ -276,7 +273,7 @@ export const build = (model, site) => {
 			h("h2", { class: "mb-3 mt-8 text-lg font-semibold", id: "shadcn" }, `shadcn/ui components (${stock.length})`),
 			h("div", { class: "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4", "data-card-grid": "" }, stock.map(componentCard)),
 			h("h2", { class: "mb-3 mt-10 text-lg font-semibold", id: "reui" }, `ReUI primitives (${reui.length})`),
-			h("p", { class: "mb-4 text-sm text-muted-foreground" }, "Import these from ", h("code", { class: "font-mono text-xs" }, "@nemanjan00/qrp-shadcdn/reui"), "."),
+			h("p", { class: "mb-4 text-sm text-muted-foreground" }, "Import each from its own entry, ", h("code", { class: "font-mono text-xs" }, "@nemanjan00/qrp-shadcdn/reui/<name>"), ": it pulls in only the optional peers that primitive uses."),
 			h("div", { class: "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4", "data-card-grid": "" }, reui.map(componentCard))
 		].join(""),
 		md: [
@@ -292,9 +289,9 @@ export const build = (model, site) => {
 			"",
 			`## ReUI primitives (${reui.length})`,
 			"",
-			"Import from `@nemanjan00/qrp-shadcdn/reui`.",
+			"Import each from its own entry, `@nemanjan00/qrp-shadcdn/reui/<name>`: it pulls in only the optional peers that primitive uses.",
 			"",
-			...reui.map((component) => `- [${component.title}](${abs(component.url)}): ${component.description} Install: \`@qrp/${component.name}\``)
+			...reui.map((component) => `- [${component.title}](${abs(component.url)}): ${component.description} Import from \`${component.entry}\`. Install: \`@qrp/${component.name}\``)
 		].join("\n") + "\n",
 		search: { t: "Components", s: "Pages", d: "Every component" }
 	});

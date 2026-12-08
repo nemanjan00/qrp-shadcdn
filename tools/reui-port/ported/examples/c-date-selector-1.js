@@ -1,7 +1,7 @@
 // Ported from ReUI's c-date-selector-1 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Card, CardContent } from "@nemanjan00/qrp-shadcdn";
-import { DateSelector } from "@nemanjan00/qrp-shadcdn/reui";
+import { DateSelector } from "@nemanjan00/qrp-shadcdn/reui/date-selector";
 import { format } from "date-fns";
 export default function Pattern() {
 	const s = state({
@@ -15,7 +15,7 @@ export default function Pattern() {
 		class: "p-3"
 	}, DateSelector({
 		value: () => s.value,
-		onChange: value => {
+		onValueChange: value => {
 			s.value = value;
 		},
 		label: "Due date",

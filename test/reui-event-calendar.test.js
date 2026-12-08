@@ -53,33 +53,37 @@ test("month view renders a 6-week grid, timed chips in cells and all-day bars in
 });
 
 test("nav steps the period and the api switches views", () => {
-	const apiRef = { current: null };
-	const { host, dispose } = render({ defaultEvents: EVENTS, defaultDate: at("2026-01-15T12:00:00Z"), apiRef });
+	const handle = { api: null };
+	const { host, dispose } = render({ defaultEvents: EVENTS, defaultDate: at("2026-01-15T12:00:00Z"), setApi: (api) => {
+		handle.api = api;
+	} });
 
 	slots(host, "event-calendar-nav-next")[0].click();
 	assert.equal(slots(host, "event-calendar-title")[0].textContent, "February 2026");
 	slots(host, "event-calendar-nav-prev")[0].click();
 
-	apiRef.current.setView("week");
+	handle.api.setView("week");
 	assert.equal(host.querySelector("[data-slot=event-calendar-content]").dataset.view, "week");
 	assert.equal(slots(host, "event-calendar-day-column").length, 7);
 	assert.equal(slots(host, "event-calendar-title")[0].textContent, "January 11 - 17, 2026");
 
-	apiRef.current.setView("agenda");
+	handle.api.setView("agenda");
 	assert.equal(slots(host, "event-calendar-agenda-day").length, 2);
 	dispose();
 });
 
 test("addEvent / updateEvent / removeEvent re-render, and onEventsChange reports", () => {
-	const apiRef = { current: null };
+	const handle = { api: null };
 	const seen = [];
-	const { host, dispose } = render({ defaultEvents: EVENTS, defaultDate: at("2026-01-15T12:00:00Z"), apiRef, onEventsChange: (events) => seen.push(events.length) });
+	const { host, dispose } = render({ defaultEvents: EVENTS, defaultDate: at("2026-01-15T12:00:00Z"), setApi: (api) => {
+		handle.api = api;
+	}, onEventsChange: (events) => seen.push(events.length) });
 
-	apiRef.current.addEvent({ id: "c", title: "Review", start: at("2026-01-20T10:00:00Z"), end: at("2026-01-20T11:00:00Z") });
+	handle.api.addEvent({ id: "c", title: "Review", start: at("2026-01-20T10:00:00Z"), end: at("2026-01-20T11:00:00Z") });
 	assert.ok(slots(host, "event-calendar-event").some((chip) => chip.textContent.includes("Review")));
-	apiRef.current.updateEvent("c", { title: "Design review" });
+	handle.api.updateEvent("c", { title: "Design review" });
 	assert.ok(slots(host, "event-calendar-event").some((chip) => chip.textContent.includes("Design review")));
-	apiRef.current.removeEvent("c");
+	handle.api.removeEvent("c");
 	assert.ok(!slots(host, "event-calendar-event").some((chip) => chip.textContent.includes("review")));
 	assert.deepEqual(seen, [3, 3, 2]);
 	dispose();
@@ -193,14 +197,14 @@ test("the view switcher labels its menu by its trigger (Radix) and shows the act
 	dispose();
 });
 
-test("state props follow controllable(): a plain value seeds, apiRef takes a function", () => {
+test("state props follow controllable(): a plain value seeds, setApi receives the api", () => {
 	const views = [];
 	const received = [];
 	const { host, dispose } = render({
 		view: "month",
 		onViewChange: (view) => views.push(view),
 		defaultDate: at("2026-01-15T12:00:00Z"),
-		apiRef: (api) => received.push(api)
+		setApi: (api) => received.push(api)
 	});
 
 	assert.equal(received.length, 1);

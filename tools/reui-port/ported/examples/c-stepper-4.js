@@ -1,7 +1,7 @@
 // Ported from ReUI's c-stepper-4 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button } from "@nemanjan00/qrp-shadcdn";
-import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperSeparator } from "@nemanjan00/qrp-shadcdn/reui";
+import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperSeparator } from "@nemanjan00/qrp-shadcdn/reui/stepper";
 // ReUI wraps the indicator in <StepperTrigger asChild>; Radix's Slot hands
 // the trigger's props to StepperIndicator, which drops them, so the reference
 // renders a bare indicator with no tab. Slot still joins the trigger's classes

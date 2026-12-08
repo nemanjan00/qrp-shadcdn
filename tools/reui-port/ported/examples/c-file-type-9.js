@@ -1,7 +1,7 @@
 // Ported from ReUI's c-file-type-9 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
 import { Button, Card, CardContent, CardFooter, Field, FieldLabel, InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, uid } from "@nemanjan00/qrp-shadcdn";
-import { FileType, getFileType, getFileTypeCategory } from "@nemanjan00/qrp-shadcdn/reui";
+import { FileType, getFileType, getFileTypeCategory } from "@nemanjan00/qrp-shadcdn/reui/file-type";
 import { X } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 // One sample per kind of input getFileType reads: a file name, a path in

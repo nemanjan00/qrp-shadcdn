@@ -1,7 +1,7 @@
 // Ported from ReUI's c-command-5 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, Kbd } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { File as LucideFile, Search as LucideSearch } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const files = [{

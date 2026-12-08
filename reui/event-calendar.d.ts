@@ -165,7 +165,8 @@ export interface EventCalendarOffDaysConfig {
 	weekendDays?: number[];
 	dates?: Date[];
 	isOffDay?: (day: Date) => boolean;
-	className?: string;
+	/** Marker classes; default "bg-muted/25". */
+	class?: string;
 }
 
 /** Static UI strings, view names, date-fns formats and formatter functions. */
@@ -255,7 +256,7 @@ export interface EventCalendarOptions<TData = unknown> {
 	onMoreClick?: (day: Date, occurrences: EventCalendarOccurrence<TData>[], event: MouseEvent) => boolean | void;
 }
 
-/** Imperative api (`createEventCalendar().api`, or what `apiRef` receives). */
+/** Imperative api (`createEventCalendar().api`, or what `setApi` receives). */
 export interface EventCalendarApi<TData = unknown> {
 	next(): void;
 	prev(): void;
@@ -362,8 +363,8 @@ export interface EventCalendarViewConfig<TData = unknown> {
 export interface EventCalendarProps<TData = unknown> extends BaseProps, EventCalendarOptions<TData>, EventCalendarViewConfig<TData> {
 	/** Adopt an instance from `createEventCalendar()` instead of creating one. */
 	calendar?: EventCalendarInstance<TData>;
-	/** Receives the imperative api: called with it, or ReUI's `{ current }` box. */
-	apiRef?: ((api: EventCalendarApi<TData>) => void) | { current: EventCalendarApi<TData> | null };
+	/** Called once with the imperative api (as Carousel's `setApi`). */
+	setApi?: (api: EventCalendarApi<TData>) => void;
 }
 
 export interface EventCalendarNavProps extends BaseProps {

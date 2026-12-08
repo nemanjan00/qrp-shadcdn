@@ -33,8 +33,8 @@ The site publishes what a coding agent needs as plain text.
   from their page.
 - Without the shadcn CLI: `npx @nemanjan00/qrp-shadcdn add <name…>`.
 - To import instead of copying: `npm i @nemanjan00/qrp @nemanjan00/qrp-shadcdn`,
-  then import components from `@nemanjan00/qrp-shadcdn` and ReUI primitives
-  from `@nemanjan00/qrp-shadcdn/reui`.
+  then import components from `@nemanjan00/qrp-shadcdn` and each ReUI
+  primitive from its own entry, `@nemanjan00/qrp-shadcdn/reui/<name>`.
 
 ## Rules for code that uses these components
 

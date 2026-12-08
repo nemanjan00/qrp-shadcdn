@@ -6,7 +6,7 @@
  */
 import { el, state, when } from "@nemanjan00/qrp";
 import { Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Field, FieldLabel, Input, Label, Switch, Textarea } from "@nemanjan00/qrp-shadcdn";
-import { Rating } from "@nemanjan00/qrp-shadcdn/reui";
+import { Rating } from "@nemanjan00/qrp-shadcdn/reui/rating";
 
 const MAX_BODY = 400;
 
@@ -18,13 +18,13 @@ export default function Review02() {
 			CardHeader(CardTitle("Review your purchase"), CardDescription("Your review helps other buyers decide.")),
 			when(() => s.posted,
 				() => CardContent({ class: "flex flex-col gap-2" },
-					Rating({ rating: s.rating }),
+					Rating({ value: s.rating }),
 					el("p", { class: "font-medium" }, s.title),
 					el("p", { class: "text-sm text-muted-foreground" }, s.body),
 					el("p", { class: "text-sm" }, s.recommend ? "Recommends this product" : "Does not recommend this product")),
 				() => [
 					CardContent({ class: "flex flex-col gap-5" },
-						el("div", { class: "flex flex-col gap-2" }, Label("Overall rating"), Rating({ rating: [s, "rating"], editable: true })),
+						el("div", { class: "flex flex-col gap-2" }, Label("Overall rating"), Rating({ value: [s, "rating"], editable: true })),
 						Field(FieldLabel({ for: "review-02-title" }, "Title"), Input({ id: "review-02-title", placeholder: "Sum it up in a line", bind: [s, "title"] })),
 						Field(
 							FieldLabel({ for: "review-02-body" }, "Review"),

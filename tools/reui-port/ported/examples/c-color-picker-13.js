@@ -1,7 +1,9 @@
 // Ported from ReUI's c-color-picker-13 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Field, FieldLabel } from "@nemanjan00/qrp-shadcdn";
-import { Badge, ColorPicker, Frame, FramePanel, getContrastRatio } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { ColorPicker, getContrastRatio } from "@nemanjan00/qrp-shadcdn/reui/color-picker";
+import { Frame, FramePanel } from "@nemanjan00/qrp-shadcdn/reui/frame";
 import { ArrowLeftRight } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 

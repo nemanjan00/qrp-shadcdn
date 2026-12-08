@@ -1,7 +1,8 @@
 // Ported from ReUI's c-code-block-13 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
 import { Button, ButtonGroup, Input, ScrollArea, ScrollBar } from "@nemanjan00/qrp-shadcdn";
-import { Badge, CodeBlock, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle, useCodeBlockConfig } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { CodeBlock, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle, useCodeBlockConfig } from "@nemanjan00/qrp-shadcdn/reui/code-block";
 import { X } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const code = `export async function createInvite(workspaceId: string, email: string) {

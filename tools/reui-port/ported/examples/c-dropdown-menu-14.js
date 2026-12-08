@@ -1,7 +1,7 @@
 // Ported from ReUI's c-dropdown-menu-14 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Button, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, Tabs, TabsList, TabsTrigger, cn } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { Building as LucideBuilding, Check as LucideCheck, ChevronsUpDown as LucideChevronsUpDown, LifeBuoy as LucideLifeBuoy, LogOut as LucideLogOut, Monitor as LucideMonitor, Moon as LucideMoon, Phone as LucidePhone, Settings as LucideSettings, Sun as LucideSun } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const statuses = [{

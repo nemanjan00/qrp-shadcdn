@@ -1,7 +1,7 @@
 // Ported from ReUI's c-tabs-8 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Card, CardContent, Tabs, TabsContent, TabsList, TabsTrigger } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { CheckSquare as LucideCheckSquare, FileText as LucideFileText, Folder as LucideFolder, Users as LucideUsers } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {

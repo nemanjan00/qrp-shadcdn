@@ -1,7 +1,8 @@
 // Ported from ReUI's c-signature-pad-10 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@nemanjan00/qrp-shadcdn";
-import { Badge, SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadControls, SignaturePadPlaceholder } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadControls, SignaturePadPlaceholder } from "@nemanjan00/qrp-shadcdn/reui/signature-pad";
 import { CircleCheck, CircleDashed } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const CLAUSES = [{

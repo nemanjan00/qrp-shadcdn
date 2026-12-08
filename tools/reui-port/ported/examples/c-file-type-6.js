@@ -1,6 +1,7 @@
 // Ported from ReUI's c-file-type-6 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
-import { DataGrid, DataGridColumnHeader, DataGridContainer, DataGridScrollArea, DataGridTable, FileType, dataGridFeatures, getFileType, getFileTypeCategory, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridColumnHeader, DataGridContainer, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
+import { FileType, getFileType, getFileTypeCategory } from "@nemanjan00/qrp-shadcdn/reui/file-type";
 const files = [{
 	id: "1",
 	name: "Brand assets",

@@ -1,7 +1,7 @@
 // Ported from ReUI's c-file-type-10 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@nemanjan00/qrp-shadcdn";
-import { FileType, getFileType } from "@nemanjan00/qrp-shadcdn/reui";
+import { FileType, getFileType } from "@nemanjan00/qrp-shadcdn/reui/file-type";
 /* Newest first. 3 revisions are the same DOCX, so the label carries the
    version instead of repeating the extension. A longer label (SIGNED,
    CA-1042) keeps the same band and sets its text smaller to fit. */

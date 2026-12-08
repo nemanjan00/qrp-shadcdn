@@ -1,7 +1,7 @@
 // Ported from ReUI's c-rating-4 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { toast } from "@nemanjan00/qrp-shadcdn";
-import { Rating } from "@nemanjan00/qrp-shadcdn/reui";
+import { Rating } from "@nemanjan00/qrp-shadcdn/reui/rating";
 export default function Pattern() {
 	const s = state({
 		productRating: 0
@@ -15,9 +15,9 @@ export default function Pattern() {
 	return el("div", {
 		class: "space-y-8"
 	}, Rating({
-		rating: () => s.productRating,
+		value: () => s.productRating,
 		editable: true,
-		onRatingChange: handleRatingChange,
+		onValueChange: handleRatingChange,
 		showValue: true
 	}));
 }

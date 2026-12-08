@@ -13,6 +13,7 @@ const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 const REPO_ALIASES = [
 	{ find: /^@blocks\//, replacement: at("../../blocks/") },
 	{ find: /^@nemanjan00\/qrp-shadcdn\/reui$/, replacement: at("../../reui/index.js") },
+	{ find: /^@nemanjan00\/qrp-shadcdn\/reui\/([a-z0-9-]+)$/, replacement: `${at("../../reui/")}$1.js` },
 	{ find: /^@nemanjan00\/qrp-shadcdn\/theme\.css$/, replacement: at("../../styles/theme.css") },
 	{ find: /^@nemanjan00\/qrp-shadcdn$/, replacement: at("../../index.js") }
 ];

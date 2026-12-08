@@ -1,7 +1,7 @@
 // Ported from ReUI's c-rating-9 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
 import { Button, Card, CardContent, Label, Textarea } from "@nemanjan00/qrp-shadcdn";
-import { Rating } from "@nemanjan00/qrp-shadcdn/reui";
+import { Rating } from "@nemanjan00/qrp-shadcdn/reui/rating";
 export default function Pattern() {
 	const s = state({
 		rating: 0,
@@ -16,8 +16,8 @@ export default function Pattern() {
 	}, el("h3", {
 		class: "text-sm font-semibold"
 	}, "Write a Review"), Rating({
-		rating: () => s.rating,
-		onRatingChange: value => {
+		value: () => s.rating,
+		onValueChange: value => {
 			s.rating = value;
 		},
 		editable: true

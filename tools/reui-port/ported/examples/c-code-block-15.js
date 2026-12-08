@@ -1,6 +1,6 @@
 // Ported from ReUI's c-code-block-15 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
-import { CodeBlock, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle } from "@nemanjan00/qrp-shadcdn/reui";
+import { CodeBlock, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle } from "@nemanjan00/qrp-shadcdn/reui/code-block";
 const source = `def fib(n):
     a, b = 0, 1
     for _ in range(n):

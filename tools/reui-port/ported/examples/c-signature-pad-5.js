@@ -1,7 +1,8 @@
 // Ported from ReUI's c-signature-pad-5 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
 import { ButtonGroup, ButtonGroupText, buttonVariants } from "@nemanjan00/qrp-shadcdn";
-import { Frame, FramePanel, SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadGuide, SignaturePadPlaceholder, SignaturePadSave, getSignaturePadBounds } from "@nemanjan00/qrp-shadcdn/reui";
+import { Frame, FramePanel } from "@nemanjan00/qrp-shadcdn/reui/frame";
+import { SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadGuide, SignaturePadPlaceholder, SignaturePadSave, getSignaturePadBounds } from "@nemanjan00/qrp-shadcdn/reui/signature-pad";
 const FORMATS = [{
 	format: "png",
 	label: "PNG",

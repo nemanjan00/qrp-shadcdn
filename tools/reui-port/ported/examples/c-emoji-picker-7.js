@@ -1,7 +1,7 @@
 // Ported from ReUI's c-emoji-picker-7 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Item, ItemContent, ItemMedia, ItemTitle, Textarea } from "@nemanjan00/qrp-shadcdn";
-import { EmojiPicker, EmojiPickerContent, EmojiPickerTrigger } from "@nemanjan00/qrp-shadcdn/reui";
+import { EmojiPicker, EmojiPickerContent, EmojiPickerTrigger } from "@nemanjan00/qrp-shadcdn/reui/emoji-picker";
 import { CircleCheck } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /* The tabs a kudos note needs. Nature, food, travel and flags leave the
@@ -134,7 +134,8 @@ export default function Pattern() {
 	}, "Posts to #platform"), el("div", {
 		class: "flex items-center gap-2"
 	}, EmojiPicker({
-		value: null,
+		// Insert mode: a thunk holds no value, so picks never stick.
+		value: () => null,
 		"aria-label": "Add emoji",
 		categories: CATEGORIES,
 		emojiVersion: 14,

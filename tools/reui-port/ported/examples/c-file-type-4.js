@@ -1,6 +1,6 @@
 // Ported from ReUI's c-file-type-4 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
-import { FILE_TYPE_CATEGORIES, FileType } from "@nemanjan00/qrp-shadcdn/reui";
+import { FILE_TYPE_CATEGORIES, FileType } from "@nemanjan00/qrp-shadcdn/reui/file-type";
 // The blank page goes last: it stands for a file with no type, so it closes
 // the set instead of sitting between two families.
 const families = [...FILE_TYPE_CATEGORIES.filter(family => family !== "empty"), "empty"];

@@ -1,7 +1,7 @@
 // Ported from ReUI's c-color-picker-12 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, when } from "@nemanjan00/qrp";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@nemanjan00/qrp-shadcdn";
-import { ColorPicker, ColorPickerArea, ColorPickerContent, ColorPickerFields, ColorPickerPanel, ColorPickerSlider, ColorPickerSwatch, ColorPickerTrigger, formatColor, useColorPicker } from "@nemanjan00/qrp-shadcdn/reui";
+import { ColorPicker, ColorPickerArea, ColorPickerContent, ColorPickerFields, ColorPickerPanel, ColorPickerSlider, ColorPickerSwatch, ColorPickerTrigger, formatColor, useColorPicker } from "@nemanjan00/qrp-shadcdn/reui/color-picker";
 const PROPERTIES = [{
 	id: "inspector-fill",
 	label: "Fill",

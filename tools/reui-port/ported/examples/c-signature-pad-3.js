@@ -1,7 +1,7 @@
 // Ported from ReUI's c-signature-pad-3 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { uid, Button, Field, FieldDescription, FieldError, FieldGroup, FieldLabel, Input } from "@nemanjan00/qrp-shadcdn";
-import { SignaturePad, SignaturePadArea, SignaturePadGuide } from "@nemanjan00/qrp-shadcdn/reui";
+import { SignaturePad, SignaturePadArea, SignaturePadGuide } from "@nemanjan00/qrp-shadcdn/reui/signature-pad";
 export default function Pattern() {
 	const id = uid("signature");
 	const s = state({

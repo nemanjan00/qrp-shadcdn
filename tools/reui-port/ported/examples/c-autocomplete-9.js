@@ -1,7 +1,7 @@
 // Ported from ReUI's c-autocomplete-9 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, effect, untracked, onDispose } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage } from "@nemanjan00/qrp-shadcdn";
-import { Autocomplete, AutocompleteContent, AutocompleteInput, AutocompleteItem, AutocompleteList, AutocompleteStatus } from "@nemanjan00/qrp-shadcdn/reui";
+import { Autocomplete, AutocompleteContent, AutocompleteInput, AutocompleteItem, AutocompleteList, AutocompleteStatus } from "@nemanjan00/qrp-shadcdn/reui/autocomplete";
 import { LoaderCircle } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 

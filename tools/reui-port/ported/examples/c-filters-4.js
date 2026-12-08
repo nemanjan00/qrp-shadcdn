@@ -1,7 +1,7 @@
 // Ported from ReUI's c-filters-4 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarImage, Button } from "@nemanjan00/qrp-shadcdn";
-import { Filters, createFilterQuery, createFilterRule } from "@nemanjan00/qrp-shadcdn/reui";
+import { Filters, createFilterQuery, createFilterRule } from "@nemanjan00/qrp-shadcdn/reui/filters";
 import { BookUser, Building2, UserRoundCheck } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /* -------------------------------------------------------------------------- */
@@ -198,7 +198,7 @@ const fields = [{
 	// "Katherine Johnson" truncated to "Katherine Johns...". `className` lands
 	// last in the panel's own `cn`, so this resolves the two widths in the
 	// schema's favour rather than by source order.
-	className: "w-56",
+	class: "w-56",
 	// A closed team: options ship with the schema, each row carrying a face
 	// and the person's group as its description.
 	options: TEAM.map(person => ({

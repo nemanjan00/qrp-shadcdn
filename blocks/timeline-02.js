@@ -6,7 +6,7 @@
  */
 import { el } from "@nemanjan00/qrp";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@nemanjan00/qrp-shadcdn";
-import { Timeline, TimelineContent, TimelineDate, TimelineHeader, TimelineIndicator, TimelineItem, TimelineSeparator, TimelineTitle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Timeline, TimelineContent, TimelineDate, TimelineHeader, TimelineIndicator, TimelineItem, TimelineSeparator, TimelineTitle } from "@nemanjan00/qrp-shadcdn/reui/timeline";
 
 const UPDATES = [
 	{ time: "10:42 UTC", status: "Monitoring", text: "A fix is deployed. Error rates are back to normal; we're watching closely." },

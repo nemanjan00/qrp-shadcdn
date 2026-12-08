@@ -2,7 +2,8 @@ import "./setup.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { el } from "@nemanjan00/qrp";
-import { Button, ButtonGroupText, Badge, Card, AlertTitle, Select, SelectTrigger, SelectValue, cn } from "../index.js";
+import { Button, ButtonGroupText, Badge, Card, AlertTitle, Select, SelectTrigger, SelectValue, DropdownMenuContent, DropdownMenuItem, cn } from "../index.js";
+import { placementOf } from "../utils/menu.js";
 import { Badge as ReuiBadge, AlertTitle as ReuiAlertTitle } from "../reui/index.js";
 import { setStyle, getStyle, applyStyle, lookClasses, LOOKS } from "../styles/index.js";
 import base from "../styles/data/base.js";
@@ -290,4 +291,23 @@ test("lookClasses reads every look's data, with variants and namespaces", () => 
 	assert.ok(lookClasses(nova, base, "button", { size: "lg" }).includes("h-9"));
 	assert.ok(lookClasses(vega, base, "reui:badge").includes("rounded-sm"));
 	assert.equal(lookClasses(nova, base, "no-such-slot"), null);
+});
+
+test("DropdownMenu aligns to the start under every look, centered in new-york", () => {
+	const looks = [vega, nova, lyra, sera, mira];
+	const alignOf = (props) => placementOf(DropdownMenuContent(props, DropdownMenuItem("x"))).align;
+
+	setStyle(null);
+	assert.equal(alignOf(), "center");
+
+	looks.forEach((look) => {
+		setStyle(look, base, vega);
+		assert.equal(alignOf(), "start", look.look);
+		// The caller's align still wins, and only what the look changes applies.
+		assert.equal(alignOf({ align: "end" }), "end");
+		assert.equal(placementOf(DropdownMenuContent(DropdownMenuItem("x"))).sideOffset, 4);
+	});
+
+	setStyle(null);
+	assert.equal(alignOf(), "center");
 });

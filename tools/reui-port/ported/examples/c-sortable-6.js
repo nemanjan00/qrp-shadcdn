@@ -1,6 +1,8 @@
 // Ported from ReUI's c-sortable-6 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, list, state } from "@nemanjan00/qrp";
-import { Badge, Frame, FrameHeader, FramePanel, FrameTitle, Sortable, SortableItem, SortableItemHandle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { Frame, FrameHeader, FramePanel, FrameTitle } from "@nemanjan00/qrp-shadcdn/reui/frame";
+import { Sortable, SortableItem, SortableItemHandle } from "@nemanjan00/qrp-shadcdn/reui/sortable";
 import { BarChart3, Calendar, Folder, GripVertical, Inbox, LayoutDashboard, Settings } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const defaultItems = [{

@@ -6,7 +6,7 @@
  */
 import { el, list, state } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, Badge, Card } from "@nemanjan00/qrp-shadcdn";
-import { Kanban, KanbanBoard, KanbanColumn, KanbanColumnContent, KanbanItem, KanbanItemHandle, KanbanOverlay } from "@nemanjan00/qrp-shadcdn/reui";
+import { Kanban, KanbanBoard, KanbanColumn, KanbanColumnContent, KanbanItem, KanbanItemHandle, KanbanOverlay } from "@nemanjan00/qrp-shadcdn/reui/kanban";
 
 const STAGES = { applied: "Applied", screen: "Phone screen", onsite: "On-site", offer: "Offer" };
 const initials = (name) => name.split(" ").map((part) => part[0]).join("");

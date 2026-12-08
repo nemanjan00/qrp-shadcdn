@@ -17,6 +17,8 @@ const PACKAGE = "@nemanjan00/qrp-shadcdn";
 const QRP = "@nemanjan00/qrp";
 const MAIN_ENTRY = PACKAGE;
 const REUI_ENTRY = `${PACKAGE}/reui`;
+// A ReUI primitive's own entry in package.json `exports` (`./reui/rating`).
+const PER_PRIMITIVE = /^\.\/reui\/([a-z0-9-]+)$/;
 const SKILL_DIR = "skills/qrp-shadcdn";
 const DEMO_DIR = "demo/demos";
 // Registry styles the build serves (docs/registry.md).
@@ -116,14 +118,24 @@ const loadRegistry = (dir) => readJson(join(dir, "registry.json")).then((index) 
 	.then((full) => [item.name, (full.files || []).map((file) => file.content || "")], () => [item.name, null])))
 	.then((pairs) => ({ index, contents: Object.fromEntries(pairs.filter((pair) => pair[1])) })));
 
-/** Source module of an eject item: components/ui/x.js → components/x.js, components/reui/x.js → reui/x.js. */
-const sourceOf = (item) => {
+/** The per-primitive ReUI entries package.json exports: name → specifier. */
+const primitiveEntries = (pkg) => Object.fromEntries(Object.keys(pkg.exports || {})
+	.filter((key) => PER_PRIMITIVE.test(key))
+	.map((key) => [key.match(PER_PRIMITIVE)[1], `${PACKAGE}${key.slice(1)}`]));
+
+/**
+ * Source module of an eject item: components/ui/x.js → components/x.js,
+ * components/reui/x.js → reui/x.js, imported from the primitive's own entry
+ * (`/reui/x`) when the package has one, else from the aggregate `/reui`.
+ */
+const sourceOf = (item, primitives) => {
 	const target = ((item.files || [])[0] || {}).target || "";
 	if(target.startsWith("components/ui/")) {
 		return { entry: MAIN_ENTRY, module: `components/${target.slice("components/ui/".length)}`, dts: "index.d.ts" };
 	}
 	if(target.startsWith("components/reui/")) {
-		return { entry: REUI_ENTRY, module: `reui/${target.slice("components/reui/".length)}`, dts: "reui/index.d.ts" };
+		const file = target.slice("components/reui/".length);
+		return { entry: primitives[file.replace(/\.js$/, "")] || REUI_ENTRY, module: `reui/${file}`, dts: "reui/index.d.ts" };
 	}
 	return null;
 };
@@ -155,10 +167,10 @@ const loadSkill = (root) => {
  * Component records: one per eject item (stock or ReUI), with each export's
  * declaration and documented props.
  */
-const buildComponents = (root, registryIndex, program, homepage) => {
+const buildComponents = (root, registryIndex, program, homepage, primitives) => {
 	const ejects = registryIndex.items.filter((item) => item.type === "registry:ui");
 	return Promise.all(ejects.map((item) => {
-		const source = sourceOf(item);
+		const source = sourceOf(item, primitives);
 		if(!source) {
 			return null;
 		}
@@ -173,7 +185,7 @@ const buildComponents = (root, registryIndex, program, homepage) => {
 				description: item.description,
 				entry: source.entry,
 				module: source.module,
-				library: source.entry === REUI_ENTRY ? "reui" : "shadcn",
+				library: source.entry === MAIN_ENTRY ? "shadcn" : "reui",
 				upstream: (item.meta || {}).upstream || null,
 				// The docs site has a page per registry:ui item (tools/docs).
 				docsUrl: `${homepage}docs/components/${item.name}/`,
@@ -195,10 +207,11 @@ const buildComponents = (root, registryIndex, program, homepage) => {
 /** Which components each example, block and template imports. */
 const buildUsage = (contents, components) => {
 	const byEntry = {};
-	components.forEach((component) => component.exports.forEach((entry) => {
-		byEntry[component.entry] = byEntry[component.entry] || {};
-		byEntry[component.entry][entry.name] = byEntry[component.entry][entry.name] || component.name;
-	}));
+	// A ReUI component is found from its own entry and from the aggregate `/reui`.
+	components.forEach((component) => Array.from(new Set([component.entry].concat(component.library === "reui" ? [REUI_ENTRY] : []))).forEach((specifier) => component.exports.forEach((entry) => {
+		byEntry[specifier] = byEntry[specifier] || {};
+		byEntry[specifier][entry.name] = byEntry[specifier][entry.name] || component.name;
+	})));
 	return Object.fromEntries(Object.entries(contents).map(([name, files]) => {
 		const imports = files.map(importsOf).reduce((acc, found) => {
 			Object.entries(found).forEach(([specifier, names]) => {
@@ -228,11 +241,23 @@ const build = (options) => Promise.all([
 	loadSkill(options.root)
 ]).then(([pkg, loaded, registry, demos, skill]) => {
 	const homepage = (pkg.homepage || "https://qrp-shadcdn.onrender.com/").replace(/\/?$/, "/");
-	return buildComponents(options.root, registry.index, loaded.program, homepage).then((components) => {
+	const primitives = primitiveEntries(pkg);
+	return buildComponents(options.root, registry.index, loaded.program, homepage, primitives).then((components) => {
 		const exportsByEntry = {};
 		exportsByEntry[MAIN_ENTRY] = Array.from(new Set(loaded.program.exportsOf("index.d.ts")));
 		exportsByEntry[REUI_ENTRY] = loaded.program.exportsOf("reui/index.d.ts");
 		exportsByEntry[`${PACKAGE}/styles`] = loaded.program.exportsOf("styles/index.d.ts");
+		// Each primitive's own entry; its signatures are the aggregate's (validate reads them there).
+		Object.entries(primitives).forEach(([name, specifier]) => {
+			exportsByEntry[specifier] = loaded.program.exportsOf(`reui/${name}.d.ts`);
+		});
+		// A ReUI helper with no entry of its own (code-block-highlight) is
+		// imported from the primitive whose entry re-exports it.
+		components.filter((component) => component.entry === REUI_ENTRY).forEach((component) => {
+			const names = component.exports.map((entry) => entry.name);
+			const host = Object.values(primitives).find((specifier) => names.some((name) => exportsByEntry[specifier].includes(name)));
+			Object.assign(component, host ? { entry: host } : {});
+		});
 		loaded.qrpEntries.forEach((entry) => {
 			exportsByEntry[entry.specifier] = loaded.program.exportsOf(entry.file);
 		});

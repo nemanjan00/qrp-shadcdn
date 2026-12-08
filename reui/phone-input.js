@@ -3,11 +3,10 @@
  * flags and calling codes) joined to a `type="tel"` input that formats as you
  * type and yields an E.164 value.
  *
- *   PhoneInput({ defaultCountry: "NL", placeholder: "Enter phone number", onChange: (value) => … })
+ *   PhoneInput({ defaultCountry: "NL", placeholder: "Enter phone number", onValueChange: (value) => … })
  *
  * `value` (E.164 string, thunk, or `[state, "key"]`), `defaultValue`,
- * `onValueChange(value)` ("" when empty; `onChange` is kept as an alias, the
- * react-phone-number-input name), `defaultCountry`, `variant: "sm" | "default" | "lg"`, `disabled`,
+ * `onValueChange(value)` ("" when empty), `defaultCountry`, `variant: "sm" | "default" | "lg"`, `disabled`,
  * `readOnly`, `international`, `countries`, `labels`, `flags`, `flagUrl`,
  * `addInternationalOption`, `countryCallingCodeEditable`, `limitMaxLength`,
  * `focusInputOnCountrySelection`, `initialValueFormat`, `onCountryChange`,
@@ -572,7 +571,7 @@ const FlagComponent = (country, countryName, flags, flagUrl) => el("span", {
 // --- the component ------------------------------------------------------------
 
 const OWN_PROPS = [
-	"class", "variant", "popupClassName", "scrollAreaClassName", "value", "bind", "defaultValue", "onValueChange", "onChange", "defaultCountry",
+	"class", "variant", "popupClassName", "scrollAreaClassName", "value", "bind", "defaultValue", "onValueChange", "defaultCountry",
 	"disabled", "readOnly", "readonly", "international", "countries", "labels", "flags", "flagUrl", "addInternationalOption",
 	"countryCallingCodeEditable", "limitMaxLength", "focusInputOnCountrySelection", "initialValueFormat",
 	"displayInitialValueAsLocalNumber", "onCountryChange", "style", "autocomplete", "autoComplete"
@@ -589,9 +588,9 @@ const setFlag = (node, name, on) => {
 /**
  * @param {object} [props] tel-input props plus:
  * @param {string|Function|Array} [props.value] E.164 value, thunk, or [state, key]
+ * @param {Array} [props.bind] [state, key] two-way binding (same as a tuple value)
  * @param {string} [props.defaultValue] initial E.164 value when uncontrolled
  * @param {Function} [props.onValueChange] (value) => void — E.164, or "" when empty
- * @param {Function} [props.onChange] alias of onValueChange (react-phone-number-input's name)
  * @param {string} [props.defaultCountry] two-letter code, e.g. "US"
  * @param {("sm"|"default"|"lg")} [props.variant]
  * @param {boolean} [props.disabled]
@@ -633,7 +632,9 @@ export const PhoneInput = (...args) => {
 	const anyCountry = () => options[0].value;
 
 	const model = controllable(own.bind || own.value, own.defaultValue, (value) => {
-		[own.onValueChange, own.onChange].filter(Boolean).forEach((callback) => callback(value));
+		if(own.onValueChange) {
+			own.onValueChange(value);
+		}
 	});
 	const external = () => model.get() || undefined;
 

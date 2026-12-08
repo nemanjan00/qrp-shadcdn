@@ -1,7 +1,8 @@
 // Ported from ReUI's c-file-upload-8 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, list, onDispose, state, when } from "@nemanjan00/qrp";
 import { Button, Card, CardContent, cn, Progress, toast } from "@nemanjan00/qrp-shadcdn";
-import { Alert, AlertDescription, AlertTitle, Sortable, SortableItem, SortableItemHandle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Alert, AlertDescription, AlertTitle } from "@nemanjan00/qrp-shadcdn/reui/alert";
+import { Sortable, SortableItem, SortableItemHandle } from "@nemanjan00/qrp-shadcdn/reui/sortable";
 import { CircleAlert as LucideCircleAlert, CircleX as LucideCircleX, CloudUpload as LucideCloudUpload, GripVertical as LucideGripVertical, Image as LucideImage, X as LucideX } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 

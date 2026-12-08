@@ -6,7 +6,7 @@
  */
 import { el } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarGroup, Button, Checkbox, ChartSparkline, Label } from "@nemanjan00/qrp-shadcdn";
-import { Frame, FramePanel, FrameHeader, FrameTitle, FrameDescription } from "@nemanjan00/qrp-shadcdn/reui";
+import { Frame, FramePanel, FrameHeader, FrameTitle, FrameDescription } from "@nemanjan00/qrp-shadcdn/reui/frame";
 import { Play, ArrowRight } from "lucide";
 import { icons } from "./lib/lucide.js";
 

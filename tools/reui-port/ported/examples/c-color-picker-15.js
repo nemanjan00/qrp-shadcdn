@@ -1,7 +1,7 @@
 // Ported from ReUI's c-color-picker-15 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@nemanjan00/qrp-shadcdn";
-import { ColorPicker, ColorPickerContent, ColorPickerInput } from "@nemanjan00/qrp-shadcdn/reui";
+import { ColorPicker, ColorPickerContent, ColorPickerInput } from "@nemanjan00/qrp-shadcdn/reui/color-picker";
 export default function Pattern() {
 	/* React's useId: any page-unique id. */
 	const id = "brand-color";

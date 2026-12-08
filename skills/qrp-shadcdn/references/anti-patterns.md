@@ -52,7 +52,7 @@ Correct: `import { Button } from "@nemanjan00/qrp-shadcdn"`
 ### 10. The wrong Badge (validate_usage, visual)
 
 Incorrect: `import { Badge } from "@nemanjan00/qrp-shadcdn"; Badge({ variant: "success-light" }, "Paid")`
-Correct: `import { Badge } from "@nemanjan00/qrp-shadcdn/reui"` for status variants; the main entry's Badge is shadcn's
+Correct: `import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge"` for status variants; the main entry's Badge is shadcn's
 
 ### 11. asChild (validate_usage)
 

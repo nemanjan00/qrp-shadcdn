@@ -1,7 +1,8 @@
 // Ported from ReUI's c-sortable-5 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, list, state } from "@nemanjan00/qrp";
 import { Switch } from "@nemanjan00/qrp-shadcdn";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle, Sortable, SortableItem, SortableItemHandle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@nemanjan00/qrp-shadcdn/reui/frame";
+import { Sortable, SortableItem, SortableItemHandle } from "@nemanjan00/qrp-shadcdn/reui/sortable";
 import { GripVertical } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const defaultChannels = [{

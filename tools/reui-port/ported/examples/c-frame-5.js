@@ -4,7 +4,7 @@
 // goes in as a one-item array to get the wrapping button.
 import { el } from "@nemanjan00/qrp";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@nemanjan00/qrp-shadcdn";
-import { Frame, FrameHeader, FramePanel, FrameTitle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Frame, FrameHeader, FramePanel, FrameTitle } from "@nemanjan00/qrp-shadcdn/reui/frame";
 import { ChevronRight } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {

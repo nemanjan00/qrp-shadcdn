@@ -3,7 +3,8 @@
 
 import { el, state } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Button } from "@nemanjan00/qrp-shadcdn";
-import { Badge, DataGrid, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { DataGrid, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 import { ChevronDown, ChevronUp } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const demoData = [{

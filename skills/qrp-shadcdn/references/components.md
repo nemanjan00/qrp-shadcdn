@@ -65,7 +65,7 @@ Callback names are consistent: `onValueChange`, `onCheckedChange`, `onOpenChange
 ## Which entry
 
 - `@nemanjan00/qrp-shadcdn`: the shadcn components, `cn`/`variants`/`part`, icons (`CheckIcon`…), toasts, dialogs, and all of qrp's core re-exported (`state`, `el`, `list`, `when`, `mount`…).
-- `@nemanjan00/qrp-shadcdn/reui`: ReUI's primitives. `Badge`, `badgeVariants`, `Alert*` there are ReUI's (with `success-light` and friends); the main entry's are shadcn's. Import each from the entry you mean. Anything from `/reui` needs that entry's optional peers installed (`date-fns`, `@date-fns/tz`, `@tanstack/table-core`, `@tanstack/virtual-core`, `libphonenumber-js`): bundlers link every module the entry re-exports.
+- `@nemanjan00/qrp-shadcdn/reui/<name>`: one entry per ReUI primitive (`/reui/data-grid`, `/reui/rating`; `get_component` gives each one's `entry`). `Badge`, `badgeVariants` (`/reui/badge`) and `Alert*` (`/reui/alert`) there are ReUI's (with `success-light` and friends); the main entry's are shadcn's. Import each from the entry you mean. A primitive's entry needs only the optional peers it uses (Data Grid: `@tanstack/table-core`, `@tanstack/virtual-core`; Cascader: `@tanstack/virtual-core`; Event Calendar, Gantt: `date-fns`, `@date-fns/tz`; Date Selector, Filters: `date-fns`; Phone Input: `libphonenumber-js`; Code Block: `shiki`; the rest: none). Never import from the aggregate `/reui`: bundlers link every module it re-exports, so it needs every optional peer.
 - `@nemanjan00/qrp-shadcdn/styles/<look>.js` (+ `.css`): a look. `@nemanjan00/qrp-shadcdn/styles`: `setStyle`, `getStyle`.
 
 There is no `@nemanjan00/qrp-shadcdn/components/...` import: the package's `exports` map allows only the entries above.

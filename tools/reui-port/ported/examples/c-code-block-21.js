@@ -1,6 +1,6 @@
 // Ported from ReUI's c-code-block-21 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
-import { CodeBlock, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle } from "@nemanjan00/qrp-shadcdn/reui";
+import { CodeBlock, CodeBlockCopyButton, CodeBlockHeader, CodeBlockTitle } from "@nemanjan00/qrp-shadcdn/reui/code-block";
 /*
  * Terminal output with ANSI-style color, built as plain `lines`. Each token
  * carries its own light and dark color, so no grammar and no highlighter run:

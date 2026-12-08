@@ -1,6 +1,6 @@
 // Ported from ReUI's c-file-type-11 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
-import { FileType } from "@nemanjan00/qrp-shadcdn/reui";
+import { FileType } from "@nemanjan00/qrp-shadcdn/reui/file-type";
 /* None of these is in the built-in table. Each color keeps the white label
    text at 4.5:1 or better: 700 for teal and orange, 600 for indigo and rose. */
 const FORMATS = [{

@@ -1,7 +1,8 @@
 // Ported from ReUI's c-code-block-3 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, effect, onDispose } from "@nemanjan00/qrp";
 import { Button, ScrollArea, ScrollBar } from "@nemanjan00/qrp-shadcdn";
-import { Badge, CodeBlock, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockLanguage, CodeBlockTitle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { CodeBlock, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader, CodeBlockLanguage, CodeBlockTitle } from "@nemanjan00/qrp-shadcdn/reui/code-block";
 /*
  * The sample deliberately omits its import statements: the registry verifier
  * scans raw file text for import shapes and would read them as real package

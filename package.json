@@ -19,6 +19,118 @@
 			"types": "./reui/index.d.ts",
 			"default": "./reui/index.js"
 		},
+		"./reui/alert": {
+			"types": "./reui/alert.d.ts",
+			"default": "./reui/alert.js"
+		},
+		"./reui/autocomplete": {
+			"types": "./reui/autocomplete.d.ts",
+			"default": "./reui/autocomplete.js"
+		},
+		"./reui/badge": {
+			"types": "./reui/badge.d.ts",
+			"default": "./reui/badge.js"
+		},
+		"./reui/cascader": {
+			"types": "./reui/cascader.d.ts",
+			"default": "./reui/cascader.js"
+		},
+		"./reui/code-block": {
+			"types": "./reui/code-block.d.ts",
+			"default": "./reui/code-block.js"
+		},
+		"./reui/color-picker": {
+			"types": "./reui/color-picker.d.ts",
+			"default": "./reui/color-picker.js"
+		},
+		"./reui/data-grid": {
+			"types": "./reui/data-grid.d.ts",
+			"default": "./reui/data-grid.js"
+		},
+		"./reui/data-grid-cell-selection": {
+			"types": "./reui/data-grid-cell-selection.d.ts",
+			"default": "./reui/data-grid-cell-selection.js"
+		},
+		"./reui/date-selector": {
+			"types": "./reui/date-selector.d.ts",
+			"default": "./reui/date-selector.js"
+		},
+		"./reui/emoji-picker": {
+			"types": "./reui/emoji-picker.d.ts",
+			"default": "./reui/emoji-picker.js"
+		},
+		"./reui/event-calendar": {
+			"types": "./reui/event-calendar.d.ts",
+			"default": "./reui/event-calendar.js"
+		},
+		"./reui/file-type": {
+			"types": "./reui/file-type.d.ts",
+			"default": "./reui/file-type.js"
+		},
+		"./reui/filters": {
+			"types": "./reui/filters.d.ts",
+			"default": "./reui/filters.js"
+		},
+		"./reui/frame": {
+			"types": "./reui/frame.d.ts",
+			"default": "./reui/frame.js"
+		},
+		"./reui/gantt": {
+			"types": "./reui/gantt.d.ts",
+			"default": "./reui/gantt.js"
+		},
+		"./reui/icon-stack": {
+			"types": "./reui/icon-stack.d.ts",
+			"default": "./reui/icon-stack.js"
+		},
+		"./reui/icon-tile": {
+			"types": "./reui/icon-tile.d.ts",
+			"default": "./reui/icon-tile.js"
+		},
+		"./reui/kanban": {
+			"types": "./reui/kanban.d.ts",
+			"default": "./reui/kanban.js"
+		},
+		"./reui/number-field": {
+			"types": "./reui/number-field.d.ts",
+			"default": "./reui/number-field.js"
+		},
+		"./reui/phone-input": {
+			"types": "./reui/phone-input.d.ts",
+			"default": "./reui/phone-input.js"
+		},
+		"./reui/rating": {
+			"types": "./reui/rating.d.ts",
+			"default": "./reui/rating.js"
+		},
+		"./reui/scrollspy": {
+			"types": "./reui/scrollspy.d.ts",
+			"default": "./reui/scrollspy.js"
+		},
+		"./reui/signature-pad": {
+			"types": "./reui/signature-pad.d.ts",
+			"default": "./reui/signature-pad.js"
+		},
+		"./reui/sortable": {
+			"types": "./reui/sortable.d.ts",
+			"default": "./reui/sortable.js"
+		},
+		"./reui/stepper": {
+			"types": "./reui/stepper.d.ts",
+			"default": "./reui/stepper.js"
+		},
+		"./reui/time-picker": {
+			"types": "./reui/time-picker.d.ts",
+			"default": "./reui/time-picker.js"
+		},
+		"./reui/timeline": {
+			"types": "./reui/timeline.d.ts",
+			"default": "./reui/timeline.js"
+		},
+		"./reui/tree": {
+			"types": "./reui/tree.d.ts",
+			"default": "./reui/tree.js"
+		},
 		"./qrp-shadcdn.css": "./dist/qrp-shadcdn.css",
 		"./theme.css": "./styles/theme.css",
 		"./styles": {

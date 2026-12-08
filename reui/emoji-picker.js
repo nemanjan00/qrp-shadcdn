@@ -937,17 +937,6 @@ const toValues = (value) => {
 	return value ? [value] : [];
 };
 
-const isTuple = (source) => Array.isArray(source) && source.length === 2 && typeof source[1] === "string" && source[0] && typeof source[0] === "object";
-
-/* controllable() for a controlled prop: `[state, "key"]` binds, a thunk
-   drives, and a plain value (null and arrays such as ["😀", "🎉"] included)
-   is held, as React's `value={null}` is; undefined is uncontrolled. */
-const controlOf = (source, fallback, onChange) => {
-	const plain = source !== undefined && typeof source !== "function" && !isTuple(source);
-
-	return controllable(plain ? () => source : source, fallback, onChange);
-};
-
 const normalizeCustom = (emoji) => ({
 	id: emoji.id,
 	emoji: "",
@@ -1028,14 +1017,14 @@ const createPicker = (own) => {
 	picker.labels = () => picker.i18n().labels;
 	picker.functions = () => picker.i18n().functions;
 
-	/* Values, open state and query: controlOf() (a plain value is held,
-	   `[state, "key"]` binds, a thunk drives). */
-	const valueControl = controlOf(own.value, multiple ? toValues(own.defaultValue) : (own.defaultValue || null), own.onValueChange);
-	const openControl = controlOf(own.open, Boolean(own.defaultOpen), own.onOpenChange);
-	const queryControl = controlOf(own.query, "", own.onQueryChange);
+	/* Values, open state and query: controllable() (a plain value seeds,
+	   `[state, "key"]` binds, a thunk drives; `value: () => null` holds none). */
+	const valueControl = controllable(own.bind || own.value, multiple ? toValues(own.defaultValue) : (own.defaultValue || null), own.onValueChange);
+	const openControl = controllable(own.open, Boolean(own.defaultOpen), own.onOpenChange);
+	const queryControl = controllable(own.query, own.defaultQuery === undefined ? "" : own.defaultQuery, own.onQueryChange);
 
 	picker.values = () => toValues(valueControl.get());
-	picker.valueMode = () => own.value !== undefined || own.defaultValue !== undefined || multiple || Boolean(own.name);
+	picker.valueMode = () => own.value !== undefined || own.bind !== undefined || own.defaultValue !== undefined || multiple || Boolean(own.name);
 	picker.commitValues = (next) => {
 		const current = untracked(picker.values);
 
@@ -1131,7 +1120,7 @@ const createPicker = (own) => {
 	picker.findByValue = (value) => byValue().get(bare(value));
 
 	/* Recent. A bound or driven list; otherwise localStorage or memory. */
-	const recentControl = own.recent === undefined ? null : controlOf(own.recent, [], null);
+	const recentControl = own.recent === undefined ? null : controllable(own.recent, [], null);
 	const recentStorageKey = () => (own.recentStorageKey === undefined ? "reui-emoji-picker-recent" : own.recentStorageKey);
 	const storedRecent = memo(() => [own.recent === undefined ? readStored(recentStorageKey()) : null], parseRecent);
 
@@ -1161,7 +1150,7 @@ const createPicker = (own) => {
 	});
 
 	/* Skin tone. A bound or driven tone; otherwise localStorage or memory. */
-	const toneControl = own.skinTone === undefined ? null : controlOf(own.skinTone, 0, null);
+	const toneControl = own.skinTone === undefined ? null : controllable(own.skinTone, 0, null);
 	const skinToneStorageKey = () => (own.skinToneStorageKey === undefined ? "reui-emoji-picker-skin-tone" : own.skinToneStorageKey);
 
 	picker.skinTone = () => {
@@ -1645,10 +1634,10 @@ const PickerPopover = popupRoot("popover", {
 });
 
 const PICKER_KEYS = [
-	"class", "multiple", "value", "defaultValue", "onValueChange", "max", "onEmojiSelect", "open", "defaultOpen",
+	"class", "multiple", "value", "bind", "defaultValue", "onValueChange", "max", "onEmojiSelect", "open", "defaultOpen",
 	"onOpenChange", "closeOnSelect", "data", "locale", "dataUrl", "shortcodes", "emojiVersion", "categories", "filter",
 	"customEmojis", "customCategories", "recentMode", "recentLimit", "recent", "defaultRecent", "onRecentChange",
-	"recentStorageKey", "skinTone", "defaultSkinTone", "onSkinToneChange", "skinToneStorageKey", "query", "onQueryChange",
+	"recentStorageKey", "skinTone", "defaultSkinTone", "onSkinToneChange", "skinToneStorageKey", "query", "defaultQuery", "onQueryChange",
 	"size", "columns", "renderEmoji", "disabled", "invalid", "name", "form", "required", "inputRef", "id", "aria-label",
 	"aria-labelledby", "aria-describedby", "i18n"
 ];
@@ -1680,10 +1669,8 @@ const formField = (picker) => {
 		}
 	});
 
-	if(typeof own.inputRef === "function") {
+	if(own.inputRef) {
 		own.inputRef(field);
-	} else if(own.inputRef && typeof own.inputRef === "object") {
-		own.inputRef.current = field;
 	}
 
 	/* The restore waits a task, like a native reset's default action. */

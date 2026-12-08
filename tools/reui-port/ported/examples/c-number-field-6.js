@@ -4,7 +4,7 @@
 // change and clear on reset.
 import { el, state, when } from "@nemanjan00/qrp";
 import { Alert, AlertDescription, Button, Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSet, toast } from "@nemanjan00/qrp-shadcdn";
-import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput } from "@nemanjan00/qrp-shadcdn/reui";
+import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput } from "@nemanjan00/qrp-shadcdn/reui/number-field";
 import { CircleAlert } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 

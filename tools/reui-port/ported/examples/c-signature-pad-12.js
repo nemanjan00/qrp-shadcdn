@@ -1,7 +1,7 @@
 // Ported from ReUI's c-signature-pad-12 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button } from "@nemanjan00/qrp-shadcdn";
-import { SignaturePad, SignaturePadArea, SignaturePadGuide, SignaturePadPlaceholder } from "@nemanjan00/qrp-shadcdn/reui";
+import { SignaturePad, SignaturePadArea, SignaturePadGuide, SignaturePadPlaceholder } from "@nemanjan00/qrp-shadcdn/reui/signature-pad";
 export default function Pattern() {
 	/* `setApi` reaches the pad from code outside its tree, such as a form
      library's submit handler. */

@@ -41,7 +41,7 @@ const escapeValue = (value) => (typeof CSS !== "undefined" && CSS.escape ? CSS.e
  */
 export const Scrollspy = (...args) => {
 	const { props, children } = parseArgs(args);
-	const [own, rest] = pick(props, ["target", "targetRef", "onUpdate", "offset", "smooth", "dataAttribute", "history", "throttleTime"]);
+	const [own, rest] = pick(props, ["target", "onUpdate", "offset", "smooth", "dataAttribute", "history", "throttleTime"]);
 	const offset = own.offset === undefined ? 0 : own.offset;
 	const smooth = own.smooth !== false;
 	const history = own.history !== false;
@@ -52,15 +52,7 @@ export const Scrollspy = (...args) => {
 
 	const root = el("div", Object.assign({ "data-slot": "scrollspy" }, rest), ...children);
 
-	const target = () => {
-		const source = own.target === undefined ? own.targetRef : own.target;
-
-		if(source && typeof source === "object" && "current" in source) {
-			return source.current;
-		}
-
-		return read(source);
-	};
+	const target = () => read(own.target);
 	const anchors = () => Array.from(root.querySelectorAll(`[${anchorAttr}]`));
 	const offsetFor = (anchor) => {
 		const custom = anchor.getAttribute(offsetAttr);

@@ -1,7 +1,7 @@
 // Ported from ReUI's c-time-picker-8 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { uid, Field, FieldGroup, FieldLabel } from "@nemanjan00/qrp-shadcdn";
-import { TimePicker, formatTimeValue, parseTimeValue } from "@nemanjan00/qrp-shadcdn/reui";
+import { TimePicker, formatTimeValue, parseTimeValue } from "@nemanjan00/qrp-shadcdn/reui/time-picker";
 /* The range cannot cross midnight: the start stops at 23:30, so the shortest
    meeting still ends by 23:45, the last 15-minute slot of the day. */
 const STEP = 15;

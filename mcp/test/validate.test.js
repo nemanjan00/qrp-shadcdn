@@ -30,7 +30,8 @@ import { thing } from "@nemanjan00/qrp-shadcdn/nope";
 `).then((answer) => {
 	const unknown = answer.findings.filter((finding) => finding.code === "unknown-export");
 	assert.deepEqual(unknown[0].suggestions.slice(0, 1), ["Select"]);
-	assert.ok(unknown[1].fix.includes("@nemanjan00/qrp-shadcdn/reui"));
+	// DataGrid's own entry, not the aggregate /reui (which pulls in every optional peer).
+	assert.ok(unknown[1].fix.includes("\"@nemanjan00/qrp-shadcdn/reui/data-grid\""));
 	["default-import", "deep-import", "unknown-entry"].forEach((code) => assert.ok(codes(answer).includes(code), code));
 	assert.equal(answer.ok, false);
 }));
@@ -78,7 +79,24 @@ test("planned components: documented, DOM attribute, not documented", () => help
 	const switchVerdicts = answer.planned.find((entry) => entry.component === "Switch").props;
 	assert.deepEqual(switchVerdicts.map((entry) => entry.verdict), ["documented", "notDocumented", "dom-attribute"]);
 	assert.deepEqual(switchVerdicts[1].suggestions, ["onCheckedChange"]);
-	assert.equal(answer.planned.find((entry) => entry.component === "DataGrid").entry, "@nemanjan00/qrp-shadcdn/reui");
+	assert.equal(answer.planned.find((entry) => entry.component === "DataGrid").entry, "@nemanjan00/qrp-shadcdn/reui/data-grid");
 	assert.ok(answer.findings.some((finding) => finding.component === "DataGrid" && finding.message.includes("`data`")));
 	assert.ok(answer.findings.some((finding) => finding.component === "Swtich" && finding.suggestions.includes("Switch")));
+}));
+
+test("per-primitive ReUI entries: known, checked against the aggregate's signatures", () => run(`import { Rating } from "@nemanjan00/qrp-shadcdn/reui/rating";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { DataGrid } from "@nemanjan00/qrp-shadcdn/reui/rating";
+import { Stepper } from "@nemanjan00/qrp-shadcdn/reui/stepper.js";
+Rating({ value: 3, ratingg: 2 });
+Badge({ variant: "success-light" }, "Active");
+`).then((answer) => {
+	assert.equal(codes(answer).includes("unknown-entry"), false);
+	const deep = answer.findings.filter((finding) => finding.code === "deep-import");
+	assert.equal(deep.length, 1);
+	assert.ok(deep[0].fix.includes("\"@nemanjan00/qrp-shadcdn/reui/stepper\""));
+	const unknown = answer.findings.filter((finding) => finding.code === "unknown-export");
+	assert.equal(unknown.length, 1);
+	assert.ok(unknown[0].fix.includes("\"@nemanjan00/qrp-shadcdn/reui/data-grid\""));
+	assert.ok(answer.findings.some((finding) => finding.message && finding.message.includes("ratingg")));
 }));

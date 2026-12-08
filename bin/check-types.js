@@ -11,12 +11,18 @@ import fs from "node:fs";
 import nodePath from "node:path";
 import process from "node:process";
 
-// Each package entry and its declarations.
+// Each package entry and its declarations: the main, aggregate ReUI and
+// styles entries, then every per-primitive ReUI entry package.json exports
+// (`./reui/rating` → reui/rating.d.ts and reui/rating.js).
+const PER_PRIMITIVE = /^\.\/reui\/[a-z0-9-]+$/;
+const PACKAGE = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const ENTRIES = [
 	{ dts: "index.d.ts", entry: "../index.js" },
 	{ dts: "reui/index.d.ts", entry: "../reui/index.js" },
 	{ dts: "styles/index.d.ts", entry: "../styles/index.js" }
-];
+].concat(Object.entries(PACKAGE.exports)
+	.filter(([key]) => PER_PRIMITIVE.test(key))
+	.map(([, target]) => ({ dts: target.types.slice(2), entry: `../${target.default.slice(2)}` })));
 const PENDING = [];
 
 // `export const|function|let|class Name` and `export { a, b as c } from …`.

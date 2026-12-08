@@ -1,7 +1,7 @@
 // Ported from ReUI's c-filters-8 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, Checkbox, Label, NativeSelect, NativeSelectOption, RadioGroup, RadioGroupItem, Switch, ToggleGroup, ToggleGroupItem, cn } from "@nemanjan00/qrp-shadcdn";
-import { Filters, createFilterQuery, createFilterRule } from "@nemanjan00/qrp-shadcdn/reui";
+import { Filters, createFilterQuery, createFilterRule } from "@nemanjan00/qrp-shadcdn/reui/filters";
 import { CreditCard, Globe, KeyRound, MonitorSmartphone, ShieldCheck } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /* -------------------------------------------------------------------------- */

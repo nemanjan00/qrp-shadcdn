@@ -1,7 +1,7 @@
 // Ported from ReUI's c-date-selector-3 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { state, when, effect, untracked } from "@nemanjan00/qrp";
 import { Button, Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@nemanjan00/qrp-shadcdn";
-import { DateSelector, formatDateValue } from "@nemanjan00/qrp-shadcdn/reui";
+import { DateSelector, formatDateValue } from "@nemanjan00/qrp-shadcdn/reui/date-selector";
 import { Calendar } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {
@@ -43,7 +43,7 @@ export default function Pattern() {
 	// The popup unmounts when closed: a fresh DateSelector per open.
 	when(() => s.open, () => DateSelector({
 		value: () => s.internalValue,
-		onChange: value => {
+		onValueChange: value => {
 			s.internalValue = value;
 		},
 		showInput: true

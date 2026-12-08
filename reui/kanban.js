@@ -24,9 +24,9 @@
 
 import { el, state, effect } from "@nemanjan00/qrp";
 import { createContext } from "@nemanjan00/qrp/context";
-import { parseArgs, pick, cn } from "../utils/index.js";
+import { parseArgs, pick, cn, controllable } from "../utils/index.js";
 import {
-	DndContext, createDnd, attachOverlay, arrayMove, valueSource, overlayScope, inOverlay, keepFocus,
+	DndContext, createDnd, attachOverlay, arrayMove, overlayScope, inOverlay, keepFocus,
 	closestCenter, pointerWithin, rectIntersection, getFirstCollision, sortableAttributes, followTransform
 } from "./sortable.core.js";
 
@@ -40,7 +40,9 @@ const ItemContext = createContext(null);
  * Kanban root.
  *
  * @param {object} props
- * @param {object|Function|Array} props.value `{ [column]: items[] }`, thunk, or [state, key]
+ * @param {object|Function|Array} [props.value] `{ [column]: items[] }`, thunk, or [state, key]
+ * @param {Array} [props.bind] [state, key] two-way binding (same as a tuple value)
+ * @param {object} [props.defaultValue] initial columns when uncontrolled
  * @param {Function} props.getItemValue (item) => unique id (matches KanbanItem `value`)
  * @param {Function} [props.onValueChange] (columns) => void
  * @param {Function} [props.onMove] ({ event, activeContainer, activeIndex, overContainer, overIndex }) => void
@@ -54,9 +56,9 @@ const ItemContext = createContext(null);
  */
 export const Kanban = (...args) => {
 	const { props, children } = parseArgs(args);
-	const [own, rest] = pick(props, ["class", "value", "onValueChange", "getItemValue", "onMove", "onValueCommit", "restoreOnCancel",
+	const [own, rest] = pick(props, ["class", "value", "bind", "defaultValue", "onValueChange", "getItemValue", "onMove", "onValueCommit", "restoreOnCancel",
 		"onDragStart", "onDragEnd", "onDragCancel", "accessibility", "modifiers", "as"]);
-	const value = valueSource(own.value, own.onValueChange);
+	const value = controllable(own.bind || own.value, own.defaultValue || {}, own.onValueChange);
 	const columns = () => value.get() || {};
 	const setColumns = (next) => keepFocus(() => value.set(next));
 	const getId = (item) => String(own.getItemValue(item));

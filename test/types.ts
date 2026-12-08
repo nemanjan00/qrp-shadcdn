@@ -333,7 +333,10 @@ RTimeline({ defaultValue: 3 });
 RTItem({ class: "x" }, "x");
 const spyTarget = document.createElement("div");
 Scrollspy({ target: () => spyTarget, offset: 50, smooth: false, history: false, onUpdate: (id: string) => void id }, "nav");
-Scrollspy({ targetRef: { current: document }, dataAttribute: "spy" });
+Scrollspy({ target: () => document, dataAttribute: "spy" });
+// No React-style ref: pass the element or a thunk.
+const spyNoRef: "targetRef" extends keyof import("../reui/scrollspy.js").ScrollspyProps ? never : true = true;
+void spyNoRef;
 
 // reui Autocomplete / DateSelector
 import { Autocomplete as RAutocomplete, AutocompleteInput as RACInput, AutocompleteContent as RACContent, AutocompleteEmpty as RACEmpty, AutocompleteList as RACList, AutocompleteItem as RACItem, AutocompleteGroup as RACGroup, AutocompleteGroupLabel as RACGroupLabel, AutocompleteCollection as RACCollection, autocompleteInputVariants, DateSelector, createDateSelector, formatDateValue, DEFAULT_DATE_SELECTOR_I18N, type DateSelectorValue } from "../reui/index.js";
@@ -346,7 +349,7 @@ void autocompleteInputVariants({ size: "lg" });
 // @ts-expect-error — unknown size
 RACInput({ size: "xl" });
 const dsState = state({ value: undefined as DateSelectorValue | undefined });
-DateSelector({ value: () => dsState.value, onChange: (value: DateSelectorValue) => { dsState.value = value; }, label: "Due", inputHint: "2025", weekStartsOn: 1, i18n: { today: "Hoy" } });
+DateSelector({ value: () => dsState.value, onValueChange: (value: DateSelectorValue) => { dsState.value = value; }, label: "Due", inputHint: "2025", weekStartsOn: 1, i18n: { today: "Hoy" } });
 void formatDateValue({ period: "year", operator: "is", year: 2025 }, DEFAULT_DATE_SELECTOR_I18N, "MM/dd/yyyy");
 void createDateSelector({ presetMode: "before" }).currentValue().period;
 // @ts-expect-error — unknown period
@@ -363,7 +366,7 @@ void parseNumber("1,234.5", "en-US");
 // @ts-expect-error — unknown size
 NumberFieldGroup({ size: "xl" });
 const piState = state({ phone: "+12125551234" });
-PhoneInput({ value: [piState, "phone"], defaultCountry: "US", variant: "lg", placeholder: "Phone", onChange: (value: string) => void value });
+PhoneInput({ value: [piState, "phone"], defaultCountry: "US", variant: "lg", placeholder: "Phone", onValueChange: (value: string) => void value });
 PhoneInput({ defaultValue: "+31612345678", onValueChange: (value: string) => void value });
 void PHONE_INPUT_COUNTRY_LABELS.US;
 // @ts-expect-error — unknown variant
@@ -408,8 +411,8 @@ Sortable({ value: [], getItemValue: (item: string) => item, strategy: "diagonal"
 // reui SignaturePad / TimePicker
 import { SignaturePad, SignaturePadArea, SignaturePadControls, SignaturePadUndo, SignaturePadClear, SignaturePadSave, SignaturePadPreview, signaturePadToSVG, type SignaturePadStroke, type SignaturePadApi, TimePicker as RTimePicker, TimePickerPanel as RTPPanel, TimePickerColumns as RTPColumns, TimePickerFooter as RTPFooter, TimePickerNow as RTPNow, parseTimeValue, formatTimeValue } from "../reui/index.js";
 const spState = state({ strokes: [] as SignaturePadStroke[] });
-const spApi: { current: SignaturePadApi | null } = { current: null };
-SignaturePad({ value: [spState, "strokes"], apiRef: spApi, pointerTypes: ["pen"], format: "json" }, SignaturePadArea({ variant: "muted" }, SignaturePadControls({ position: "top-end" }, SignaturePadUndo(), SignaturePadClear(), SignaturePadSave({ format: "svg", onSave: (value: string) => void value }))));
+const spApi: { pad: SignaturePadApi | null } = { pad: null };
+SignaturePad({ value: [spState, "strokes"], setApi: (api) => { spApi.pad = api; }, pointerTypes: ["pen"], format: "json" }, SignaturePadArea({ variant: "muted" }, SignaturePadControls({ position: "top-end" }, SignaturePadUndo(), SignaturePadClear(), SignaturePadSave({ format: "svg", onSave: (value: string) => void value }))));
 void SignaturePadPreview({ strokes: () => spState.strokes }); void signaturePadToSVG(spState.strokes, { padding: 4 });
 SignaturePad({ setApi: (api: SignaturePadApi) => api.clear() });
 // @ts-expect-error — unknown area variant
@@ -457,28 +460,32 @@ RStepper({ orientation: "diagonal" });
 
 // reui Gantt
 import { Gantt, GanttNav, GanttView, GanttToolbar, GanttScaleSwitcher, ganttLib, getGanttDateRange, type GanttApi, type GanttEvent, type GanttResource } from "../reui/index.js";
-const ganttApi: { current: GanttApi | null } = { current: null };
+const ganttApi: { gantt: GanttApi | null } = { gantt: null };
 const ganttEvents: GanttEvent[] = [{ id: "a", title: "Build", start: new Date(), end: new Date(), allDay: true, resourceId: "build", progress: 40 }];
 const ganttResources: GanttResource[] = [{ id: "team", title: "Team", children: [{ id: "build", title: "Build" }] }];
-Gantt({ defaultEvents: ganttEvents, resources: () => ganttResources, defaultScale: "month", apiRef: ganttApi, treePanel: { width: 240 },
+Gantt({ defaultEvents: ganttEvents, resources: () => ganttResources, defaultScale: "month", setApi: (api) => { ganttApi.gantt = api; }, treePanel: { width: 240 },
 	offDays: true, onEventUpdate: ({ start, end }) => ({ start, end }), columns: [{ id: "owner", render: ({ isGroup }) => (isGroup ? null : "Ada") }] },
 GanttNav(), GanttToolbar(GanttScaleSwitcher({ scales: ["week", "month"] })), GanttView());
 ganttLib.resolveOffDay(new Date(), "UTC", true);
 getGanttDateRange("week", new Date(), { timeZone: "UTC", weekStartsOn: 1 }).activeRange.start.getTime();
 // @ts-expect-error — unknown scale
 Gantt({ defaultScale: "decade" });
+// No React-style apiRef: use setApi.
+type DeclaredKeys<T> = keyof { [K in keyof T as string extends K ? never : K]: T[K] };
+const ganttNoApiRef: "apiRef" extends DeclaredKeys<import("../reui/gantt.js").GanttProps> ? never : true = true;
+void ganttNoApiRef;
 
 // reui EventCalendar
 import { EventCalendar, EventCalendarNav, EventCalendarContent, EventCalendarToolbar, createEventCalendar, parseRRuleString, type EventCalendarApi, type CalendarEvent, type EventCalendarSlotDraft } from "../reui/index.js";
-const ecApi: { current: EventCalendarApi | null } = { current: null };
+const ecApi: { calendar: EventCalendarApi | null } = { calendar: null };
 const ecEvents: CalendarEvent<{ room: string }>[] = [{ id: "a", title: "Sync", start: new Date(), end: new Date(), resourceId: "r1", data: { room: "A" } }];
-EventCalendar({ defaultEvents: ecEvents, defaultView: "week", apiRef: ecApi, interval: 30, timeZone: () => "UTC",
+EventCalendar({ defaultEvents: ecEvents, defaultView: "week", setApi: (api) => { ecApi.calendar = api; }, interval: 30, timeZone: () => "UTC",
 	resources: [{ id: "r1", title: "Room 1" }], canSelectSlot: (slot: EventCalendarSlotDraft) => slot.end > slot.start,
 	renderEvent: ({ occurrence }) => occurrence.event.title, onEventClick: (occurrence, e) => e.preventDefault() },
 EventCalendarNav({ showViewSwitcher: false }), EventCalendarToolbar("tools"), EventCalendarContent());
 createEventCalendar({ defaultEvents: ecEvents }).api.findOverlapping({ start: new Date(), end: new Date() }).length;
 const ecCalendar = createEventCalendar({ defaultEvents: ecEvents, defaultView: "month" });
-EventCalendar({ calendar: ecCalendar, apiRef: (api: EventCalendarApi) => api.setView("week") }, EventCalendarContent());
+EventCalendar({ calendar: ecCalendar, setApi: (api: EventCalendarApi) => api.setView("week") }, EventCalendarContent());
 parseRRuleString("FREQ=WEEKLY;BYDAY=MO").freq;
 // @ts-expect-error — unknown view
 EventCalendar({ defaultView: "year" });

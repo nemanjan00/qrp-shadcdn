@@ -1,7 +1,7 @@
 // Ported from ReUI's c-tooltip-15 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { Tag as LucideTag } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {

@@ -1,7 +1,7 @@
 // Ported from ReUI's c-gantt-1 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, Card, CardContent, Label, Popover, PopoverContent, PopoverTrigger, RadioGroup, RadioGroupItem, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from "@nemanjan00/qrp-shadcdn";
-import { Gantt, GanttNav, GanttToolbar, GanttView } from "@nemanjan00/qrp-shadcdn/reui";
+import { Gantt, GanttNav, GanttToolbar, GanttView } from "@nemanjan00/qrp-shadcdn/reui/gantt";
 import { RotateCcw, Settings } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 import { addDays, startOfDay, startOfWeek } from "date-fns";

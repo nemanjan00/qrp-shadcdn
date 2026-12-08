@@ -1,7 +1,7 @@
 // Ported from ReUI's c-gantt-4 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Button, Card, CardContent } from "@nemanjan00/qrp-shadcdn";
-import { Gantt, GanttNav, GanttToolbar, GanttView } from "@nemanjan00/qrp-shadcdn/reui";
+import { Gantt, GanttNav, GanttToolbar, GanttView } from "@nemanjan00/qrp-shadcdn/reui/gantt";
 import { Plus } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 import { addDays, startOfDay, startOfWeek } from "date-fns";

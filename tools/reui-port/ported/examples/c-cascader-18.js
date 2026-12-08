@@ -1,7 +1,7 @@
 // Ported from ReUI's c-cascader-18 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button } from "@nemanjan00/qrp-shadcdn";
-import { Cascader, CascaderContent, CascaderEmpty, CascaderInput, CascaderItems, CascaderList, CascaderNav, CascaderPanel, CascaderStatus, CascaderTrigger, useCascaderSelection, withCascader } from "@nemanjan00/qrp-shadcdn/reui";
+import { Cascader, CascaderContent, CascaderEmpty, CascaderInput, CascaderItems, CascaderList, CascaderNav, CascaderPanel, CascaderStatus, CascaderTrigger, useCascaderSelection, withCascader } from "@nemanjan00/qrp-shadcdn/reui/cascader";
 import { Compass, Globe } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const globeIcon = lucideIcon("globe", Globe, {

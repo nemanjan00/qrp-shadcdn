@@ -1,7 +1,7 @@
 // Ported from ReUI's c-emoji-picker-8 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle, NativeSelect, NativeSelectOption, uid } from "@nemanjan00/qrp-shadcdn";
-import { EmojiPicker, EmojiPickerCategories, EmojiPickerFooter, EmojiPickerList, EmojiPickerPanel, EmojiPickerPreview, EmojiPickerSearch, EmojiPickerSkinTone } from "@nemanjan00/qrp-shadcdn/reui";
+import { EmojiPicker, EmojiPickerCategories, EmojiPickerFooter, EmojiPickerList, EmojiPickerPanel, EmojiPickerPreview, EmojiPickerSearch, EmojiPickerSkinTone } from "@nemanjan00/qrp-shadcdn/reui/emoji-picker";
 /* Emoji names, keywords and category labels come from each locale's data.
    These are the picker's own strings and the copy around it. No `panel`
    label: the card title names the panel instead. English needs no

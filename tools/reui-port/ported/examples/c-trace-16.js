@@ -1,7 +1,7 @@
 // Ported from ReUI's c-trace-16 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { batch, el, state, when } from "@nemanjan00/qrp";
 import { Button, Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { CornerDownRight, Package, ShieldAlert, ShieldCheck } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const ADVISORIES = [{

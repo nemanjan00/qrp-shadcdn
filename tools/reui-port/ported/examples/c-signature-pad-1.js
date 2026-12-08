@@ -1,6 +1,6 @@
 // Ported from ReUI's c-signature-pad-1 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
-import { SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadControls, SignaturePadPlaceholder, SignaturePadPreview, SignaturePadSave } from "@nemanjan00/qrp-shadcdn/reui";
+import { SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadControls, SignaturePadPlaceholder, SignaturePadPreview, SignaturePadSave } from "@nemanjan00/qrp-shadcdn/reui/signature-pad";
 export default function Pattern() {
 	const s = state({
 		saved: []

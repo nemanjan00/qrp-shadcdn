@@ -1,7 +1,7 @@
 // Ported from ReUI's c-data-grid-32 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Button, Card, CardAction, CardHeader, CardTitle } from "@nemanjan00/qrp-shadcdn";
-import { DataGrid, DataGridColumnHeader, DataGridContainer, DataGridScrollArea, DataGridTableVirtual, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridColumnHeader, DataGridContainer, DataGridScrollArea, DataGridTableVirtual, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 import { ChevronLeft, ChevronRight } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const METRIC_COLUMN_COUNT = 36;

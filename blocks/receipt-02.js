@@ -6,7 +6,7 @@
  */
 import { el } from "@nemanjan00/qrp";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Separator } from "@nemanjan00/qrp-shadcdn";
-import { Timeline, TimelineContent, TimelineDate, TimelineHeader, TimelineIndicator, TimelineItem, TimelineSeparator, TimelineTitle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Timeline, TimelineContent, TimelineDate, TimelineHeader, TimelineIndicator, TimelineItem, TimelineSeparator, TimelineTitle } from "@nemanjan00/qrp-shadcdn/reui/timeline";
 
 const EVENTS = [
 	{ date: "Jan 15, 10:02", title: "Order placed", text: "We've received your order." },

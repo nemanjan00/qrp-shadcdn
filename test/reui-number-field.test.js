@@ -68,7 +68,7 @@ test("keys step by step / largeStep / smallStep and jump to min/max", async () =
 test("typing keeps the text, clamps the value, and blur commits the clamped text", async () => {
 	const s = state({ amount: 5 });
 	const committed = [];
-	const field = build({ value: [s, "amount"], min: 0, max: 100, onValueCommitted: (value) => committed.push(value) });
+	const field = build({ value: [s, "amount"], min: 0, max: 100, onValueCommit: (value) => committed.push(value) });
 
 	await tick();
 	type(field.input, "142");

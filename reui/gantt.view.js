@@ -17,7 +17,7 @@ import { ScrollArea, ScrollBar } from "../components/scroll-area.js";
 import { Tooltip, TooltipTrigger, TooltipContent } from "../components/tooltip.js";
 import { ContextMenu, ContextMenuTrigger, ContextMenuContent } from "../components/context-menu.js";
 import { PlusIcon, MinusIcon, GripVerticalIcon, ChevronRightIcon, ChevronLeftIcon } from "../icons/index.js";
-import { ganttPart, memo, box, resolveScheduleMode, resolveTimelineLines, DEFAULT_ROW_ALIGN, pressClosedTooltip, writeSource } from "./gantt.core.js";
+import { ganttPart, memo, box, resolveScheduleMode, resolveTimelineLines, DEFAULT_ROW_ALIGN, pressClosedTooltip, ganttField } from "./gantt.core.js";
 import { ganttBar } from "./gantt.bar.js";
 import { cancelActiveGanttGestures, ganttGestures, markGestureEnd, wasRecentDrag } from "./gantt.dnd.js";
 import {
@@ -235,12 +235,14 @@ const buildView = (gantt, own) => {
 	const st = gantt.getState;
 	const gestures = ganttGestures(gantt);
 	const initial = untracked(() => ({ config: config(), timeZone: settings().timeZone }));
+	// Root-owned view state: controllable() over the Gantt's view props.
+	const viewProps = gantt.view || {};
+	const zoomField = ganttField(viewProps, "zoom", 1, "onZoomChange");
+	const selectedField = ganttField(viewProps, "selectedRows", [], "onSelectedRowsChange");
+	const collapsedField = ganttField(viewProps, "collapsedGroups", [], "onCollapsedGroupsChange");
 	const ui = state({
-		collapsed: box(initial.config.defaultCollapsedGroups || []),
-		zoom: initial.config.defaultZoom === undefined ? 1 : initial.config.defaultZoom,
 		treeWidth: Object.assign({}, DEFAULT_TREE_PANEL, initial.config.treePanel).width,
 		containerWidth: 0,
-		selected: box([]),
 		panning: false,
 		reorder: box(null),
 		dayTick: 0,
@@ -266,7 +268,7 @@ const buildView = (gantt, own) => {
 	const timeZone = () => settings().timeZone;
 	const occurrences = memo(() => gantt.internals.getIndex().occurrences, sameOccurrences);
 	const allEvents = memo(() => st().events);
-	const collapsedIds = () => config().collapsedGroups || ui.collapsed.v;
+	const collapsedIds = () => collapsedField.get() || [];
 	const metrics = memo(() => {
 		const m = config().metrics || {};
 		const pick2 = (key, fallback) => (m[key] === undefined ? fallback : m[key]);
@@ -324,20 +326,8 @@ const buildView = (gantt, own) => {
 
 	const zoomRange = () => Object.assign({}, DEFAULT_ZOOM_RANGE, config().zoomRange);
 	const clampZoom = (value) => Math.min(Math.max(value, zoomRange().min), zoomRange().max);
-	const zoom = () => clampZoom(config().zoom === undefined ? ui.zoom : config().zoom);
-	const setZoomValue = (next) => untracked(() => {
-		const clamped = clampZoom(next);
-
-		if(config().zoom === undefined) {
-			ui.zoom = clamped;
-		}
-
-		writeSource(gantt.view && gantt.view.zoom, clamped);
-
-		if(config().onZoomChange) {
-			config().onZoomChange(clamped);
-		}
-	});
+	const zoom = () => clampZoom(zoomField.get());
+	const setZoomValue = (next) => untracked(() => zoomField.set(clampZoom(next)));
 	const canZoomIn = () => zoom() < zoomRange().max - 1e-9;
 	const canZoomOut = () => zoom() > zoomRange().min + 1e-9;
 	const trackRemWidth = () => unitModel().units.length * unitModel().unitWidthRem * zoom();
@@ -754,41 +744,25 @@ const buildView = (gantt, own) => {
 	onChange(() => [zoom(), scale(), rangeKey(), clampedTreeWidth(), rows().length].join("|"), () => cancelActiveGanttGestures());
 	onDispose(() => cancelActiveGanttGestures());
 
-	const selectedRows = () => config().selectedRows || ui.selected.v;
+	const selectedRows = () => selectedField.get() || [];
 	const toggleRowSelected = (id, checked) => untracked(() => {
 		const current = selectedRows();
 		const next = checked ? current.filter((rowId) => rowId !== id).concat([id]) : current.filter((rowId) => rowId !== id);
 
-		if(config().selectedRows === undefined) {
-			ui.selected = box(next);
-		}
-
-		writeSource(gantt.view && gantt.view.selectedRows, next);
-
-		if(config().onSelectedRowsChange) {
-			config().onSelectedRowsChange(next);
-		}
+		selectedField.set(next);
 	});
 	const onToggleRow = (row) => untracked(() => {
 		const current = collapsedIds();
 		const next = current.includes(row.resource.id) ? current.filter((id) => id !== row.resource.id) : current.concat([row.resource.id]);
 
-		if(config().collapsedGroups === undefined) {
-			ui.collapsed = box(next);
-		}
-
-		writeSource(gantt.view && gantt.view.collapsedGroups, next);
-
-		if(config().onCollapsedGroupsChange) {
-			config().onCollapsedGroupsChange(next);
-		}
+		collapsedField.set(next);
 	});
 
 	const reorderEnabled = () => Boolean(settings().onResourceReorder);
 	const customScrollbars = () => config().scrollbars !== "native";
 	const gridLines = () => resolveTimelineLines(config().timelineLines);
-	const offDayClassName = () => (typeof config().offDays === "object" && config().offDays.className) || "bg-muted/40";
-	const offDayBodyClassName = () => (typeof config().offDays === "object" && config().offDays.className) || OFF_DAY_BODY;
+	const offDayClassName = () => (typeof config().offDays === "object" && config().offDays.class) || "bg-muted/40";
+	const offDayBodyClassName = () => (typeof config().offDays === "object" && config().offDays.class) || OFF_DAY_BODY;
 	const lineClass = () => (gridLines().vertical === "dashed" ? DASHED_LINE : "bg-border");
 
 	const refs = { body: null, treePane: null, timelinePane: null, treeRows: null };
@@ -1020,7 +994,7 @@ const buildView = (gantt, own) => {
 			() => columns().map((column) => el("div", {
 				"data-slot": "gantt-tree-column-cell",
 				"data-column": column.id,
-				class: cn("flex shrink-0 px-2", alignStart() ? "items-start" : "items-center", column.className),
+				class: cn("flex shrink-0 px-2", alignStart() ? "items-start" : "items-center", column.class),
 				style: { width: `${column.width === undefined ? DEFAULT_COLUMN_WIDTH : column.width}px` }
 			}, el("div", {
 				class: cn("flex w-full min-w-0 items-center", column.align === "center" && "justify-center", column.align === "end" && "justify-end"),
@@ -1075,7 +1049,7 @@ const buildView = (gantt, own) => {
 					class: cn("text-muted-foreground flex h-full shrink-0 items-center px-2 font-medium",
 						column.align === "center" && "justify-center",
 						column.align === "end" && "justify-end",
-						column.className),
+						column.class),
 					style: { width: `${column.width === undefined ? DEFAULT_COLUMN_WIDTH : column.width}px` }
 				}, el("span", { class: "truncate" }, column.title === undefined ? column.id : column.title))),
 				el("div", { class: "min-w-0 flex-1" })),
@@ -1969,7 +1943,7 @@ const buildView = (gantt, own) => {
 					return;
 				}
 
-				if(config().zoom === undefined) {
+				if(!zoomField.driven) {
 					anchorZoomCenter();
 				}
 
@@ -2421,7 +2395,7 @@ const buildView = (gantt, own) => {
 
 		e.preventDefault();
 
-		if(config().zoom === undefined) {
+		if(!zoomField.driven) {
 			anchorZoomPointer(e.clientX);
 		}
 

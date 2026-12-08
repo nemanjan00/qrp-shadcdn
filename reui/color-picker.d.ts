@@ -1,6 +1,6 @@
 /** Color Picker — area, sliders, wheel, fields, swatches and eye dropper (ReUI, MIT, Keenthemes). */
 
-import type { BaseProps, ButtonProps, Controllable, MaybeThunk, OpenProps, PlacementProps, QsComponent, QsRoot } from "../index.js";
+import type { BaseProps, BindTuple, ButtonProps, Controllable, MaybeThunk, OpenProps, PlacementProps, QsComponent, QsRoot } from "../index.js";
 
 /** How a value is written: what `onValueChange` emits and what the fields show. */
 export type ColorPickerFormat = "hex" | "rgb" | "hsl" | "hsb" | "oklch";
@@ -64,6 +64,8 @@ export type ColorPickerSwatchInput = string | { value: string; label?: string };
 export interface ColorPickerProps extends OpenProps {
 	/** Any color `parseColor` reads; `null` is empty. A `[state, key]` tuple is written on change. */
 	value?: Controllable<string | null>;
+	/** Two-way binding, as every value control takes (same as a `[state, "key"]` value). */
+	bind?: BindTuple;
 	defaultValue?: string | null;
 	/** Every change, a drag included, with the value in `format`. */
 	onValueChange?: (value: string | null) => void;
@@ -127,8 +129,8 @@ export const ColorPickerCopy: QsComponent<ButtonProps & { format?: ColorPickerFo
 export const ColorPickerClear: QsComponent<ButtonProps, HTMLButtonElement>;
 export const ColorPickerChannelInput: QsComponent<{ channel: ColorPickerChannel | "hex"; colorSpace?: ColorPickerColorSpace }, HTMLInputElement>;
 export const ColorPickerFields: QsComponent<{
-	/** The format shown, controlled. It never changes what `onValueChange` emits. */
-	format?: MaybeThunk<ColorPickerFormat>;
+	/** The format shown: a plain value seeds it, a thunk drives it, `[state, "key"]` binds it. It never changes what `onValueChange` emits. */
+	format?: Controllable<ColorPickerFormat>;
 	defaultFormat?: ColorPickerFormat;
 	onFormatChange?: (format: ColorPickerFormat) => void;
 	/** The formats in the menu. One format hides the menu. */

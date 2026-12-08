@@ -177,6 +177,17 @@ const lookClassesOf = (look, data, ns, slot) => {
  * slot names in the source (kept in a const, handed to a factory…). A
  * default two slots share is left out when the look splits them.
  */
+/**
+ * Placement defaults a look changes from new-york for a stock popup content
+ * (styles/index.js applies the same at runtime).
+ * @returns {object} e.g. `{ align: "start" }`, empty when unchanged
+ */
+const placementChanges = (data, slot) => {
+	const own = (data.ui.slots[slot] || {}).placement || {};
+	const fallback = (base.ui.slots[slot] || {}).placement || {};
+	return Object.fromEntries(Object.keys(own).filter((key) => own[key] !== fallback[key]).map((key) => [key, own[key]]));
+};
+
 const exactMaps = new Map();
 const exactMapOf = (look, data, namespaces, withVega) => {
 	const key = `${look}:${namespaces.join(",")}:${withVega}`;
@@ -330,6 +341,28 @@ const inline = (code, options) => {
 		}
 	};
 
+	// A popup content's placement defaults the look changes (DropdownMenu
+	// aligns to the start in every radix-<look>): the factory's defaults
+	// object, `{ sideOffset: 4, align: "center" }`, is rewritten in place.
+	const placementEdits = [];
+	const placementEdit = (object, slot) => {
+		const changed = kind === "usage" ? {} : placementChanges(data, slot);
+		if(!object || object.type !== "ObjectExpression" || !Object.keys(changed).length) {
+			return;
+		}
+		Object.entries(changed).forEach(([key, value]) => {
+			const property = propertyOf(object, key);
+			if(property) {
+				placementEdits.push({ start: property.value.start, end: property.value.end, text: JSON.stringify(value) });
+				return;
+			}
+			const at = object.properties.length ? object.properties[object.properties.length - 1].end : object.start + 1;
+			placementEdits.push({ start: at, end: at, text: `${object.properties.length ? ", " : " "}${key}: ${JSON.stringify(value)}${object.properties.length ? "" : " "}` });
+		});
+		swappedPlacement.push(`placement:${slot}`);
+	};
+	const swappedPlacement = [];
+
 	babel.traverse(ast, {
 		CallExpression: (path) => {
 			const node = path.node;
@@ -342,6 +375,7 @@ const inline = (code, options) => {
 			}
 			// menuParts("dropdown-menu", { item: "…", subContent: "…" }): slot <prefix>-<key>.
 			if(name === "menuParts" && args[0] && args[0].type === "StringLiteral" && args[1] && args[1].type === "ObjectExpression") {
+				placementEdit(args[2], `${args[0].value}-content`);
 				args[1].properties.forEach((property) => {
 					const key = keyOf(property);
 					if(key) {
@@ -355,6 +389,9 @@ const inline = (code, options) => {
 			const slotAt = args.findIndex((argument, index) => index < 2 && argument.type === "StringLiteral" && namespacesFor(argument.value).length > 0);
 			if(slotAt !== -1 && args[slotAt + 1]) {
 				classTargets(args[slotAt + 1], path.scope).forEach((target) => swapSlot(target, args[slotAt].value));
+				if(name === "contentPart") {
+					placementEdit(args[slotAt + 2], args[slotAt].value);
+				}
 				return;
 			}
 			const isAssign = callee.type === "MemberExpression" && callee.object.type === "Identifier" && callee.object.name === "Object"
@@ -401,8 +438,8 @@ const inline = (code, options) => {
 	const lookImport = kind === "usage" && options.addImport !== false ? lookImportEdit(ast, options.look) : [];
 
 	return {
-		code: source.applyEdits(code, outer.map((one) => ({ start: one.start, end: one.end, text: JSON.stringify(one.text) })).concat(lookImport)),
-		swapped: unique(outer.map((one) => one.why)).sort()
+		code: source.applyEdits(code, outer.map((one) => ({ start: one.start, end: one.end, text: JSON.stringify(one.text) })).concat(lookImport, placementEdits)),
+		swapped: unique(outer.map((one) => one.why).concat(swappedPlacement)).sort()
 	};
 };
 

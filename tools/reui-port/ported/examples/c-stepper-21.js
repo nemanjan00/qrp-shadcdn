@@ -1,7 +1,8 @@
 // Ported from ReUI's c-stepper-21 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, effect, list, when } from "@nemanjan00/qrp";
 import { Button, Separator, cn, uid } from "@nemanjan00/qrp-shadcdn";
-import { Badge, Tree, TreeItem, TreeItemLabel, createTree, hotkeysCoreFeature, syncDataLoaderFeature } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { Tree, TreeItem, TreeItemLabel, createTree, hotkeysCoreFeature, syncDataLoaderFeature } from "@nemanjan00/qrp-shadcdn/reui/tree";
 import { Braces, Check, DatabaseZap, KeyRound, MonitorSmartphone } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 

@@ -1,13 +1,23 @@
 # shadcn/ui, without React
 
-**qrp-shadcdn** is 50+ [shadcn/ui](https://ui.shadcn.com) components — Dialog,
-Select, Combobox, DataTable, Sidebar, Chart, Sonner and the rest — running on
-[qrp](https://github.com/nemanjan00/qrp), a 5 KB reactive core. Same look, same
-class strings, same composition as shadcn. No React, no virtual DOM, no build
-step required.
+**qrp-shadcdn** is 68 [shadcn/ui](https://ui.shadcn.com) components (Dialog,
+Select, Combobox, DataTable, Sidebar, Chart, Sonner and the rest) and 27
+primitives ported from [ReUI](https://reui.io) (Data Grid, Filters, Event
+Calendar, Gantt, Kanban, Stepper…), running on
+[qrp](https://github.com/nemanjan00/qrp), a ~6 KB reactive core. Same look,
+same class strings, same composition as shadcn. No React, no virtual DOM, no
+build step required. Around them: 1,265 copy-in patterns (ReUI's examples,
+each checked against ReUI's React rendering), 261 blocks, 6 page templates,
+9 looks, a shadcn registry (`npx shadcn add @qrp/<name>`), and an MCP server
+and Agent Skill for coding agents.
 
 **[▶ Live demo](https://qrp-shadcdn.onrender.com/)** ·
 **[Docs](https://qrp-shadcdn.onrender.com/docs/)** ·
+[Components](https://qrp-shadcdn.onrender.com/components/) ·
+[Patterns](https://qrp-shadcdn.onrender.com/patterns/) ·
+[Blocks](https://qrp-shadcdn.onrender.com/blocks/) ·
+[Templates](https://qrp-shadcdn.onrender.com/templates/) ·
+[MCP](docs/mcp.md) ·
 [npm](https://www.npmjs.com/package/@nemanjan00/qrp-shadcdn) ·
 [qrp](https://qrp.nemanja.top/) ·
 [Changelog](CHANGELOG.md)
@@ -342,6 +352,32 @@ spinner on the submit button while `onSubmit` is pending, and resolves `null` on
 cancel, Escape, outside click or the close button. Focus returns to whatever
 had it before the dialog opened.
 
+## Theme switch animation
+
+`switchTheme` switches dark/light with a View Transition: the new theme grows
+as a circle from the toggle over the page (1s, ease-in-out). The keyframes ship
+in the package CSS (`theme.css`), scoped to theme switches only, so your app's
+other view transitions keep their own motion.
+
+```js
+import { switchTheme } from "@nemanjan00/qrp-shadcdn";
+
+// the next theme ("light" | "dark" | "system"), toggling `.dark` on <html>
+const dark = () => document.documentElement.classList.contains("dark");
+Button({ onclick: (e) => switchTheme(dark() ? "light" : "dark", { origin: e.currentTarget }) }, "Theme");
+
+// or a function that applies it (state, storage, iframes) inside the transition
+switchTheme(() => { prefs.dark = !prefs.dark; }, { origin: toggleButton, duration: 600 });
+```
+
+`origin` is the toggle element, its click event or `{ x, y }` (default: the
+top-right corner); the circle's radius reaches the farthest viewport corner.
+Options: `duration` (ms), `easing`, `changed: false` (a function that keeps the
+theme as it is), `settle` (ms to wait for a closing menu, default 400). It
+switches instantly where `document.startViewTransition` is missing, under
+`prefers-reduced-motion`, or when the resolved theme doesn't change, and
+returns a promise that settles when the reveal is done.
+
 ## Components
 
 See [TODO.md](TODO.md) for the full list and status — every component shadcdn
@@ -350,29 +386,39 @@ ships, plus the newer shadcn ones. The demo page (`npm run demo`, then open
 [docs site](https://qrp-shadcdn.onrender.com/components/) has a page per
 component with its API, live examples in every look, and its install command.
 
-## ReUI primitives: `@nemanjan00/qrp-shadcdn/reui`
+## ReUI primitives: `@nemanjan00/qrp-shadcdn/reui/<name>`
 
-A second entry holds a port of [ReUI](https://reui.io) by Keenthemes (MIT):
+Separate entries hold a port of [ReUI](https://reui.io) by Keenthemes (MIT):
 27 primitives the shadcn set does not have — Data Grid, Filters, Event
 Calendar, Gantt, Kanban, Sortable, Tree, Stepper, Timeline, Cascader, Color
 Picker, Date Selector, Time Picker, Phone Input, Number Field, Rating,
 Signature Pad, Emoji Picker, Code Block and more — on the same qrp
-conventions as the stock components. It is a separate entry because ReUI's
-`Alert` and `Badge` share names with the stock ones.
+conventions as the stock components. Each primitive has its own entry, apart
+from the main one because ReUI's `Alert` and `Badge` share names with the
+stock ones:
 
 ```js
-import { DataGrid, useDataGridTable, Filters, Stepper } from "@nemanjan00/qrp-shadcdn/reui";
+import { Rating } from "@nemanjan00/qrp-shadcdn/reui/rating";
+import { Stepper, StepperItem } from "@nemanjan00/qrp-shadcdn/reui/stepper";
+import { DataGrid, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 ```
 
-Importing anything from this entry needs its optional peers installed, because
-a bundler links every primitive the entry re-exports before it tree-shakes
-(Vite fails with `MISSING_EXPORT` otherwise; only what you use is bundled):
+A primitive's entry needs only the optional peers that primitive uses; most
+use none:
 
-```sh
-npm i date-fns @date-fns/tz @tanstack/table-core @tanstack/virtual-core libphonenumber-js
-```
+| Entry | Optional peers |
+| :-- | :-- |
+| `/reui/data-grid`, `/reui/data-grid-cell-selection` | `@tanstack/table-core`, `@tanstack/virtual-core` |
+| `/reui/cascader` | `@tanstack/virtual-core` |
+| `/reui/event-calendar`, `/reui/gantt` | `date-fns`, `@date-fns/tz` |
+| `/reui/date-selector`, `/reui/filters` | `date-fns` |
+| `/reui/phone-input` | `libphonenumber-js` |
+| `/reui/code-block` | `shiki` (loaded on demand) |
 
-`shiki` is loaded on demand by Code Block; install it only for that. The 1265
+The aggregate `@nemanjan00/qrp-shadcdn/reui` still exports them all, but
+importing anything from it needs every optional peer installed: a bundler
+links every primitive the entry re-exports before it tree-shakes (Vite fails
+with `MISSING_EXPORT` otherwise). The 1265
 ReUI examples are ported too, as copy-in
 [patterns](https://qrp-shadcdn.onrender.com/patterns/). qrp-shadcdn is not
 affiliated with or endorsed by Keenthemes; `reui/LICENSE` carries ReUI's MIT

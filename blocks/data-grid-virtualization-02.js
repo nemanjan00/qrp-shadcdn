@@ -6,7 +6,7 @@
  */
 import { el, state } from "@nemanjan00/qrp";
 import { Input } from "@nemanjan00/qrp-shadcdn";
-import { DataGrid, DataGridContainer, DataGridScrollArea, DataGridTableVirtual, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridContainer, DataGridScrollArea, DataGridTableVirtual, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 
 const ADJECTIVES = ["Compact", "Classic", "Travel", "Studio", "Outdoor", "Mini", "Pro"];
 const NOUNS = ["lamp", "kettle", "backpack", "chair", "speaker", "notebook", "jacket", "bottle"];

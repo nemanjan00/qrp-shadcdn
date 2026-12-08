@@ -1,7 +1,7 @@
 // Ported from ReUI's c-file-type-12 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, Field, FieldContent, FieldDescription, FieldLabel, FieldLegend, FieldSet, FieldTitle, RadioGroup, RadioGroupItem, uid } from "@nemanjan00/qrp-shadcdn";
-import { FileType } from "@nemanjan00/qrp-shadcdn/reui";
+import { FileType } from "@nemanjan00/qrp-shadcdn/reui/file-type";
 const FORMATS = [{
 	value: "pdf",
 	title: "PDF document",

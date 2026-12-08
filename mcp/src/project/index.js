@@ -152,8 +152,9 @@ const context = (options) => {
 			if(scan.cdn.length && declared[PACKAGE]) {
 				add("error", "cdn-and-npm", `qrp or qrp-shadcdn is loaded from a CDN in ${scan.cdn.join(", ")} while the npm package is installed: that is two copies of qrp's core.`, "Import from the npm packages only.");
 			}
-			if(installedEntries && !installedEntries.includes(`${PACKAGE}/reui`)) {
-				add("warning", "old-release", `The installed ${PACKAGE}@${installedPkg.version} has no "/reui" entry and no looks (styles/<look>.js): ReUI primitives, the registry's c-* examples and look imports will not resolve.`, `Install a release that exports "${PACKAGE}/reui" (newer than ${installedPkg.version}), or an \`npm pack\` of the repository.`);
+			// The registry's examples import each ReUI primitive from its own entry (`/reui/rating`).
+			if(installedEntries && !installedEntries.includes(`${PACKAGE}/reui/rating`)) {
+				add("warning", "old-release", `The installed ${PACKAGE}@${installedPkg.version} has no per-primitive "/reui/<name>" entries${installedEntries.includes(`${PACKAGE}/reui`) ? "" : ", no \"/reui\" entry and no looks (styles/<look>.js)"}: the registry's c-* examples and blocks import "${PACKAGE}/reui/<name>" and will not resolve.`, `Install a release that exports "${PACKAGE}/reui/<name>" (newer than ${installedPkg.version}), or an \`npm pack\` of the repository.`);
 			}
 			if(scan.react.length) {
 				add("info", "react-in-project", `React is imported in ${scan.react.join(", ")}. qrp-shadcdn components are not React components.`, "Mount qrp-shadcdn with qrp's mount()/el(), not JSX.");

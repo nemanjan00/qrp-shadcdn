@@ -1,7 +1,7 @@
 // Ported from ReUI's c-gantt-6 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Card, CardContent } from "@nemanjan00/qrp-shadcdn";
-import { Gantt, GanttNav, GanttView } from "@nemanjan00/qrp-shadcdn/reui";
+import { Gantt, GanttNav, GanttView } from "@nemanjan00/qrp-shadcdn/reui/gantt";
 import { addDays, startOfDay, startOfWeek } from "date-fns";
 /** Two-level white-label delivery tree; bars attach to leaf rows by id. A
  * NODE can carry its own plan too: the Implementation group ghosts a band

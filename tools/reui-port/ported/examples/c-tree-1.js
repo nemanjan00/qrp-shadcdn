@@ -1,6 +1,6 @@
 // Ported from ReUI's c-tree-1 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, list } from "@nemanjan00/qrp";
-import { Tree, TreeItem, TreeItemLabel, createTree, hotkeysCoreFeature, syncDataLoaderFeature } from "@nemanjan00/qrp-shadcdn/reui";
+import { Tree, TreeItem, TreeItemLabel, createTree, hotkeysCoreFeature, syncDataLoaderFeature } from "@nemanjan00/qrp-shadcdn/reui/tree";
 const items = {
 	crm: {
 		name: "CRM",

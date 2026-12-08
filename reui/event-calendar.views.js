@@ -174,7 +174,7 @@ const offDayState = (cal, day) => {
 	const vc = cal.viewConfig();
 	const config = effectiveViewSettings(cal).offDays ? (typeof vc.offDays === "object" ? vc.offDays : true) : false;
 	const isOff = resolveOffDay(day, tzOf(cal), config, cal.settings().weekendDays);
-	const className = (typeof vc.offDays === "object" && vc.offDays.className) || "bg-muted/25";
+	const className = (typeof vc.offDays === "object" && vc.offDays.class) || "bg-muted/25";
 
 	return { isOff, className };
 };

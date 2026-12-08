@@ -48,7 +48,11 @@ plus the repo gates from the qrp-shadcdn root: `npm test`, `npm run lint`,
      `StarIcon`).
 3. **Export and test it:**
    - Add `export * from "./<name>.js";` to both `reui/index.js` and
-     `reui/index.d.ts`.
+     `reui/index.d.ts`, and its own entry to the root package.json
+     `exports` (`"./reui/<name>": { "types": "./reui/<name>.d.ts", "default":
+     "./reui/<name>.js" }`); `npm run check:types` and
+     `test/treeshake.test.js` then check it (list any optional peer it uses
+     in that test's `PRIMITIVE_PEERS`).
    - Declare the types in `reui/<name>.d.ts` (see `reui/rating.d.ts`).
    - Add a `test/reui-<name>.test.js` with `node --test` + happy-dom (see
      `test/reui-rating.test.js`).

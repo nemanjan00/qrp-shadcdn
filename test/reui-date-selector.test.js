@@ -30,9 +30,9 @@ test("formatDateValue covers every period, single and range", () => {
 
 test("createDateSelector: reports on mount, ranges order themselves, a preset operator is fixed", () => {
 	const seen = [];
-	const selector = createDateSelector({ onChange: (value) => seen.push(value), minYear: 2020, maxYear: 2022 });
+	const selector = createDateSelector({ onValueChange: (value) => seen.push(value), minYear: 2020, maxYear: 2022 });
 
-	assert.deepEqual(seen.map((value) => [value.period, value.operator]), [["day", "is"]], "onChange once on mount");
+	assert.deepEqual(seen.map((value) => [value.period, value.operator]), [["day", "is"]], "onValueChange once on mount");
 	assert.deepEqual(selector.years(), [2020, 2021, 2022]);
 
 	selector.setFilterType("between");
@@ -57,7 +57,7 @@ test("createDateSelector: reports on mount, ranges order themselves, a preset op
 
 test("DateSelector: operator and period tabs, the day calendar and the month grid", () => {
 	const s = state({ value: undefined });
-	const node = DateSelector({ value: () => s.value, onChange: (value) => { s.value = value; }, label: "Due date" });
+	const node = DateSelector({ value: () => s.value, onValueChange: (value) => { s.value = value; }, label: "Due date" });
 
 	document.body.append(node);
 	assert.equal(node.querySelector("[data-slot=data-selector-label]").textContent, "Due date");
@@ -95,7 +95,7 @@ test("DateSelector: typed input parses years and quarters; i18n relabels", () =>
 	const s = state({ value: undefined });
 	const node = DateSelector({
 		value: () => s.value,
-		onChange: (value) => { s.value = value; },
+		onValueChange: (value) => { s.value = value; },
 		inputHint: "Try: 2025, Q4",
 		i18n: { periodTypes: { day: "Tag", month: "Monat", quarter: "Quartal", halfYear: "Halbjahr", year: "Jahr" } }
 	});
@@ -141,7 +141,7 @@ test("DateSelector: a [state, key] value binds both ways", () => {
 	document.body.replaceChildren();
 });
 
-test("DateSelector: [state, key], defaultValue and onValueChange next to ReUI's onChange", () => {
+test("DateSelector: [state, key], defaultValue and onValueChange", () => {
 	const s = state({ due: undefined });
 	const bound = DateSelector({ value: [s, "due"] });
 
@@ -152,11 +152,9 @@ test("DateSelector: [state, key], defaultValue and onValueChange next to ReUI's 
 	document.body.replaceChildren();
 
 	const seen = [];
-	const old = [];
 	const free = DateSelector({
 		defaultValue: { period: "year", operator: "is", year: 2020 },
-		onValueChange: (value) => seen.push(value),
-		onChange: (value) => old.push(value)
+		onValueChange: (value) => seen.push(value)
 	});
 
 	document.body.append(free);
@@ -164,6 +162,5 @@ test("DateSelector: [state, key], defaultValue and onValueChange next to ReUI's 
 	assert.equal(seen.length, 1, "onValueChange once on mount");
 	buttons(free, "2021")[0].click();
 	assert.equal(seen.at(-1).year, 2021);
-	assert.equal(old.length, seen.length, "onChange still called");
 	document.body.replaceChildren();
 });

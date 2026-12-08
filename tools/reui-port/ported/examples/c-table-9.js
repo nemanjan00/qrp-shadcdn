@@ -1,7 +1,8 @@
 // Ported from ReUI's c-table-9 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@nemanjan00/qrp-shadcdn";
-import { Badge, Frame, FramePanel } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { Frame, FramePanel } from "@nemanjan00/qrp-shadcdn/reui/frame";
 const activities = [{
 	user: "Sarah Chen",
 	avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=96&h=96&dpr=2&q=80",

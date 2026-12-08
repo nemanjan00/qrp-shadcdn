@@ -1,7 +1,7 @@
 // Ported from ReUI's c-file-upload-9 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, list, onDispose, state, when } from "@nemanjan00/qrp";
 import { Button, cn, createFileUpload, formatBytes, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@nemanjan00/qrp-shadcdn";
-import { Alert, AlertDescription, AlertTitle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Alert, AlertDescription, AlertTitle } from "@nemanjan00/qrp-shadcdn/reui/alert";
 import { CircleAlert as LucideCircleAlert, CloudUpload as LucideCloudUpload, FileArchive as LucideFileArchive, FileSpreadsheet as LucideFileSpreadsheet, FileText as LucideFileText, Headphones as LucideHeadphones, Image as LucideImage, RefreshCw as LucideRefreshCw, Trash2 as LucideTrash2, Upload as LucideUpload, Video as LucideVideo, X as LucideX } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 

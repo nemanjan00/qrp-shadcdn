@@ -1,7 +1,7 @@
 // Ported from ReUI's c-cascader-19 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, cn } from "@nemanjan00/qrp-shadcdn";
-import { Cascader, CascaderAction, CascaderBreadcrumb, CascaderContent, CascaderEmpty, CascaderFooter, CascaderInput, CascaderItems, CascaderList, CascaderNav, CascaderPanel, CascaderStatus, CascaderTrigger, useCascaderSelection, withCascader } from "@nemanjan00/qrp-shadcdn/reui";
+import { Cascader, CascaderAction, CascaderBreadcrumb, CascaderContent, CascaderEmpty, CascaderFooter, CascaderInput, CascaderItems, CascaderList, CascaderNav, CascaderPanel, CascaderStatus, CascaderTrigger, useCascaderSelection, withCascader } from "@nemanjan00/qrp-shadcdn/reui/cascader";
 import { RotateCcw, X } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const workflow = [{

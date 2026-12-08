@@ -1,7 +1,8 @@
 // Ported from ReUI's c-filters-12 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarGroup, AvatarImage, ToggleGroup, ToggleGroupItem, cn, uid } from "@nemanjan00/qrp-shadcdn";
-import { Badge, Filters, createFilterQuery, createFilterRule } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { Filters, createFilterQuery, createFilterRule } from "@nemanjan00/qrp-shadcdn/reui/filters";
 import { CircleDot, Flag, Hash, Type, UserRoundCheck } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /* -------------------------------------------------------------------------- */
@@ -491,7 +492,7 @@ function buildFields(locale) {
 		// Wider than the panel's own `w-48`: a face plus a full name is the
 		// widest row the option menu draws, and this example runs in three
 		// locales, where a name that fits in one may not in another.
-		className: "w-56",
+		class: "w-56",
 		icon: lucideIcon("user-round-check", UserRoundCheck, {}),
 		options: TEAM.map(person => ({
 			value: person.value,

@@ -12,6 +12,8 @@ import project from "../project/index.js";
 
 const PACKAGE = "@nemanjan00/qrp-shadcdn";
 const QRP = "@nemanjan00/qrp";
+// The aggregate ReUI entry; each primitive also has its own (`${REUI}/rating`).
+const REUI = `${PACKAGE}/reui`;
 const BASE_PROPS = ["class", "className", "as", "bind", "style", "id", "key"];
 const LIVE_PROPS = ["value", "checked", "open", "disabled", "pressed", "selected", "active", "variant", "hidden"];
 const REACT_HOOKS = ["useState", "useEffect", "useMemo", "useRef", "useCallback", "useContext", "useReducer", "useLayoutEffect"];
@@ -43,6 +45,35 @@ const parseImports = (source) => Array.from(source.matchAll(/import\s+(?:type\s+
 			return { imported: parts[0].trim(), local: (parts[1] || parts[0]).trim() };
 		})
 	}));
+
+/**
+ * A component's signature from the snapshot. A per-primitive ReUI entry
+ * (`/reui/rating`) shares the aggregate entry's signatures.
+ */
+const signatureFor = (data, specifier, name) => {
+	const signatures = data.signatures || {};
+	const own = (signatures[specifier] || {})[name];
+	if(own || !specifier.startsWith(`${REUI}/`)) {
+		return own;
+	}
+	return (signatures[REUI] || {})[name];
+};
+
+/** The per-primitive ReUI entry that exports `name`, or null. */
+const primitiveEntryOf = (data, name) => Object.keys(data.exports)
+	.find((specifier) => specifier.startsWith(`${REUI}/`) && data.exports[specifier].includes(name)) || null;
+
+/** The entry a deep import into the package should use instead. */
+const entryForDeepImport = (specifier, data) => {
+	if(!specifier.startsWith(PACKAGE)) {
+		return QRP;
+	}
+	if(!specifier.includes("/reui")) {
+		return PACKAGE;
+	}
+	const own = `${REUI}/${specifier.split("/").pop().replace(/\.(d\.ts|js)$/, "")}`;
+	return data.exports[own] ? own : REUI;
+};
 
 /** Is `specifier` an entry point the package (or qrp) exports? */
 const knownSpecifier = (specifier, data) => {
@@ -212,8 +243,9 @@ const checkSource = (source, data, file) => {
 		if(!specifier || !(specifier === QRP || specifier.startsWith(`${QRP}/`) || specifier === PACKAGE || specifier.startsWith(`${PACKAGE}/`))) {
 			return;
 		}
-		if(/\/(dist|components|reui|src)\//.test(specifier.replace(PACKAGE, "").replace(QRP, "")) || (specifier.includes("/dist/") && !specifier.endsWith(".css"))) {
-			report("error", "deep-import", `"${specifier}" reaches into the package's files, which its "exports" map does not allow (and a dist/ path can be a second qrp core).`, `import from "${specifier.startsWith(PACKAGE) ? (specifier.includes("/reui") ? `${PACKAGE}/reui` : PACKAGE) : QRP}"`);
+		const deep = /\/(dist|components|reui|src)\//.test(specifier.replace(PACKAGE, "").replace(QRP, "")) || (specifier.includes("/dist/") && !specifier.endsWith(".css"));
+		if(deep && !knownSpecifier(specifier, data)) {
+			report("error", "deep-import", `"${specifier}" reaches into the package's files, which its "exports" map does not allow (and a dist/ path can be a second qrp core).`, `import from "${entryForDeepImport(specifier, data)}"`);
 			return;
 		}
 		if(!knownSpecifier(specifier, data)) {
@@ -230,7 +262,9 @@ const checkSource = (source, data, file) => {
 				bound.set(spec.local, { name: spec.imported, specifier });
 				return;
 			}
-			const elsewhere = Object.keys(data.exports).filter((other) => other !== specifier && data.exports[other].includes(spec.imported));
+			// The primitive's own entry first: the aggregate `/reui` pulls every optional peer into the graph.
+			const elsewhere = Object.keys(data.exports).filter((other) => other !== specifier && data.exports[other].includes(spec.imported))
+				.sort((x, y) => Number(x === REUI) - Number(y === REUI));
 			const suggestions = text.didYouMean(spec.imported, known, 3);
 			report("error", "unknown-export", `"${spec.imported}" is not exported by "${specifier}".${elsewhere.length ? ` It is exported by ${elsewhere.map((other) => `"${other}"`).join(", ")}.` : ""}`,
 				elsewhere.length ? `import { ${spec.imported} } from "${elsewhere[0]}";` : (suggestions.length ? `Did you mean ${suggestions.join(", ")}?` : "search or list_components for the right name."), suggestions);
@@ -239,7 +273,7 @@ const checkSource = (source, data, file) => {
 	const usesPackage = imports.some((entry) => entry.specifier && (entry.specifier === PACKAGE || entry.specifier.startsWith(`${PACKAGE}/`) || entry.specifier.startsWith(QRP)));
 
 	bound.forEach((target, local) => {
-		const signature = ((data.signatures || {})[target.specifier] || {})[target.name];
+		const signature = signatureFor(data, target.specifier, target.name);
 		if(!signature) {
 			return;
 		}
@@ -279,15 +313,17 @@ const checkSource = (source, data, file) => {
 const checkPlanned = (planned, data) => {
 	const findings = [];
 	planned.forEach((entry) => {
-		const entries = entry.entry ? [entry.entry] : [PACKAGE, `${PACKAGE}/reui`];
-		const found = entries.find((spec) => ((data.signatures || {})[spec] || {})[entry.name] || (data.exports[spec] || []).includes(entry.name));
+		const entries = entry.entry ? [entry.entry] : [PACKAGE, REUI];
+		const foundIn = entries.find((spec) => signatureFor(data, spec, entry.name) || (data.exports[spec] || []).includes(entry.name));
+		// A ReUI name is reported with its primitive's own entry, the one to import from.
+		const found = foundIn === REUI ? (primitiveEntryOf(data, entry.name) || REUI) : foundIn;
 		if(!found) {
 			const all = entries.flatMap((spec) => data.exports[spec] || []);
 			const suggestions = text.didYouMean(entry.name, all, 3);
 			findings.push({ severity: "error", code: "unknown-export", component: entry.name, message: `${entry.name} is not exported by ${entries.join(" or ")}.`, fix: suggestions.length ? `Did you mean ${suggestions.join(", ")}?` : "search for it.", suggestions });
 			return;
 		}
-		const signature = (data.signatures[found] || {})[entry.name];
+		const signature = signatureFor(data, found, entry.name);
 		const props = entry.props || [];
 		const verdicts = props.map((prop) => {
 			if(!signature || !signature.checkable) {

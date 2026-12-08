@@ -1,7 +1,7 @@
 // Ported from ReUI's c-gantt-8 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Card, CardContent } from "@nemanjan00/qrp-shadcdn";
-import { Gantt, GanttNav, GanttView, ganttLib } from "@nemanjan00/qrp-shadcdn/reui";
+import { Gantt, GanttNav, GanttView, ganttLib } from "@nemanjan00/qrp-shadcdn/reui/gantt";
 import { addDays, format, startOfWeek } from "date-fns";
 const { resolveOffDay, toZoned, zonedStartOfDay } = ganttLib;
 /**

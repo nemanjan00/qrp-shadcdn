@@ -1,6 +1,6 @@
 // Ported from ReUI's c-icon-tile-13 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
-import { IconTile } from "@nemanjan00/qrp-shadcdn/reui";
+import { IconTile } from "@nemanjan00/qrp-shadcdn/reui/icon-tile";
 import { Settings2 } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {

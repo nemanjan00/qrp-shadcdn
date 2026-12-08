@@ -20,9 +20,9 @@
 
 import { el, state } from "@nemanjan00/qrp";
 import { createContext } from "@nemanjan00/qrp/context";
-import { parseArgs, pick, cn } from "../utils/index.js";
+import { parseArgs, pick, cn, controllable } from "../utils/index.js";
 import {
-	DndContext, createDnd, attachOverlay, arrayMove, valueSource, overlayScope, inOverlay, keepFocus,
+	DndContext, createDnd, attachOverlay, arrayMove, overlayScope, inOverlay, keepFocus,
 	sortableAttributes, followTransform, overlayCopy
 } from "./sortable.core.js";
 
@@ -33,7 +33,9 @@ const OVERLAY_CLASS = "z-50";
  * Sortable root.
  *
  * @param {object} props
- * @param {Array|Function} props.value items, thunk, or [state, key]
+ * @param {Array|Function} [props.value] items, thunk, or [state, key]
+ * @param {Array} [props.bind] [state, key] two-way binding (same as a tuple value)
+ * @param {Array} [props.defaultValue] initial items when uncontrolled
  * @param {Function} props.getItemValue (item) => unique id (matches SortableItem `value`)
  * @param {Function} [props.onValueChange] (items) => void
  * @param {Function} [props.onMove] ({ event, activeIndex, overIndex }) => void; replaces the built-in reorder
@@ -47,9 +49,9 @@ const OVERLAY_CLASS = "z-50";
  */
 export const Sortable = (...args) => {
 	const { props, children } = parseArgs(args);
-	const [own, rest] = pick(props, ["class", "value", "onValueChange", "getItemValue", "onMove", "onValueCommit", "strategy",
+	const [own, rest] = pick(props, ["class", "value", "bind", "defaultValue", "onValueChange", "getItemValue", "onMove", "onValueCommit", "strategy",
 		"onDragStart", "onDragEnd", "onDragCancel", "accessibility", "modifiers", "as"]);
-	const value = valueSource(own.value, own.onValueChange);
+	const value = controllable(own.bind || own.value, own.defaultValue || [], own.onValueChange);
 	const getId = (item) => String(own.getItemValue(item));
 	const ids = () => (value.get() || []).map(getId);
 	const overlays = new Map();

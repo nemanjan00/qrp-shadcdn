@@ -1,7 +1,7 @@
 // Ported from ReUI's c-cascader-7 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Card } from "@nemanjan00/qrp-shadcdn";
-import { Cascader, CascaderBreadcrumb, CascaderEmpty, CascaderInput, CascaderItems, CascaderList, CascaderNav, CascaderPanel, CascaderStatus } from "@nemanjan00/qrp-shadcdn/reui";
+import { Cascader, CascaderBreadcrumb, CascaderEmpty, CascaderInput, CascaderItems, CascaderList, CascaderNav, CascaderPanel, CascaderStatus } from "@nemanjan00/qrp-shadcdn/reui/cascader";
 import { AppWindow, BadgeCheck, BookOpen, Bot, CalendarDays, ChartBar, ChevronsRight, CircleUserRound, ClipboardList, Download, GitMerge, Globe, Kanban, Layers, LayoutGrid, Moon, Music, Palette, Puzzle, RefreshCw, Rocket, Route, Settings, SlidersHorizontal, Sparkles, Star, Sun, Table, Tag, Terminal, Wrench, Zap } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /* -------------------------------------------------------------------------- */

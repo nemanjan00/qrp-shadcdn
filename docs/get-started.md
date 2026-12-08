@@ -25,23 +25,28 @@ npm i @nemanjan00/qrp @nemanjan00/qrp-shadcdn
 qrp is a peer dependency, so your app and the components share one copy of
 qrp's reactive core.
 
-Importing anything from the ReUI entry (`@nemanjan00/qrp-shadcdn/reui`), even
-just `Rating`, needs its optional peers installed. Vite and Rollup link every
-module the entry re-exports before they tree-shake, and fail with
-`MISSING_EXPORT` when one is missing. Only the code you use ends up in the
-bundle:
+Each ReUI primitive has its own entry, `@nemanjan00/qrp-shadcdn/reui/<name>`
+(`/reui/rating`, `/reui/data-grid`…). Import from it: it needs only the
+optional peers that primitive uses, and most use none.
 
 ```bash
-npm i date-fns @date-fns/tz @tanstack/table-core @tanstack/virtual-core libphonenumber-js
+npm i @tanstack/table-core @tanstack/virtual-core   # only if you use Data Grid
 ```
 
-| Primitive | Uses |
+| Primitive (entry) | Uses |
 | :-- | :-- |
-| Data Grid | `@tanstack/table-core`, `@tanstack/virtual-core` |
-| Cascader | `@tanstack/virtual-core` |
-| Event Calendar, Gantt, Date Selector, Filters (date fields) | `date-fns`, `@date-fns/tz` |
-| Phone Input | `libphonenumber-js` |
-| Code Block | `shiki` (loaded on demand; install it only if you use Code Block) |
+| Data Grid (`/reui/data-grid`), Data Grid Cell Selection (`/reui/data-grid-cell-selection`) | `@tanstack/table-core`, `@tanstack/virtual-core` |
+| Cascader (`/reui/cascader`) | `@tanstack/virtual-core` |
+| Event Calendar (`/reui/event-calendar`), Gantt (`/reui/gantt`) | `date-fns`, `@date-fns/tz` |
+| Date Selector (`/reui/date-selector`), Filters (`/reui/filters`) | `date-fns` |
+| Phone Input (`/reui/phone-input`) | `libphonenumber-js` |
+| Code Block (`/reui/code-block`) | `shiki` (loaded on demand) |
+| Every other primitive | none |
+
+The aggregate entry, `@nemanjan00/qrp-shadcdn/reui`, still exports every
+primitive. Importing anything from it, even just `Rating`, needs all the
+optional peers: Vite and Rollup link every module the entry re-exports
+before they tree-shake, and fail with `MISSING_EXPORT` when one is missing.
 
 Patterns and blocks draw their icons with `lucide`: `npm i lucide`.
 
@@ -117,12 +122,14 @@ Every component is `Component(props?, ...children)`, like qrp's `el()`:
 The ReUI primitives come from their own entry:
 
 ```js
-import { DataGrid, Filters, Stepper, Rating } from "@nemanjan00/qrp-shadcdn/reui";
+import { Rating } from "@nemanjan00/qrp-shadcdn/reui/rating";
+import { Stepper, StepperItem, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui/stepper";
+import { DataGrid, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 import { Button } from "@nemanjan00/qrp-shadcdn";
 ```
 
-`Alert` and `Badge` exist in both entries: the stock ones in the main entry,
-ReUI's (with more variants) in `/reui`.
+`Alert` and `Badge` exist in both: the stock ones in the main entry, ReUI's
+(with more variants) in `/reui/alert` and `/reui/badge`.
 
 ## Copy from the site
 

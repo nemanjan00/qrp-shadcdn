@@ -1,7 +1,9 @@
 // Ported from ReUI's c-timeline-6 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Collapsible, CollapsibleContent, CollapsibleTrigger, Spinner, cn } from "@nemanjan00/qrp-shadcdn";
-import { Badge, Frame, FrameHeader, FramePanel, Timeline, TimelineContent, TimelineHeader, TimelineIndicator, TimelineItem, TimelineSeparator, TimelineTitle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { Frame, FrameHeader, FramePanel } from "@nemanjan00/qrp-shadcdn/reui/frame";
+import { Timeline, TimelineContent, TimelineHeader, TimelineIndicator, TimelineItem, TimelineSeparator, TimelineTitle } from "@nemanjan00/qrp-shadcdn/reui/timeline";
 import { Check, ChevronRight, Circle } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const pipelineSteps = [{

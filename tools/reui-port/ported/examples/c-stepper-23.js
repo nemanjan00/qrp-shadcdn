@@ -1,7 +1,8 @@
 // Ported from ReUI's c-stepper-23 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, cn } from "@nemanjan00/qrp-shadcdn";
-import { Frame, FramePanel, Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
+import { Frame, FramePanel } from "@nemanjan00/qrp-shadcdn/reui/frame";
+import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui/stepper";
 // Each step owns a color. Its column sets it as the text color, and the bar
 // and indicator inherit it through currentColor. The theme has no blue token,
 // so step 3 takes the palette color.

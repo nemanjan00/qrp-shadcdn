@@ -23,6 +23,7 @@ import { el, effect, untracked, onDispose } from "@nemanjan00/qrp";
 import { parseArgs, pick, cn, controllable, fragmentOf, splitContent, watchTree } from "./index.js";
 import { layerWhen } from "./layer.js";
 import { placeContent } from "./popup.js";
+import { placementDefaults } from "./style-hook.js";
 import { CheckIcon, CircleIcon, ChevronRightIcon, MinusIcon } from "../icons/index.js";
 
 const TYPEAHEAD_RESET = 500;
@@ -382,7 +383,7 @@ export const menuParts = (prefix, classes, contentDefaults = {}) => {
 	const contentPart = (slot, base, defaults) => (...args) => {
 		const { props, children } = parseArgs(args);
 		const [own, rest] = pick(props, PLACEMENT_KEYS.concat(["class", "loop"]));
-		const placement = Object.assign({}, defaults);
+		const placement = Object.assign({}, placementDefaults(slot, defaults));
 
 		PLACEMENT_KEYS.forEach((key) => {
 			if(own[key] !== undefined) {

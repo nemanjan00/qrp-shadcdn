@@ -45,7 +45,7 @@ test("new-york is returned as is; a usage file imports the look's module", () =>
 	assert.ok(looks.inline(code, { look: "sera", kind: "usage" }).code.startsWith("import \"@nemanjan00/qrp-shadcdn/styles/sera.js\";\n"));
 });
 
-test("items: examples import the npm package, list the peers the reui entry links, depend on the setup", () => catalog.load(ROOT)
+test("items: examples import the npm package, list only the peers their reui entries use, depend on the setup", () => catalog.load(ROOT)
 	.then((items) => {
 		const names = new Set(items.map((item) => item.name));
 		["qrp-setup", "qrp-utils", "button", "date-selector", "reui-badge", "c-badge-1", "pricing-01", "template-settings"].forEach((name) => assert.ok(names.has(name), name));
@@ -56,9 +56,10 @@ test("items: examples import the npm package, list the peers the reui entry link
 		const byName = Object.fromEntries(items.map((item) => [item.name, item]));
 		const badge = byName["c-badge-1"];
 		assert.ok(!badge.files[0].content.includes("@generated"));
-		assert.ok(badge.files[0].content.includes("from \"@nemanjan00/qrp-shadcdn/reui\""));
-		// A bundler links all of reui/index.js: its static optional peers are needed.
-		["@nemanjan00/qrp", "@nemanjan00/qrp-shadcdn", "date-fns", "@tanstack/table-core"].forEach((name) => assert.ok(badge.dependencies.includes(name), name));
+		assert.ok(badge.files[0].content.includes("from \"@nemanjan00/qrp-shadcdn/reui/badge\""));
+		// Badge's own entry reaches no optional peer (the aggregate /reui would link them all).
+		["@nemanjan00/qrp", "@nemanjan00/qrp-shadcdn"].forEach((name) => assert.ok(badge.dependencies.includes(name), name));
+		["date-fns", "@date-fns/tz", "@tanstack/table-core", "@tanstack/virtual-core", "libphonenumber-js", "shiki"].forEach((name) => assert.ok(!badge.dependencies.includes(name), name));
 		assert.ok(!byName["c-accordion-1"].dependencies.includes("date-fns"));
 		assert.ok(badge.registryDependencies.includes("qrp-setup"));
 		// An ejected ReUI primitive imports the ejected stock parts and helpers.

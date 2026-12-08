@@ -1,6 +1,6 @@
 /** DateSelector — a date filter by operator and period (ReUI, MIT, Keenthemes). Needs `date-fns`. */
 
-import type { BaseProps, Controllable, MaybeThunk } from "../index.js";
+import type { BaseProps, BindTuple, Controllable, MaybeThunk } from "../index.js";
 
 export type DateSelectorPeriodType = "day" | "month" | "quarter" | "half-year" | "year";
 export type DateSelectorFilterType = "is" | "before" | "after" | "between";
@@ -50,8 +50,6 @@ export interface DateSelectorOptions {
 	value?: DateSelectorValue | (() => DateSelectorValue | undefined);
 	/** Called once on mount and after every change. */
 	onValueChange?: (value: DateSelectorValue) => void;
-	/** ReUI's name for onValueChange (both are called). */
-	onChange?: (value: DateSelectorValue) => void;
 	defaultPeriodType?: DateSelectorPeriodType;
 	defaultFilterType?: DateSelectorFilterType;
 	presetMode?: DateSelectorFilterType;
@@ -98,12 +96,12 @@ export function createDateSelector(options?: DateSelectorOptions): DateSelectorS
 export interface DateSelectorProps extends BaseProps {
 	/** The value: plain, thunk, or `[state, key]` (written on change). */
 	value?: Controllable<DateSelectorValue | undefined>;
+	/** Two-way binding, as every value control takes (same as a `[state, "key"]` value). */
+	bind?: BindTuple;
 	/** The initial value when `value` is not given. */
 	defaultValue?: DateSelectorValue;
 	/** Called once on mount and after every change. */
 	onValueChange?: (value: DateSelectorValue) => void;
-	/** ReUI's name for onValueChange (both are called). */
-	onChange?: (value: DateSelectorValue) => void;
 	/** Offer "between". Default true. */
 	allowRange?: boolean;
 	periodTypes?: DateSelectorPeriodType[];

@@ -6,7 +6,7 @@
  */
 import { el, state } from "@nemanjan00/qrp";
 import { Badge } from "@nemanjan00/qrp-shadcdn";
-import { DataGrid, DataGridContainer, DataGridScrollArea, DataGridTableDndRowHandle, DataGridTableDndRows, dataGridFeatures, restrictToVerticalAxis, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridContainer, DataGridScrollArea, DataGridTableDndRowHandle, DataGridTableDndRows, dataGridFeatures, restrictToVerticalAxis, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 
 const move = (array, from, to) => {
 	const next = array.slice();

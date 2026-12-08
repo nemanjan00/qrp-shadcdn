@@ -76,9 +76,9 @@ const TimelineContext = createContext(null);
  */
 export const Timeline = (...args) => {
 	const { props, children } = parseArgs(args);
-	const [own, rest] = pick(props, ["as", "class", "value", "defaultValue", "onValueChange", "orientation"]);
+	const [own, rest] = pick(props, ["as", "class", "value", "bind", "defaultValue", "onValueChange", "orientation"]);
 	const orientation = own.orientation || "vertical";
-	const value = controllable(own.value, own.defaultValue === undefined ? 1 : own.defaultValue, own.onValueChange);
+	const value = controllable(own.bind || own.value, own.defaultValue === undefined ? 1 : own.defaultValue, own.onValueChange);
 	const timeline = {
 		orientation,
 		activeStep: () => value.get(),

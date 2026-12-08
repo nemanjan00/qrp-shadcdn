@@ -50,13 +50,32 @@ const forItems = (names, options) => {
 	};
 };
 
+/**
+ * The optional peers a registry item needs: its own npm dependencies and
+ * those of the registry items it depends on (code-block → code-block-highlight
+ * → shiki), the same graph the component's own entry reaches.
+ * @returns {string[]}
+ */
+const optionalPeersOf = (name, data) => {
+	const items = new Map(data.items.map((entry) => [entry.name, entry]));
+	const walk = (pending, seen) => {
+		if(!pending.length) {
+			return seen;
+		}
+		const next = pending.filter((one) => !seen.includes(one) && items.has(one));
+		const deps = next.flatMap((one) => (items.get(one).registryDependencies || []).map((dep) => dep.replace(/^@qrp\//, "")));
+		return walk(deps, seen.concat(next));
+	};
+	const reached = walk([name], []).flatMap((one) => items.get(one).dependencies || []);
+	return Array.from(new Set(reached)).filter((dep) => data.optionalPeers.includes(dep)).sort();
+};
+
 /** The npm form for a component: packages to add and the import line. */
 const forImport = (component, data, options) => {
 	const runner = runnerOf((options || {}).packageManager);
-	const item = data.items.find((entry) => entry.name === component.name) || {};
-	const reui = component.entry.endsWith("/reui");
-	// Anything imported from /reui needs every optional peer of that entry (docs/registry.md, "Limits").
-	const peers = reui ? data.optionalPeers.filter((name) => name !== "shiki") : (item.dependencies || []).filter((name) => data.optionalPeers.includes(name));
+	// Imported from its own entry (`/reui/rating`), a ReUI primitive needs only
+	// the optional peers it uses, not the aggregate `/reui`'s (docs/registry.md, "Limits").
+	const peers = optionalPeersOf(component.name, data);
 	const names = component.exports.filter((entry) => /^[A-Z]/.test(entry.name) || /^use|Variants$/.test(entry.name)).map((entry) => entry.name).slice(0, 12);
 	return {
 		install: `${runner.install} @nemanjan00/qrp @nemanjan00/qrp-shadcdn${peers.length ? ` ${peers.join(" ")}` : ""}`,

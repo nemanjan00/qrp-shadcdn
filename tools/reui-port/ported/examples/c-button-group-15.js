@@ -1,7 +1,7 @@
 // Ported from ReUI's c-button-group-15 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Button, ButtonGroup, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { Bell as LucideBell, ChevronDown as LucideChevronDown, Eye as LucideEye, Flag as LucideFlag, GitFork as LucideGitFork, ListPlus as LucideListPlus, Share2 as LucideShare2, Star as LucideStar } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {

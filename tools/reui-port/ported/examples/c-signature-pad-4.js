@@ -1,7 +1,8 @@
 // Ported from ReUI's c-signature-pad-4 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, onDispose, when } from "@nemanjan00/qrp";
 import { Button, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger, Separator, cn } from "@nemanjan00/qrp-shadcdn";
-import { Badge, SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadGuide, SignaturePadPlaceholder, SignaturePadRedo, SignaturePadUndo } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadGuide, SignaturePadPlaceholder, SignaturePadRedo, SignaturePadUndo } from "@nemanjan00/qrp-shadcdn/reui/signature-pad";
 import { CircleCheck, Download, Image, PenTool, Play } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /* `undefined` follows the theme's text color, so it stays legible in dark mode. */

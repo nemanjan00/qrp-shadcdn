@@ -29,7 +29,7 @@ test("list_components and list_example_categories cover stock and ReUI", () => t
 	const all = t.list_components({});
 	assert.ok(all.count >= 90);
 	assert.ok(all.components.some((component) => component.name === "button" && component.library === "shadcn"));
-	assert.ok(all.components.some((component) => component.name === "data-grid" && component.entry === "@nemanjan00/qrp-shadcdn/reui"));
+	assert.ok(all.components.some((component) => component.name === "data-grid" && component.entry === "@nemanjan00/qrp-shadcdn/reui/data-grid"));
 	assert.ok(all.icons.includes("CheckIcon"));
 	const reui = t.list_components({ library: "reui" });
 	assert.ok(reui.components.every((component) => component.library === "reui"));
@@ -50,7 +50,7 @@ test("get_component: declarations and props from the .d.ts, by name, title or ex
 	assert.equal(grid.name, "data-grid");
 	assert.equal(grid.exports[0].name, "DataGrid");
 	assert.ok(grid.npm.install.includes("@tanstack/table-core"));
-	assert.equal(badge.entry, "@nemanjan00/qrp-shadcdn/reui");
+	assert.equal(badge.entry, "@nemanjan00/qrp-shadcdn/reui/badge");
 	assert.ok(badge.exports[0].props.find((prop) => prop.name === "variant").values.includes("success-light"));
 	assert.equal(missing.found, false);
 	assert.ok(missing.suggestions.includes("button"));
@@ -66,7 +66,7 @@ test("get_examples / get_example: a family first, the source with its imports", 
 	return t.get_example({ name: "c-badge-1" }).then((example) => {
 		assert.equal(example.found, true);
 		assert.equal(example.files[0].path, "components/examples/c-badge-1.js");
-		assert.ok(example.files[0].content.includes("from \"@nemanjan00/qrp-shadcdn/reui\""));
+		assert.ok(example.files[0].content.includes("from \"@nemanjan00/qrp-shadcdn/reui/badge\""));
 		assert.ok(example.dependencies.includes("@nemanjan00/qrp-shadcdn"));
 	});
 }));
@@ -136,3 +136,13 @@ test("get_thumbnail: unknown names come back with suggestions", () => tools().th
 	assert.equal(answer.missing[0].found, false);
 	assert.ok(answer.missing[0].suggestions.includes("c-badge-1"));
 })));
+
+test("get_install_command: a ReUI primitive's own entry and only the optional peers it uses", () => tools().then((t) => {
+	const answer = t.get_install_command({ items: ["rating", "data-grid", "code-block", "phone-input"] });
+	const byName = Object.fromEntries(answer.npm.map((entry) => [entry.component, entry]));
+	assert.equal(byName.rating.import.endsWith("from \"@nemanjan00/qrp-shadcdn/reui/rating\";"), true);
+	assert.equal(byName.rating.install.includes("date-fns") || byName.rating.install.includes("@tanstack"), false);
+	assert.ok(byName["data-grid"].install.includes("@tanstack/table-core") && !byName["data-grid"].install.includes("date-fns"));
+	assert.ok(byName["code-block"].install.includes("shiki"));
+	assert.ok(byName["phone-input"].install.includes("libphonenumber-js") && !byName["phone-input"].install.includes("@tanstack"));
+}));

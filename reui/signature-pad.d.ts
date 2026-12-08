@@ -1,6 +1,6 @@
 /** SignaturePad — pressure and velocity ink with undo, form fields and export (ReUI, MIT, Keenthemes). */
 
-import type { BaseProps, ClassValue, Controllable, MaybeThunk, QsComponent } from "../index.js";
+import type { BaseProps, BindTuple, ClassValue, Controllable, MaybeThunk, QsComponent } from "../index.js";
 
 /** CSS pixels from the area's top-left corner, and the ink diameter there. */
 export type SignaturePadPoint = [x: number, y: number, size: number];
@@ -59,6 +59,8 @@ export interface SignaturePadApi {
 export interface SignaturePadProps extends BaseProps {
 	/** Strokes are compared by content, so a copy keeps undo; a different value from outside clears it. */
 	value?: Controllable<SignaturePadStroke[]>;
+	/** Two-way binding, as every value control takes (same as a `[state, "key"]` value). */
+	bind?: BindTuple;
 	defaultValue?: SignaturePadStroke[];
 	/** Once per finished stroke, and on clear, undo and redo. Never per pointer move. */
 	onValueChange?: (value: SignaturePadStroke[]) => void;
@@ -66,8 +68,6 @@ export interface SignaturePadProps extends BaseProps {
 	onStrokeEnd?: (stroke: SignaturePadStroke) => void;
 	/** Called with the pad's API (as Carousel's `setApi`). */
 	setApi?: (api: SignaturePadApi) => void;
-	/** Alias of `setApi`: called with the API, or a `{ current }` box that receives it. */
-	apiRef?: ((api: SignaturePadApi) => void) | { current: SignaturePadApi | null };
 	/** Any CSS color. Unset, the ink follows the area's text color. */
 	color?: MaybeThunk<string | undefined>;
 	/** Ink diameter range in CSS pixels. Defaults 0.8 and 3.2. */

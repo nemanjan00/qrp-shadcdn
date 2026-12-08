@@ -1,7 +1,7 @@
 // Ported from ReUI's c-time-picker-12 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { uid, Button, Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@nemanjan00/qrp-shadcdn";
-import { TimePicker } from "@nemanjan00/qrp-shadcdn/reui";
+import { TimePicker } from "@nemanjan00/qrp-shadcdn/reui/time-picker";
 export default function Pattern() {
 	const id = uid("delivery");
 	const s = state({

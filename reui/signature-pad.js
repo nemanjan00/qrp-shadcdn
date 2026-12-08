@@ -12,8 +12,7 @@
  * The value is an array of strokes (`{ points: [[x, y, size], …], color? }`):
  * `value` (array, thunk, or `[state, "key"]`), `defaultValue`,
  * `onValueChange` (once per finished stroke, and on clear, undo and redo).
- * `setApi(api)` hands back the pad's API (as Carousel's does); `apiRef` (a
- * function or a `{ current }` box) is kept as an alias of it.
+ * `setApi(api)` hands back the pad's API (as Carousel's does).
  * Ported from ReUI (https://reui.io/docs/components/signature-pad, MIT, Keenthemes).
  */
 
@@ -448,7 +447,6 @@ const freeze = (strokes) => Object.freeze(strokes.slice());
  * @param {Function} [props.onStrokeStart] ({ pointerType }) => void
  * @param {Function} [props.onStrokeEnd] (stroke) => void
  * @param {Function} [props.setApi] (api) => void — receives the pad's API
- * @param {Function|object} [props.apiRef] alias of setApi: called with (or `.current` set to) the API
  * @param {string|Function} [props.color] ink color; unset, the ink follows `currentColor`
  * @param {number|Function} [props.minWidth] ink diameter range in CSS pixels (default 0.8)
  * @param {number|Function} [props.maxWidth] (default 3.2)
@@ -465,12 +463,12 @@ const freeze = (strokes) => Object.freeze(strokes.slice());
 export const SignaturePad = (...args) => {
 	const { props, children } = parseArgs(args);
 	const [own, rest] = pick(props, [
-		"class", "value", "defaultValue", "onValueChange", "onStrokeStart", "onStrokeEnd", "setApi", "apiRef",
+		"class", "value", "bind", "defaultValue", "onValueChange", "onStrokeStart", "onStrokeEnd", "setApi",
 		"color", "minWidth", "maxWidth", "smoothing", "sizing", "pointerTypes", "disabled", "readOnly", "readonly",
 		"name", "form", "required", "format"
 	]);
 	const initialValue = freeze(own.defaultValue || []);
-	const strokes = controllable(own.value, initialValue, own.onValueChange);
+	const strokes = controllable(own.bind || own.value, initialValue, own.onValueChange);
 	const history = state({ past: Object.freeze([]), future: Object.freeze([]), present: strokes.get() });
 	const local = state({ drawing: false });
 	const areaBox = { node: null };
@@ -615,12 +613,6 @@ export const SignaturePad = (...args) => {
 
 	if(own.setApi) {
 		own.setApi(pad.api);
-	}
-
-	if(typeof own.apiRef === "function") {
-		own.apiRef(pad.api);
-	} else if(own.apiRef && typeof own.apiRef === "object") {
-		own.apiRef.current = pad.api;
 	}
 
 	const root = el("div", Object.assign({

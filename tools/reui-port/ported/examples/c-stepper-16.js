@@ -1,7 +1,8 @@
 // Ported from ReUI's c-stepper-16 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
 import { Button, Separator, Tooltip, TooltipContent, TooltipTrigger, cn } from "@nemanjan00/qrp-shadcdn";
-import { Badge, Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperSeparator, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperSeparator, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui/stepper";
 import { Check, CircleDashed, Info } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const stops = [{

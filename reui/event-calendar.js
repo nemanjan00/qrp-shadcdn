@@ -15,9 +15,8 @@
  * `interactions`, `viewSettings`) follow controllable(): a plain value or
  * `default*` seeds internal state, a thunk reads (writes go to `on*Change`),
  * a `[state, "key"]` tuple binds both ways; settings props may be thunks too.
- * The options can also go straight to EventCalendar; then `apiRef` (a
- * function called with the api, or ReUI's `{ current }` box) receives the
- * imperative api (addEvent, goTo, setView…).
+ * The options can also go straight to EventCalendar; then `setApi(api)` (as
+ * Carousel's) receives the imperative api (addEvent, goTo, setView…).
  * Ported from ReUI (https://reui.io/docs/components/event-calendar, MIT, Keenthemes).
  */
 
@@ -146,21 +145,18 @@ const calendarClass = (node, compute) => EventCalendarContext.watch(node, (cal) 
  *
  * @param {object} [props] state/settings options, view config, el props
  * @param {object} [props.calendar] adopt a `createEventCalendar()` instance
- * @param {Function|{ current: object|null }} [props.apiRef] called with (or
- *   `.current` set to) the imperative api
+ * @param {Function} [props.setApi] (api) => void — receives the imperative api
  */
 export const EventCalendar = (...args) => {
 	const { props, children } = parseArgs(args);
 	const viewKeys = VIEW_CONFIG_KEYS;
-	const [own, rest] = pick(props, ["class", "calendar", "apiRef"].concat(OPTION_KEYS, viewKeys));
+	const [own, rest] = pick(props, ["class", "calendar", "setApi"].concat(OPTION_KEYS, viewKeys));
 	const instance = own.calendar || createEventCalendar(own);
 
 	instance.viewConfig = viewConfigOf(own);
 
-	if(typeof own.apiRef === "function") {
-		own.apiRef(instance.api);
-	} else if(own.apiRef) {
-		own.apiRef.current = instance.api;
+	if(own.setApi) {
+		own.setApi(instance.api);
 	}
 
 	const lastRange = { key: null };

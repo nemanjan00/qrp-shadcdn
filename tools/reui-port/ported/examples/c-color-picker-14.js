@@ -1,7 +1,7 @@
 // Ported from ReUI's c-color-picker-14 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, list, state } from "@nemanjan00/qrp";
 import { Button, Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle, Field, FieldLabel } from "@nemanjan00/qrp-shadcdn";
-import { ColorPicker, ColorPickerContent, ColorPickerInput, ColorPickerSwatch, formatColor, parseColor } from "@nemanjan00/qrp-shadcdn/reui";
+import { ColorPicker, ColorPickerContent, ColorPickerInput, ColorPickerSwatch, formatColor, parseColor } from "@nemanjan00/qrp-shadcdn/reui/color-picker";
 const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 
 /* Tailwind's blue scale in OKLCH: lightness per step, and chroma relative to

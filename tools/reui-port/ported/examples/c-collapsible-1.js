@@ -1,7 +1,7 @@
 // Ported from ReUI's c-collapsible-1 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger } from "@nemanjan00/qrp-shadcdn";
-import { Badge } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
 import { ChevronsUpDown as LucideChevronsUpDown } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {

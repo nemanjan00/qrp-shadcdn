@@ -147,6 +147,21 @@ test("the fields switch format through the menu and only change what they show",
 	view.dispose();
 });
 
+test("the fields' format binds both ways through a [state, key] tuple", () => {
+	const s = state({ value: "#6366f1", format: "hsl" });
+	const view = render(() => ColorPicker({ value: [s, "value"] }, ColorPickerFields({ formats: ["hex", "hsl"], format: [s, "format"] })));
+	const inputs = () => [...view.root.querySelectorAll("[data-slot=color-picker-fields] input")].map((input) => input.getAttribute("data-channel"));
+
+	assert.deepEqual(inputs(), ["hue", "saturation", "lightness"]);
+	s.format = "hex";
+	assert.deepEqual(inputs(), ["hex"]);
+	view.root.querySelector("[data-slot=color-picker-format-trigger]").click();
+	[...document.querySelectorAll("[role=menuitemradio]")][1].click();
+	assert.equal(s.format, "hsl");
+	assert.deepEqual(inputs(), ["hue", "saturation", "lightness"]);
+	view.dispose();
+});
+
 test("swatches are a listbox: arrows move the active option, Enter picks it", () => {
 	const s = state({ value: null });
 	const view = render(() => ColorPicker({ value: [s, "value"] }, ColorPickerSwatches({ colors: [{ value: "#ef4444", label: "Red" }, "#22c55e", "#3b82f6"], shape: "circle" })));

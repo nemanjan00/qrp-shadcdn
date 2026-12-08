@@ -765,14 +765,10 @@ const isInteractiveKeyTarget = (target) => isEditableTarget(target) ||
 	(target instanceof Element && target.closest("button, a, [role=\"checkbox\"]") !== null);
 
 /* Runs `fn` once `node` is in the document (it is built detached). */
-/* Hands the API to setApi and/or apiRef; a null only clears what is ours. */
-const publishApi = (own, api, previous) => {
+/* Hands the API (or null, on dispose) to setApi. */
+const publishApi = (own, api) => {
 	if(own.setApi) {
 		own.setApi(api);
-	}
-
-	if(own.apiRef && (api || own.apiRef.current === previous)) {
-		own.apiRef.current = api;
 	}
 };
 
@@ -911,7 +907,6 @@ const openCellEditor = (viewport, session, enterAdvance, onFinish) => {
  * the headless spreadsheet controller. `setApi(api)` is called once the grid
  * is mounted (and with `null` when it is disposed), as Carousel's is, with
  * `{ focusCell(rowId, columnId, { edit }), clearSelection(), scrollToCell(rowId, columnId) }`.
- * `apiRef` (ReUI's `{ current }` object) is accepted as an alias.
  *
  * Arrows (Ctrl/Cmd: edge jumps; Shift: extend), Home/End, PageUp/PageDown,
  * Enter and F2 (edit), type-to-edit, Tab, Ctrl/Cmd+A, Ctrl/Cmd+C/X, paste,
@@ -919,14 +914,13 @@ const openCellEditor = (viewport, session, enterAdvance, onFinish) => {
  *
  * @param {object} [props]
  * @param {Function} [props.setApi] (api|null) => void
- * @param {{ current: object|null }} [props.apiRef] alias of setApi
  * @param {boolean} [props.clipboard]
  * @param {boolean} [props.keyboard]
  * @returns {HTMLElement}
  */
 export const DataGridCellSelection = (...args) => {
 	const { props } = parseArgs(args);
-	const [own] = pick(props, ["setApi", "apiRef", "clipboard", "keyboard"]);
+	const [own] = pick(props, ["setApi", "clipboard", "keyboard"]);
 	const keyboard = own.keyboard !== false;
 	const clipboard = own.clipboard !== false;
 	const grid = useDataGrid();
@@ -1870,7 +1864,7 @@ export const DataGridCellSelection = (...args) => {
 				editing.close();
 			}
 
-			publishApi(own, null, api);
+			publishApi(own, null);
 		});
 	});
 

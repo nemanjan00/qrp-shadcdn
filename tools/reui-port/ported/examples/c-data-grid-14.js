@@ -1,7 +1,7 @@
 // Ported from ReUI's c-data-grid-14 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage } from "@nemanjan00/qrp-shadcdn";
-import { DataGrid, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTableDndRowHandle, DataGridTableDndRows, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTableDndRowHandle, DataGridTableDndRows, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 // @dnd-kit/sortable's arrayMove: a copy with one entry moved.
 const arrayMove = (array, from, to) => {
 	const next = array.slice();

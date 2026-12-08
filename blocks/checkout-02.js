@@ -6,7 +6,7 @@
  */
 import { el, state, when } from "@nemanjan00/qrp";
 import { Button, Card, CardContent, CardFooter, Field, FieldGroup, FieldLabel, Input } from "@nemanjan00/qrp-shadcdn";
-import { Stepper, StepperIndicator, StepperItem, StepperNav, StepperSeparator, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
+import { Stepper, StepperIndicator, StepperItem, StepperNav, StepperSeparator, StepperTitle, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui/stepper";
 
 const STEPS = ["Details", "Shipping", "Review"];
 

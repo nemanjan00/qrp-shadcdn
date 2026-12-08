@@ -4,6 +4,8 @@
 // templates, and the helper items. Built once per server.
 import taxonomy from "../taxonomy/index.js";
 
+const REUI_ENTRY = "@nemanjan00/qrp-shadcdn/reui";
+
 const kindOf = (item) => {
 	const meta = item.meta || {};
 	const categories = item.categories || [];
@@ -85,10 +87,11 @@ const create = (data) => {
 	const byName = new Map(records.map((record) => [record.name, record]));
 	// export name → component, per entry: Button → button, Badge (reui) → reui-badge.
 	const exportOwner = {};
-	data.components.forEach((component) => component.exports.forEach((entry) => {
-		exportOwner[component.entry] = exportOwner[component.entry] || {};
-		exportOwner[component.entry][entry.name] = exportOwner[component.entry][entry.name] || component.name;
-	}));
+	// A ReUI component is owned from its own entry (`/reui/rating`) and from the aggregate `/reui`.
+	data.components.forEach((component) => Array.from(new Set([component.entry].concat(component.library === "reui" ? [REUI_ENTRY] : []))).forEach((specifier) => component.exports.forEach((entry) => {
+		exportOwner[specifier] = exportOwner[specifier] || {};
+		exportOwner[specifier][entry.name] = exportOwner[specifier][entry.name] || component.name;
+	})));
 
 	const ofKind = (kind) => records.filter((record) => record.kind === kind);
 

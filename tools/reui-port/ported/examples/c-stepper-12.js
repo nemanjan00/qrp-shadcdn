@@ -1,7 +1,7 @@
 // Ported from ReUI's c-stepper-12 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, cn } from "@nemanjan00/qrp-shadcdn";
-import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel } from "@nemanjan00/qrp-shadcdn/reui";
+import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel } from "@nemanjan00/qrp-shadcdn/reui/stepper";
 import { ArrowLeft } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 // ReUI wraps the indicator in <StepperTrigger asChild>; Radix's Slot hands

@@ -436,7 +436,7 @@ export const useTimePicker = (node) => {
 /* -------------------------------------------------------------------- root */
 
 const ROOT_KEYS = [
-	"class", "value", "defaultValue", "onValueChange", "open", "defaultOpen", "onOpenChange",
+	"class", "value", "bind", "defaultValue", "onValueChange", "open", "defaultOpen", "onOpenChange",
 	"hourCycle", "granularity", "periodPosition", "hourStep", "minuteStep", "secondStep", "min", "max",
 	"isTimeDisabled", "requireConfirm", "fade", "disabled", "readOnly", "readonly", "invalid",
 	"name", "form", "required", "inputRef", "id", "aria-label", "aria-labelledby", "aria-describedby",
@@ -470,7 +470,7 @@ const ROOT_KEYS = [
  * @param {string} [props.name] submits the value with a native form
  * @param {string} [props.form]
  * @param {boolean} [props.required]
- * @param {Function|object} [props.inputRef] the hidden form field
+ * @param {Function} [props.inputRef] (input) => void, the hidden form field
  * @param {string} [props.id] lands on the trigger or the input
  * @param {object} [props.i18n] `{ labels?, functions? }` overrides
  * @param {string} [props.placeholder] for the default trigger
@@ -480,7 +480,7 @@ export const TimePicker = (...args) => {
 	const [own] = pick(props, ROOT_KEYS);
 	const id = own.id || uid("time-picker");
 	const initialValue = own.defaultValue === undefined ? null : own.defaultValue;
-	const value = controllable(own.value, initialValue, own.onValueChange);
+	const value = controllable(own.bind || own.value, initialValue, own.onValueChange);
 	const openState = controllable(own.open, Boolean(own.defaultOpen), own.onOpenChange);
 	const local = state({ draft: null });
 	const boxes = { goal: null, focusTarget: null, columns: null, trigger: null };
@@ -665,10 +665,8 @@ export const TimePicker = (...args) => {
 		}
 	});
 
-	if(typeof own.inputRef === "function") {
+	if(own.inputRef) {
 		own.inputRef(field);
-	} else if(own.inputRef && typeof own.inputRef === "object") {
-		own.inputRef.current = field;
 	}
 
 	/* The restore waits a task, like a native reset's default action, because

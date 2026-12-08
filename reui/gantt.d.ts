@@ -198,7 +198,7 @@ export interface GanttOffDaysConfig {
 	dates?: Date[];
 	isOffDay?: (day: Date) => boolean;
 	/** Marker classes; default "bg-muted/40". */
-	className?: string;
+	class?: string;
 }
 
 export interface GanttColumnContext {
@@ -216,7 +216,8 @@ export interface GanttColumn {
 	width?: number;
 	align?: "start" | "center" | "end";
 	render?: (ctx: GanttColumnContext) => Renderable;
-	className?: string;
+	/** Classes for the column's cells. */
+	class?: string;
 }
 
 export interface GanttActivationConfig {
@@ -428,6 +429,7 @@ export interface GanttViewConfig<TData = unknown> {
 	stickyNav?: MaybeThunk<boolean>;
 	rowCheckboxes?: MaybeThunk<boolean>;
 	selectedRows?: Controllable<string[]>;
+	defaultSelectedRows?: string[];
 	onSelectedRowsChange?: (ids: string[]) => void;
 	collapsedGroups?: Controllable<string[]>;
 	defaultCollapsedGroups?: string[];
@@ -471,8 +473,6 @@ export interface GanttProps<TData = unknown> extends GanttOptions<TData>, GanttV
 	calendar?: GanttInstance<TData>;
 	/** Called once with the imperative api (as Carousel's `setApi`). */
 	setApi?: (api: GanttApi<TData>) => void;
-	/** ReUI-compatible alias of `setApi`: a `{ current }` object or a function. */
-	apiRef?: { current: GanttApi<TData> | null } | ((api: GanttApi<TData>) => void);
 }
 
 export interface GanttNavButtonProps extends BaseProps {

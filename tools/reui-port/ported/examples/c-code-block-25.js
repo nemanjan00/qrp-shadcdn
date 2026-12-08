@@ -1,7 +1,8 @@
 // Ported from ReUI's c-code-block-25 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button, Card } from "@nemanjan00/qrp-shadcdn";
-import { Badge, CodeBlock, CodeBlockHeader, CodeBlockLineActions, CodeBlockTitle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { CodeBlock, CodeBlockHeader, CodeBlockLineActions, CodeBlockTitle } from "@nemanjan00/qrp-shadcdn/reui/code-block";
 import { Plus, X } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const FILE = "use-mobile.ts";

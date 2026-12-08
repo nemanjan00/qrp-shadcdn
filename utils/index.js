@@ -11,7 +11,7 @@
  *               driven by a thunk — the qrp take on React's controlled props.
  */
 
-import { el, state, effect, renderable } from "@nemanjan00/qrp";
+import { el, state, effect, renderable, raw, untracked } from "@nemanjan00/qrp";
 import { mergeClasses } from "./merge.js";
 import { styleHook } from "./style-hook.js";
 
@@ -250,31 +250,48 @@ export const part = (tag, slot, base, options = {}) => (...args) => {
 };
 
 /**
+ * A `[state, "key"]` two-way binding, told apart from a two-entry value
+ * (`["bold", "italic"]`): the first entry is a state object.
+ *
+ * @param {*} source
+ * @returns {boolean}
+ */
+const isBindTuple = (source) => Array.isArray(source) && source.length === 2 && typeof source[1] === "string" &&
+	source[0] !== null && typeof source[0] === "object" && !Array.isArray(source[0]);
+
+/**
  * Open/value state for a component that may be uncontrolled, bound, or driven.
  *
  * - `undefined` / plain value → internal state seeded with it (or `fallback`)
  * - `[obj, key]` tuple        → two-way bound to a reactive state key
  * - thunk                     → read from the thunk; writes go to `onChange` only
  *
+ * A write that changes nothing (`===`) is skipped. `options.shallow` keeps the
+ * internal value out of qrp's deep proxying: `get()` hands back the very
+ * object last `set()` (event arrays, selections, Dates…), and only a new
+ * value re-runs readers. Use it for values that are replaced, never mutated.
+ *
  * @param {*} source the prop value (`open`, `value`, …)
  * @param {*} fallback initial value when uncontrolled
  * @param {Function} [onChange] called with each new value
+ * @param {object} [options]
+ * @param {boolean} [options.shallow] store the internal value unproxied
  * @returns {{ get: Function, set: Function }}
  */
-export const controllable = (source, fallback, onChange) => {
+export const controllable = (source, fallback, onChange, options = {}) => {
 	const notify = (value) => {
 		if(onChange) {
 			onChange(value);
 		}
 	};
 
-	if(Array.isArray(source) && source.length === 2 && typeof source[1] === "string") {
+	if(isBindTuple(source)) {
 		const [obj, key] = source;
 
 		return {
-			get: () => obj[key],
+			get: () => (options.shallow ? raw(obj[key]) : obj[key]),
 			set: (value) => {
-				if(obj[key] !== value) {
+				if(raw(untracked(() => obj[key])) !== raw(value)) {
 					obj[key] = value;
 					notify(value);
 				}
@@ -286,19 +303,36 @@ export const controllable = (source, fallback, onChange) => {
 		return {
 			get: source,
 			set: (value) => {
-				if(source() !== value) {
+				if(untracked(source) !== value) {
 					notify(value);
 				}
 			}
 		};
 	}
 
-	const local = state({ value: source === undefined ? fallback : source });
+	const initial = source === undefined ? fallback : source;
+
+	if(options.shallow) {
+		// A frozen box is never proxied; swapping it is the one tracked write.
+		const local = state({ box: Object.freeze({ value: initial }) });
+
+		return {
+			get: () => local.box.value,
+			set: (value) => {
+				if(untracked(() => local.box.value) !== value) {
+					local.box = Object.freeze({ value });
+					notify(value);
+				}
+			}
+		};
+	}
+
+	const local = state({ value: initial });
 
 	return {
 		get: () => local.value,
 		set: (value) => {
-			if(local.value !== value) {
+			if(untracked(() => local.value) !== value) {
 				local.value = value;
 				notify(value);
 			}

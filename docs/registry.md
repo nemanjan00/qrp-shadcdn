@@ -27,10 +27,11 @@ schemas. `bin/build-registry.js` builds it, and `npm run build:site` runs it.
 | `qrp-setup` | `registry:item` | 1 | the packages and your stylesheet's lines |
 
 Examples, blocks and templates import the npm packages
-(`@nemanjan00/qrp`, `@nemanjan00/qrp-shadcdn`, `@nemanjan00/qrp-shadcdn/reui`,
-`lucide`). An item lists the npm packages it needs in `dependencies`, and the
-CLI installs them. These include the optional peers a component needs, such as
-`@tanstack/table-core` or `date-fns`. An **eject** item is the component's own
+(`@nemanjan00/qrp`, `@nemanjan00/qrp-shadcdn`, a ReUI primitive's own entry
+such as `@nemanjan00/qrp-shadcdn/reui/data-grid`, `lucide`). An item lists the
+npm packages it needs in `dependencies`, and the CLI installs them. These
+include only the optional peers the primitives it imports use, such as
+`@tanstack/table-core` for a Data Grid example or `date-fns` for a Gantt one. An **eject** item is the component's own
 source: its imports point to the ejected helpers (`registryDependencies`)
 instead of the package, so you own and edit it like a shadcn component.
 
@@ -218,18 +219,17 @@ written into its source by the style you installed it from.
 ## Limits
 
 - **Requires a qrp-shadcdn release newer than 0.4.2.** Examples import
-  `@nemanjan00/qrp-shadcdn/reui` and the looks (`styles/<look>.js`), which
+  the per-primitive entries (`@nemanjan00/qrp-shadcdn/reui/<name>`) and the looks (`styles/<look>.js`), which
   0.4.2 on npm does not ship. Until that release, the CLI installs npm's
   0.4.2 and those imports fail. Install a build of this repository
   (`npm pack`) first; the CLI keeps an installed package.
-- **Anything imported from `@nemanjan00/qrp-shadcdn/reui` needs that entry's
-  optional peers.** These are `date-fns`, `@date-fns/tz`,
-  `@tanstack/table-core`, `@tanstack/virtual-core` and `libphonenumber-js`.
-  A bundler links every module the entry re-exports before it tree-shakes,
-  and Vite fails the build on a missing named export. These items list all
-  of them in `dependencies`, and only the code you use ends up in the bundle.
-  A per-primitive export (`./reui/*.js`) in the package would remove the
-  extra installs.
+- **Import ReUI primitives from their own entry.** The items do
+  (`@nemanjan00/qrp-shadcdn/reui/rating`), so a Rating example installs no
+  optional peer. The aggregate `@nemanjan00/qrp-shadcdn/reui` still works,
+  but anything imported from it needs all of its optional peers (`date-fns`,
+  `@date-fns/tz`, `@tanstack/table-core`, `@tanstack/virtual-core`,
+  `libphonenumber-js`): a bundler links every module the entry re-exports
+  before it tree-shakes, and Vite fails the build on a missing named export.
 - **Look inlining covers 80–88% of the slots and cvas a look changes.** The
   build prints the figure per look. The rest stay new-york in ejected
   sources:

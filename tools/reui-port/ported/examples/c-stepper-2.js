@@ -1,5 +1,5 @@
 // Ported from ReUI's c-stepper-2 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
-import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperSeparator, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui";
+import { Stepper, StepperContent, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperSeparator, StepperTrigger } from "@nemanjan00/qrp-shadcdn/reui/stepper";
 const steps = [1, 2, 3, 4];
 export default function Pattern() {
 	return Stepper({

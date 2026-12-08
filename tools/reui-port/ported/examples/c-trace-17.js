@@ -1,7 +1,7 @@
 // Ported from ReUI's c-trace-17 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { batch, el, state } from "@nemanjan00/qrp";
 import { Button, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle } from "@nemanjan00/qrp-shadcdn";
-import { CodeBlock } from "@nemanjan00/qrp-shadcdn/reui";
+import { CodeBlock } from "@nemanjan00/qrp-shadcdn/reui/code-block";
 import { Bug, CircleCheck, GitPullRequestArrow, Lock, MessageSquareText } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const FINDINGS = [{

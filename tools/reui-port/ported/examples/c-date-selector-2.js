@@ -1,7 +1,7 @@
 // Ported from ReUI's c-date-selector-2 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, list, effect, untracked } from "@nemanjan00/qrp";
 import { Button, Popover, PopoverContent, PopoverTrigger, Separator } from "@nemanjan00/qrp-shadcdn";
-import { DateSelector, formatDateValue } from "@nemanjan00/qrp-shadcdn/reui";
+import { DateSelector, formatDateValue } from "@nemanjan00/qrp-shadcdn/reui/date-selector";
 import { Calendar } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 export default function Pattern() {
@@ -57,7 +57,7 @@ export default function Pattern() {
 	}, // Kept through the close (focus returns to the trigger from inside it).
 	list(() => [s.session], session => session, () => DateSelector({
 		value: () => s.internalValue,
-		onChange: value => {
+		onValueChange: value => {
 			s.internalValue = value;
 		},
 		allowRange: true,

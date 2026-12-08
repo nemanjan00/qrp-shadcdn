@@ -5,6 +5,69 @@ can land in a minor — they're marked ⚠️ **BREAKING**. Newest first.
 
 ## Unreleased
 
+- **ReUI primitives.** 27 primitives ported from [ReUI](https://reui.io)
+  (Keenthemes, MIT): Alert, Autocomplete, Badge, Cascader, Code Block, Color
+  Picker, Data Grid (plus Data Grid Cell Selection), Date Selector, Emoji
+  Picker, Event Calendar, File Type, Filters, Frame, Gantt, Icon Stack, Icon
+  Tile, Kanban, Number Field, Phone Input, Rating, Scrollspy, Signature Pad,
+  Sortable, Stepper, Time Picker, Timeline and Tree, each typed
+  (`reui/<name>.d.ts`) and checked against ReUI's React output. They follow
+  the house API rather than ReUI's React one: `value` / `defaultValue` /
+  `bind` / `onValueChange` for values (Rating's `rating`/`onRatingChange` and
+  PhoneInput's and DateSelector's `onChange` too), `onValueCommit` for a
+  commit, `setApi(api)` instead of an `apiRef` box, `target` (an element or a
+  thunk) instead of Scrollspy's `targetRef`, and `class` instead of
+  `className`, also in config objects (`offDays.class`, a Gantt column's
+  `class`, a Filters field's `class`). The libraries the heavy ones need are
+  optional peer dependencies: `@tanstack/table-core`, `@tanstack/virtual-core`,
+  `date-fns`, `@date-fns/tz`, `libphonenumber-js`, `shiki`. ReUI's status
+  tokens (`--success`, `--info`, `--warning`, `--invert` and their
+  `-foreground`s) are in `theme.css`.
+- **Per-primitive ReUI entries:** `@nemanjan00/qrp-shadcdn/reui/<name>`
+  (`/reui/rating`, `/reui/data-grid`…), typed, one per primitive. Importing
+  Rating from `/reui/rating` no longer puts date-fns, `@tanstack/*`, shiki or
+  libphonenumber-js into the bundler's module graph, so those optional peers
+  are needed only by the primitives that use them. The aggregate `/reui`
+  entry stays. Registry items, blocks, templates, docs, the MCP server and
+  the skill import from (and list the peers of) the per-primitive entries.
+- **DropdownMenu under a look** aligns to the start by default, as
+  radix-<look> and ReUI do; new-york keeps the centered default. Set through
+  the look's `placement` data, so it costs nothing without a look.
+- ⚠️ **BREAKING — `controllable()`** takes `{ shallow: true }` (the value is
+  stored unproxied: `get()` returns the very object last set) and tells a
+  `[state, "key"]` binding from a two-string value (`["bold", "italic"]`).
+  Before, a two-entry array of strings was read as a binding; now it is a
+  plain value, so pass a `[state, "key"]` tuple (its first entry a state
+  object) to bind. A `set()` no longer subscribes the effect that calls it, so
+  an effect that writes the value is not re-run by its own write. The ReUI
+  primitives use it for every controlled field, with `value` / `defaultValue`
+  / `bind` / `onValueChange` names and `setApi(api)` for imperative control
+  throughout.
+- **New components** from shadcn/ui's newer set: Attachment (with
+  AttachmentGroup), Bubble, Marker, Message, MessageScroller, Questionnaire
+  and Trace. `createFileUpload()` is the headless file picker (file list,
+  drag state, validation errors) behind ReUI's file-upload patterns, with
+  `formatBytes`.
+- **Chart:** pie, radar, radial-bar and composed charts (`PieChart`/`Pie`,
+  `RadarChart`/`Radar`, `RadialBarChart`/`RadialBar`, `ComposedChart`), with
+  `Cell`, `LabelList`, `ChartLabel`, `PolarGrid`, `PolarAngleAxis`,
+  `PolarRadiusAxis`, `Dot`, `Rectangle` and `Sector`.
+- **Combobox:** `name` submits the value with a form through a hidden input
+  (`itemToStringValue` picks the submitted string, the label by default), and
+  `comboboxFilter(label, query)` is exported. **Carousel:**
+  `carouselAutoplay({ delay, stopOnInteraction, stopOnMouseEnter,
+  stopOnLastSnap })` for `plugins`; Previous/Next draw chevrons instead of
+  arrows. **ResizablePanelGroup:** `onLayoutChange(layout)`. **Spinner** is
+  no longer `aria-hidden` while it carries a label.
+- **Theme switch animation.** `switchTheme(theme, { origin })` switches
+  dark/light with a View Transition reveal: the new theme grows as a circle
+  from the toggle (1s ease-in-out; `duration`, `easing` options). The
+  centre/radius are set before the transition starts (no flash), an open menu
+  finishes closing first, and the CSS (`qs-theme-reveal` in `theme.css`) only
+  applies while `html[data-qs-theme-transition]` is set, so other view
+  transitions are untouched. Instant without `startViewTransition`, under
+  `prefers-reduced-motion`, or when the theme doesn't change. The demo and the
+  docs site use it; docs preview frames switch inside the reveal.
 - **MCP server and Agent Skill.** `mcp/` is a new package,
   `@nemanjan00/qrp-shadcdn-mcp`: a local stdio MCP server with ReUI's free MCP
   tools adapted to qrp-shadcdn (`search`, `list_components`,
@@ -72,9 +135,11 @@ can land in a minor — they're marked ⚠️ **BREAKING**. Newest first.
 - **Dialog / Sheet / AlertDialog:** opening never auto-focuses a link; focus
   goes to the first other tabbable node, else the content (Radix's
   FocusScope skips links).
-- ⚠️ **BREAKING — Calendar** without `mode`, `selected` or `onSelect` is a
-  display, as react-day-picker draws it: plain day cells, no buttons. Pass
-  `mode: "single"` for a clickable one.
+- ⚠️ **BREAKING — Calendar** without `mode`, `selected` or `onSelect` is now
+  read-only, as react-day-picker draws it: plain day cells, no buttons, and a
+  click selects nothing. Before, such a Calendar picked a single day.
+  Migrate: pass `mode: "single"` (or a `selected`/`onSelect`) to keep it
+  clickable; a Calendar with any of the three behaves as before.
 - **Calendar `labels`:** react-day-picker's aria labels (`labelNav`,
   `labelPrevious`, `labelNext`, `labelGrid`, `labelDayButton`,
   `labelGridcell`, `labelWeekday`, `labelWeekNumber`, …), as strings or

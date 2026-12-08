@@ -7,12 +7,16 @@
 import { transformSync } from "@babel/core";
 import presetTypescript from "@babel/preset-typescript";
 import syntaxJsx from "@babel/plugin-syntax-jsx";
+import { fileURLToPath } from "node:url";
+import entries from "../../../registry/src/entries/index.js";
 
 const QRP = "@nemanjan00/qrp";
 const SHADCDN = "@nemanjan00/qrp-shadcdn";
-// ReUI's own primitives live in a subpath, as in ReUI (`@/components/reui/*`):
-// their names (Alert, Badge) collide with the stock shadcn ones.
-const SHADCDN_REUI = "@nemanjan00/qrp-shadcdn/reui";
+// ReUI's own primitives live in subpaths, as in ReUI (`@/components/reui/*`):
+// their names (Alert, Badge) collide with the stock shadcn ones. Each is
+// imported from its primitive's own entry (`@nemanjan00/qrp-shadcdn/reui/rating`),
+// so an example pulls in only the optional peers it uses.
+const REPOSITORY = fileURLToPath(new URL("../../../../", import.meta.url));
 const LUCIDE_HELPER = "../lib/lucide.js";
 const STATE_NAME = "s";
 // Component-library paths in the reference app and the entry each maps to.
@@ -28,6 +32,18 @@ const DOM_EVENTS = new Set([
 ]);
 const RENAMED_PROPS = { className: "class", htmlFor: "for", tabIndex: "tabindex", readOnly: "readonly", autoFocus: "autofocus", maxLength: "maxlength", minLength: "minlength", colSpan: "colspan", rowSpan: "rowspan", autoComplete: "autocomplete", spellCheck: "spellcheck", contentEditable: "contenteditable" };
 const DROPPED_PROPS = new Set(["key", "suppressHydrationWarning"]);
+// ReUI props the qrp ports name the house way (value/defaultValue/on*Change, setApi).
+const COMPONENT_PROPS = {
+	Rating: { rating: "value", onRatingChange: "onValueChange" },
+	PhoneInput: { onChange: "onValueChange" },
+	DateSelector: { onChange: "onValueChange" },
+	NumberField: { onValueCommitted: "onValueCommit" },
+	Gantt: { apiRef: "setApi" },
+	EventCalendar: { apiRef: "setApi" },
+	SignaturePad: { apiRef: "setApi" },
+	DataGridCellSelection: { apiRef: "setApi" },
+	Scrollspy: { targetRef: "target" }
+};
 
 const kebab = (name) => {
 	return name
@@ -84,7 +100,9 @@ const qrpPlugin = (report) => ({ types: t }) => {
 
 	const thunk = (expression) => t.arrowFunctionExpression([], expression);
 
-	const propsObject = (attributes) => {
+	const propsObject = (attributes, component) => {
+		const renamed = COMPONENT_PROPS[component] || {};
+
 		const properties = attributes.flatMap((attribute) => {
 			if (t.isJSXSpreadAttribute(attribute)) {
 				return [t.spreadElement(attribute.argument)];
@@ -98,7 +116,16 @@ const qrpPlugin = (report) => ({ types: t }) => {
 			if (rawName === "ref") {
 				report.todos.push("ref: wire the element reference by hand");
 			}
+			if (rawName === "apiRef" && renamed.apiRef) {
+				report.todos.push("apiRef: setApi takes a function (api) => void, not a { current } box");
+			}
+			if (rawName === "targetRef" && renamed.targetRef) {
+				report.todos.push("targetRef: target takes the element or a thunk returning it, not a { current } box");
+			}
 			const name = (() => {
+				if (renamed[rawName]) {
+					return renamed[rawName];
+				}
 				if (RENAMED_PROPS[rawName]) {
 					return RENAMED_PROPS[rawName];
 				}
@@ -212,8 +239,15 @@ const qrpPlugin = (report) => ({ types: t }) => {
 						imports.push(t.importDeclaration(names.map((name) => t.importSpecifier(t.identifier(name), t.identifier(name))), t.stringLiteral(SHADCDN)));
 					}
 					if (reuiComponents.size) {
+						const exported = entries.exportMap(REPOSITORY);
 						const names = Array.from(reuiComponents).sort();
-						imports.push(t.importDeclaration(names.map((name) => t.importSpecifier(t.identifier(name), t.identifier(name))), t.stringLiteral(SHADCDN_REUI)));
+						const unported = names.filter((name) => !exported.has(name));
+						unported.forEach((name) => report.todos.push(`import: ${name} is not exported by any ${entries.REUI}/<name> entry yet`));
+						const groups = entries.split(REPOSITORY, names.filter((name) => exported.has(name)))
+							.concat(unported.length ? [[entries.REUI, unported]] : []);
+						groups.forEach(([specifier, group]) => {
+							imports.push(t.importDeclaration(group.map((name) => t.importSpecifier(t.identifier(name), t.identifier(name))), t.stringLiteral(specifier)));
+						});
 					}
 					if (icons.size) {
 						const lucideNames = Array.from(new Set(Array.from(icons.values()).map((icon) => icon.lucideName))).sort();
@@ -313,7 +347,7 @@ const qrpPlugin = (report) => ({ types: t }) => {
 						]));
 						return;
 					}
-					const props = propsObject(opening.attributes);
+					const props = propsObject(opening.attributes, name);
 					const args = [...(props.properties.length ? [props] : []), ...children];
 					if (isDomTag) {
 						qrpImports.add("el");

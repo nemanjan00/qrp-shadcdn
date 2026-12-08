@@ -1,7 +1,7 @@
 # qrp-shadcdn — project guide for Claude
 
 shadcn/ui components for [qrp](https://github.com/nemanjan00/qrp) (source at
-`/home/nemanjan00/rfe` on this machine), shipped like
+`/home/nemanjan00/qrp/qrp` on this machine), shipped like
 [shadcdn](https://github.com/magicpatterns/shadcdn): one ES module + one
 stylesheet on jsDelivr for prototyping, and an unbundled, tree-shakeable npm
 entry for real apps. The shadcn/ui v4 sources are the visual + API reference.
@@ -69,14 +69,39 @@ functional array methods, JSDoc on option-heavy APIs, no `class` keyword.
 
 ## ReUI ports (`reui/`, `tools/reui-port/`)
 
-ReUI's primitives (https://reui.io, MIT) are ported into `reui/`, a separate
-entry (`@nemanjan00/qrp-shadcdn/reui`, typed by `reui/index.d.ts`) because
-some names (Alert, Badge) collide with the stock components. ReUI's React
+ReUI's primitives (https://reui.io, MIT) are ported into `reui/`, apart from
+the main entry because some names (Alert, Badge) collide with the stock
+components: one entry per primitive (`@nemanjan00/qrp-shadcdn/reui/<name>`,
+package.json `exports`, typed by `reui/<name>.d.ts`) and the aggregate
+`@nemanjan00/qrp-shadcdn/reui`. Code we ship or generate imports the
+per-primitive entry (the aggregate makes bundlers link every optional peer);
+`tools/registry/src/entries` maps names to entries and rewrites imports, and
+`test/treeshake.test.js` pins each entry's optional peers. A new primitive
+needs its `exports` entry. ReUI's React
 output is the oracle: `tools/reui-port/` renders every ReUI example in React
 and as a qrp port and diffs DOM + screenshots per interaction step. A port is
 done when `npm run compare` there passes — read `tools/reui-port/PORTING.md`
 before porting anything. The tools folder has its own package.json and never
 ships.
+
+Ported APIs follow the house conventions, not React's or ReUI's names:
+
+- **Imperative control is `setApi(api)`**, as Carousel's: a plain function
+  prop called once with the api object (DataGridCellSelection also calls it
+  with `null` on dispose). Factory-built engines also hand it back as
+  `createX().api` (`createEventCalendar`, `createGanttState`). No React-style
+  `apiRef`/`targetRef`/`inputRef` `{ current }` boxes: an element ref is a
+  callback, a target is the element or a thunk returning it.
+- **Values are `value` / `defaultValue` / `bind` / `onValueChange`** through
+  `controllable()` (never `onChange`, `rating`, `onRatingChange`); other
+  controlled fields are `x` / `defaultX` / `onXChange` (`open`, `format`,
+  `zoom`, `selectedRows`…). Engines with many fields (Gantt, EventCalendar)
+  build each one with `controllable(…, { shallow: true })`, so Dates and
+  event arrays stay unproxied. A commit callback is `onValueCommit`.
+- **Classes are `class`**, also inside config objects (`offDays.class`, a
+  Gantt column's `class`, a Filters field's `class`); `className` only where
+  a slot map mirrors a stock API (`classNames`) or in data interop
+  (`markdownCodeProps`). `tools/reui-port/src/convert` renames ReUI's props.
 
 ## Commands
 

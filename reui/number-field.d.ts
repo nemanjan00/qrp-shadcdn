@@ -1,18 +1,20 @@
 /** NumberField — numeric input with steppers and a scrub area (ReUI, MIT, Keenthemes). */
 
 import type { Renderable } from "@nemanjan00/qrp";
-import type { BaseProps, ClassValue, Controllable, MaybeThunk, QsComponent } from "../index.js";
+import type { BaseProps, BindTuple, ClassValue, Controllable, MaybeThunk, QsComponent } from "../index.js";
 
 export type NumberFieldSize = "sm" | "default" | "lg";
 
 export interface NumberFieldProps extends BaseProps {
 	/** The value (null when empty): plain, thunk, or a `[state, key]` tuple. */
 	value?: Controllable<number | null>;
+	/** Two-way binding, as every value control takes (same as a `[state, "key"]` value). */
+	bind?: BindTuple;
 	defaultValue?: number | null;
 	/** Called on every change (typing, keys, buttons, scrubbing). */
 	onValueChange?: (value: number | null) => void;
 	/** Called when a change is committed: blur, key step, button / scrub release. */
-	onValueCommitted?: (value: number | null) => void;
+	onValueCommit?: (value: number | null) => void;
 	min?: number;
 	max?: number;
 	/** Arrow keys and buttons. Default 1. */

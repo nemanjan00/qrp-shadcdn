@@ -115,7 +115,7 @@ export interface FilterField<V = unknown, O = unknown> {
 	sortSelected?: "none" | "label" | "snapshot";
 	validate?: (context: FilterValidateContext<V, O>) => string | null | undefined | false;
 	/** Classes for this field's option panel. */
-	className?: string;
+	class?: string;
 	/** Carried through untouched (a storage column name, say). */
 	column?: string;
 	data?: unknown;

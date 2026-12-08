@@ -1,7 +1,8 @@
 // Ported from ReUI's c-cascader-17 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button } from "@nemanjan00/qrp-shadcdn";
-import { Badge, Cascader, CascaderBreadcrumb, CascaderContent, CascaderEmpty, CascaderInput, CascaderItems, CascaderList, CascaderNav, CascaderPanel, CascaderStatus, CascaderTrigger, CascaderValue, useCascaderSelection, withCascader } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { Cascader, CascaderBreadcrumb, CascaderContent, CascaderEmpty, CascaderInput, CascaderItems, CascaderList, CascaderNav, CascaderPanel, CascaderStatus, CascaderTrigger, CascaderValue, useCascaderSelection, withCascader } from "@nemanjan00/qrp-shadcdn/reui/cascader";
 import { AppWindow, Archive, Banknote, Building, Calendar, CalendarCheck, CalendarClock, CircleDashed, CreditCard, Globe, Hash, House, Layers, List, Mail, MapPin, Monitor, Package, Phone, QrCode, Receipt, Repeat, RotateCcw, Route, ShoppingCart, Store, Tag, Target, Timer, Truck, Type, UserCheck, Users, Wallet, Wifi, X } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /* -------------------------------------------------------------------------- */

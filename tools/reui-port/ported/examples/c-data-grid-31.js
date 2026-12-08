@@ -5,7 +5,9 @@
 // updateRows(), so the grid re-renders a changed row from its new object.
 import { el, state } from "@nemanjan00/qrp";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, Avatar, AvatarFallback, AvatarImage, Button, Calendar, Card, CardAction, CardFooter, CardHeader, CardTitle, Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList, ComboboxValue, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuLabel, ContextMenuSeparator, ContextMenuTrigger, Popover, PopoverContent, PopoverTrigger, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, toast } from "@nemanjan00/qrp-shadcdn";
-import { Badge, DataGrid, DataGridCellSelection, DataGridColumnHeader, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTable, buildDataGridClearDetails, dataGridFeatures, getDataGridActiveRegionGrid, serializeDataGridClipboardText, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { DataGrid, DataGridColumnHeader, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
+import { DataGridCellSelection, buildDataGridClearDetails, getDataGridActiveRegionGrid, serializeDataGridClipboardText } from "@nemanjan00/qrp-shadcdn/reui/data-grid-cell-selection";
 import { X } from "lucide";
 import { format } from "date-fns";
 import { lucideIcon } from "../lib/lucide.js";

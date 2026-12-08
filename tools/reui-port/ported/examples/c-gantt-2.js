@@ -1,7 +1,7 @@
 // Ported from ReUI's c-gantt-2 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Card, CardContent } from "@nemanjan00/qrp-shadcdn";
-import { Gantt, GanttNav, GanttView } from "@nemanjan00/qrp-shadcdn/reui";
+import { Gantt, GanttNav, GanttView } from "@nemanjan00/qrp-shadcdn/reui/gantt";
 import { addDays, startOfDay, startOfWeek } from "date-fns";
 /** Two-level white-label task tree; bars attach to leaf rows by id. */
 const INITIAL_RESOURCES = [{

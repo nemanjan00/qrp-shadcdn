@@ -1,7 +1,9 @@
 // Ported from ReUI's c-filters-7 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Card, cn } from "@nemanjan00/qrp-shadcdn";
-import { Badge, DataGrid, DataGridColumnHeader, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTable, Filters, createFilterQuery, createFilterRule, dataGridFeatures, isFilterRule, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { DataGrid, DataGridColumnHeader, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
+import { Filters, createFilterQuery, createFilterRule, isFilterRule } from "@nemanjan00/qrp-shadcdn/reui/filters";
 import { BriefcaseBusiness, CircleDot, Globe, Star as StarGlyph, UserRound, Wifi } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 /* -------------------------------------------------------------------------- */

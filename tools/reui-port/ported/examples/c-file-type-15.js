@@ -1,6 +1,6 @@
 // Ported from ReUI's c-file-type-15 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
-import { FileType, getFileType } from "@nemanjan00/qrp-shadcdn/reui";
+import { FileType, getFileType } from "@nemanjan00/qrp-shadcdn/reui/file-type";
 // Names as a repository lists them. Most have no extension of their own, or
 // one no type owns (".local"), and getFileType still reads the type from the
 // whole name: Dockerfile, .env.local, .gitignore.

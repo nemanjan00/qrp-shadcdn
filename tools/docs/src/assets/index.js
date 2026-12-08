@@ -36,6 +36,7 @@ const TAILWIND = "node_modules/.bin/tailwindcss";
 const ALIASES = [
 	[/^@nemanjan00\/qrp-shadcdn$/, "index.js"],
 	[/^@nemanjan00\/qrp-shadcdn\/reui$/, "reui/index.js"],
+	[/^@nemanjan00\/qrp-shadcdn\/reui\/([a-z0-9-]+)$/, "reui/$1.js"],
 	[/^@blocks\/(.+)$/, "blocks/$1"]
 ];
 

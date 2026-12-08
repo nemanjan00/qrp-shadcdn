@@ -1,7 +1,7 @@
 /** EmojiPicker — search, skin tones, recents, custom emoji and a virtual grid (ReUI, MIT, Keenthemes). */
 
 import type { Renderable } from "@nemanjan00/qrp";
-import type { BaseProps, ButtonSize, ButtonVariant, ClassValue, Controllable, MaybeThunk, PlacementProps, QsComponent } from "../index.js";
+import type { BaseProps, BindTuple, ButtonSize, ButtonVariant, ClassValue, Controllable, MaybeThunk, PlacementProps, QsComponent } from "../index.js";
 
 /** 0 is the default yellow; 1 to 5 run from light to dark. */
 export type EmojiPickerSkinTone = 0 | 1 | 2 | 3 | 4 | 5;
@@ -171,6 +171,8 @@ export interface EmojiPickerApi {
 export interface EmojiPickerProps {
 	/** The value: a native emoji, `:shortcode:` for a custom one, `null` for empty; an array with `multiple`. A plain value seeds it, `[state, "key"]` binds it, a thunk drives it. */
 	value?: Controllable<string | null | string[]>;
+	/** Two-way binding, as every value control takes (same as a `[state, "key"]` value). */
+	bind?: BindTuple;
 	defaultValue?: string | null | string[];
 	onValueChange?: (value: any) => void;
 	/** Picks toggle in and out of a list of values, and the picker stays open. */
@@ -209,8 +211,9 @@ export interface EmojiPickerProps {
 	onSkinToneChange?: (tone: EmojiPickerSkinTone) => void;
 	/** localStorage key for the skin tone; `null` keeps it in memory. */
 	skinToneStorageKey?: string | null;
-	/** Controlled search text. */
+	/** Search text: a plain value seeds it, a thunk drives it, `[state, "key"]` binds it. */
 	query?: Controllable<string>;
+	defaultQuery?: string;
 	onQueryChange?: (query: string) => void;
 	size?: MaybeThunk<EmojiPickerSize>;
 	/** Cells per row. `"auto"` fills the panel's width. */
@@ -223,8 +226,8 @@ export interface EmojiPickerProps {
 	name?: string;
 	form?: string;
 	required?: boolean;
-	/** The hidden form field: a callback or a `{ current }` holder. */
-	inputRef?: ((node: HTMLInputElement) => void) | { current: HTMLInputElement | null };
+	/** Called with the hidden form field. */
+	inputRef?: (node: HTMLInputElement) => void;
 	/** Lands on the trigger. */
 	id?: string;
 	"aria-label"?: MaybeThunk<string>;
@@ -233,7 +236,6 @@ export interface EmojiPickerProps {
 	i18n?: MaybeThunk<EmojiPickerI18nOverrides | undefined>;
 	/** Without children, reaches the default trigger. */
 	class?: ClassValue;
-	className?: ClassValue;
 }
 
 export interface EmojiPickerRoot {

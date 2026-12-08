@@ -5,7 +5,7 @@
  * @categories data-grid-advanced, data-grid, finance
  */
 import { el, state } from "@nemanjan00/qrp";
-import { DataGrid, DataGridContainer, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridContainer, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr"];
 const INITIAL = [

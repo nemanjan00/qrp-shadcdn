@@ -5,7 +5,7 @@
  * @categories data-grid-columns, data-grid, analytics
  */
 import { el, state } from "@nemanjan00/qrp";
-import { DataGrid, DataGridColumnHeader, DataGridContainer, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridColumnHeader, DataGridContainer, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"];
 const REGIONS = ["North", "South", "East", "West", "Central", "Islands"].map((region, index) => {

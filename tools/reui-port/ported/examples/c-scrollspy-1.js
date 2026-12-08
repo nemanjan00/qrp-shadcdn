@@ -1,10 +1,11 @@
 // Ported from ReUI's c-scrollspy-1 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Button, ScrollArea } from "@nemanjan00/qrp-shadcdn";
-import { Scrollspy } from "@nemanjan00/qrp-shadcdn/reui";
+import { Scrollspy } from "@nemanjan00/qrp-shadcdn/reui/scrollspy";
 export default function Pattern() {
-	// The content column is the scroll target; it is built after the nav.
-	const parentRef = { current: null };
+	// The content column is the scroll target; it is built after the nav,
+	// so the nav reads it through a thunk.
+	const parent = { node: null };
 	const nav = [{
 		id: "section-1",
 		label: "Section 1"
@@ -27,13 +28,13 @@ export default function Pattern() {
 		class: "flex w-[150px] flex-col gap-2"
 	}, Scrollspy({
 		offset: 50,
-		targetRef: parentRef,
+		target: () => parent.node,
 		class: "flex flex-col gap-2.5"
 	}, nav.map(item => Button({
 		variant: "outline",
 		"data-scrollspy-anchor": item.id,
 		class: "data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
-	}, item.label)))), (parentRef.current = el("div", {
+	}, item.label)))), (parent.node = el("div", {
 		class: "grow"
 	}, ScrollArea({
 		class: "-me-5 h-[500px] grow pe-5"

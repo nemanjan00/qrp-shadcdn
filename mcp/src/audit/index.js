@@ -12,7 +12,7 @@ const CHECKLIST = [
 		{ id: "no-react", check: "No JSX, React hooks or React imports; components are called as functions.", validate: "jsx, react-hook, react-import" }
 	] },
 	{ area: "api", items: [
-		{ id: "names", check: "Every import names an export of its entry (`@nemanjan00/qrp-shadcdn`, `/reui`, `/styles`, qrp's subpaths); ReUI's Badge/Alert come from `/reui`.", validate: "unknown-export, unknown-entry" },
+		{ id: "names", check: "Every import names an export of its entry (`@nemanjan00/qrp-shadcdn`, `/reui/<name>`, `/styles`, qrp's subpaths); ReUI's Badge/Alert come from `/reui/badge` and `/reui/alert`.", validate: "unknown-export, unknown-entry" },
 		{ id: "props", check: "Every prop is documented for its component (get_component); change callbacks are `onValueChange` / `onCheckedChange` / `onOpenChange`, never `onChange`.", validate: "unknown-prop, unknown-callback" },
 		{ id: "parts", check: "Triggers wrap a single child (`DialogTrigger(Button(…))`); tags swap with `as`, not `asChild`.", validate: "as-child" },
 		{ id: "owners", check: "Tables, filters, boards, modals, menus and toasts use their components (DataGrid, Filters, Kanban, Dialog, DropdownMenu, Toaster), not hand-rolled markup.", validate: "raw-control" }
@@ -20,7 +20,7 @@ const CHECKLIST = [
 	{ area: "setup", items: [
 		{ id: "source", check: "The Tailwind stylesheet imports tailwindcss, tw-animate-css and @nemanjan00/qrp-shadcdn/theme.css, and has an @source that resolves to node_modules/@nemanjan00/qrp-shadcdn.", validate: "missing-source, source-not-found, css-no-theme" },
 		{ id: "look", check: "One look: the styles/<look>.js import, the styles/<look>.css import (and its font) and components.json's style agree.", validate: "look-css-missing, several-looks" },
-		{ id: "peers", check: "Anything imported from `/reui` has the entry's optional peers installed (date-fns, @date-fns/tz, @tanstack/table-core, @tanstack/virtual-core, libphonenumber-js)." }
+		{ id: "peers", check: "ReUI primitives are imported from their own entry (`/reui/rating`), not the aggregate `/reui` (which needs every optional peer installed), and the peers a primitive uses are installed (Data Grid: @tanstack/table-core, @tanstack/virtual-core; Cascader: @tanstack/virtual-core; Event Calendar, Gantt: date-fns, @date-fns/tz; Date Selector, Filters: date-fns; Phone Input: libphonenumber-js; Code Block: shiki). get_install_command lists them per component." }
 	] },
 	{ area: "design", items: [
 		{ id: "shape", check: "No radius, height, padding or shadow classes on Button, Input, SelectTrigger, Card or Frame; `size` and `variant` instead." },

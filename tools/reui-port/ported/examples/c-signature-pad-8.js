@@ -1,7 +1,7 @@
 // Ported from ReUI's c-signature-pad-8 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { state, when } from "@nemanjan00/qrp";
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Item, ItemActions, ItemContent, ItemDescription, ItemFooter, ItemTitle } from "@nemanjan00/qrp-shadcdn";
-import { SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadControls, SignaturePadGuide, SignaturePadPlaceholder, SignaturePadPreview, SignaturePadUndo } from "@nemanjan00/qrp-shadcdn/reui";
+import { SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadControls, SignaturePadGuide, SignaturePadPlaceholder, SignaturePadPreview, SignaturePadUndo } from "@nemanjan00/qrp-shadcdn/reui/signature-pad";
 export default function Pattern() {
 	const s = state({
 		open: false,

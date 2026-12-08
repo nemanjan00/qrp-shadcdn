@@ -8,7 +8,7 @@
  *   )
  *
  * `value` (number|null, thunk, or `[state, "key"]`) / `defaultValue` /
- * `onValueChange`, `onValueCommitted`, `min`, `max`, `step` (1), `smallStep`
+ * `onValueChange`, `onValueCommit`, `min`, `max`, `step` (1), `smallStep`
  * (0.1, Alt), `largeStep` (10, Shift), `format` / `locale` (Intl.NumberFormat),
  * `snapOnStep`, `allowOutOfRange`, `disabled`, `readOnly`, `required`, `name`,
  * `id` (given to the input), `size: "sm" | "default" | "lg"`.
@@ -195,7 +195,7 @@ const snapToStep = (value, base, step, nearest) => {
  * @param {number|null|Function|Array} [props.value] number, thunk, or [state, key]
  * @param {number|null} [props.defaultValue]
  * @param {Function} [props.onValueChange] (value) => void, on every change
- * @param {Function} [props.onValueCommitted] (value) => void, on blur / key / press release
+ * @param {Function} [props.onValueCommit] (value) => void, on blur / key / press release
  * @param {number} [props.min]
  * @param {number} [props.max]
  * @param {number} [props.step] default 1
@@ -215,7 +215,7 @@ const snapToStep = (value, base, step, nearest) => {
  */
 export const NumberField = (...args) => {
 	const { props, children } = parseArgs(args);
-	const [own, rest] = pick(props, ["class", "id", "size", "value", "bind", "defaultValue", "onValueChange", "onValueCommitted", "min", "max", "step", "smallStep", "largeStep", "format", "locale", "snapOnStep", "allowOutOfRange", "disabled", "readOnly", "required", "name"]);
+	const [own, rest] = pick(props, ["class", "id", "size", "value", "bind", "defaultValue", "onValueChange", "onValueCommit", "min", "max", "step", "smallStep", "largeStep", "format", "locale", "snapOnStep", "allowOutOfRange", "disabled", "readOnly", "required", "name"]);
 	const size = own.size || "default";
 	const step = own.step === undefined || own.step === "any" ? 1 : own.step;
 	const smallStep = own.smallStep === undefined ? 0.1 : own.smallStep;
@@ -303,8 +303,8 @@ export const NumberField = (...args) => {
 	const commit = (committed) => {
 		memo.pendingCommit = false;
 
-		if(own.onValueCommitted) {
-			own.onValueCommitted(committed);
+		if(own.onValueCommit) {
+			own.onValueCommit(committed);
 		}
 	};
 

@@ -39,6 +39,7 @@ export { GANTT_ACTIVATION, cancelActiveGanttGestures } from "./gantt.dnd.js";
  * Gantt root: provider + container.
  *
  * @param {object} props options (see the file header), view config, el() props
+ * @param {Function} [props.setApi] (api) => void — receives the imperative api (as Carousel's)
  * @param {...*} children GanttNav, GanttToolbar, GanttView, any layout
  * @returns {HTMLElement}
  */
@@ -53,7 +54,7 @@ export const Gantt = (...args) => {
 			options[key] = props[key];
 		} else if(VIEW_CONFIG_KEYS.includes(key)) {
 			view[key] = props[key];
-		} else if(!["class", "calendar", "apiRef", "setApi"].includes(key)) {
+		} else if(!["class", "calendar", "setApi"].includes(key)) {
 			rest[key] = props[key];
 		}
 	});
@@ -77,15 +78,6 @@ export const Gantt = (...args) => {
 
 	if(props.setApi) {
 		props.setApi(engine.api);
-	}
-
-	// React-style `apiRef` (`{ current }` or a function), kept for ReUI parity.
-	if(props.apiRef) {
-		if(typeof props.apiRef === "function") {
-			props.apiRef(engine.api);
-		} else {
-			props.apiRef.current = engine.api;
-		}
 	}
 
 	const root = el("div", Object.assign({ "data-slot": "gantt" }, rest, {

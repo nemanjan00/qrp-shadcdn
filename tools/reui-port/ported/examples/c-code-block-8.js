@@ -1,7 +1,8 @@
 // Ported from ReUI's c-code-block-8 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state } from "@nemanjan00/qrp";
 import { Button } from "@nemanjan00/qrp-shadcdn";
-import { Badge, CodeBlock, CodeBlockHeader, CodeBlockTitle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { CodeBlock, CodeBlockHeader, CodeBlockTitle } from "@nemanjan00/qrp-shadcdn/reui/code-block";
 const code = `export async function checkout(cart: Cart) {
   const totals = computeTotals(cart)
 

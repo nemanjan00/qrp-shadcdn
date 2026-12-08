@@ -1,7 +1,7 @@
 // Ported from ReUI's c-stepper-44 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, effect, untracked } from "@nemanjan00/qrp";
 import { Button, Collapsible, CollapsibleContent, Separator, cn, uid } from "@nemanjan00/qrp-shadcdn";
-import { Stepper, StepperContent, StepperDescription, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger, useStepItem } from "@nemanjan00/qrp-shadcdn/reui";
+import { Stepper, StepperContent, StepperDescription, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperTitle, StepperTrigger, useStepItem } from "@nemanjan00/qrp-shadcdn/reui/stepper";
 import { Check, CircleDashed } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 

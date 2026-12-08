@@ -607,6 +607,20 @@ const hook = {
 		return found ? entryClasses([active.data, active.base], found.ns, found.entry, choice) : null;
 	},
 
+	// A stock popup's placement defaults in the look (radix-<look>'s
+	// DropdownMenuContent defaults `align = "start"`, new-york centers it).
+	// Only what the look changes from new-york (styles/data/base.js) applies:
+	// a component's own deliberate default (Tooltip's sideOffset, kept clear
+	// of its arrow) stays. null keeps the component's own.
+	placement: (slot) => {
+		const entry = active.data.ui.slots[slot];
+		const own = entry && entry.placement ? entry.placement : {};
+		const fallback = (active.base.ui.slots[slot] || {}).placement || {};
+		const changed = Object.keys(own).filter((key) => own[key] !== fallback[key]);
+
+		return changed.length ? Object.fromEntries(changed.map((key) => [key, own[key]])) : null;
+	},
+
 	mark: (node) => {
 		const slot = node.getAttribute("data-slot");
 		const current = node.getAttribute("class") || "";

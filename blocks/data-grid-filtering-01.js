@@ -6,7 +6,7 @@
  */
 import { el, state } from "@nemanjan00/qrp";
 import { Badge, Button, Input, ToggleGroup, ToggleGroupItem } from "@nemanjan00/qrp-shadcdn";
-import { DataGrid, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui";
+import { DataGrid, DataGridContainer, DataGridPagination, DataGridScrollArea, DataGridTable, dataGridFeatures, useDataGridTable } from "@nemanjan00/qrp-shadcdn/reui/data-grid";
 
 const STATUSES = ["lead", "trial", "customer", "churned"];
 const COMPANIES = ["Brightwave", "Kestrel Labs", "Morrow & Pike", "Northline", "Quill Studio", "Halcyon", "Ferro Works", "Atlas Co", "Juniper", "Vela"].map((name, index) => ({

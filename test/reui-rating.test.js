@@ -8,7 +8,7 @@ const stars = (node) => Array.from(node.querySelectorAll("[data-slot=rating] > d
 const fill = (star) => star.querySelector(".absolute").style.width;
 
 test("Rating draws maxRating stars with a partial fill for decimals", () => {
-	const node = Rating({ rating: 3.5, maxRating: 4 });
+	const node = Rating({ value: 3.5, maxRating: 4 });
 
 	assert.equal(stars(node).length, 4);
 	assert.deepEqual(stars(node).map(fill), ["100%", "100%", "100%", "50%"]);
@@ -17,7 +17,7 @@ test("Rating draws maxRating stars with a partial fill for decimals", () => {
 
 test("Rating shows the value with one decimal and follows a thunk", () => {
 	const s = state({ score: 2 });
-	const node = Rating({ rating: () => s.score, showValue: true, size: "lg" });
+	const node = Rating({ value: () => s.score, showValue: true, size: "lg" });
 
 	assert.equal(node.querySelector("[data-slot=rating-value]").textContent, "2.0");
 	s.score = 4.25;
@@ -28,7 +28,7 @@ test("Rating shows the value with one decimal and follows a thunk", () => {
 test("an editable Rating writes clicks to a [state, key] tuple and previews on hover", () => {
 	const s = state({ score: 1 });
 	const seen = [];
-	const node = Rating({ rating: [s, "score"], editable: true, onRatingChange: (value) => seen.push(value) });
+	const node = Rating({ value: [s, "score"], editable: true, onValueChange: (value) => seen.push(value) });
 
 	stars(node)[3].dispatchEvent(new Event("mouseenter"));
 	assert.equal(fill(stars(node)[3]), "100%", "hover previews 4 stars");
@@ -42,7 +42,7 @@ test("an editable Rating writes clicks to a [state, key] tuple and previews on h
 
 test("a read-only Rating ignores clicks", () => {
 	const seen = [];
-	const node = Rating({ rating: 2, onRatingChange: (value) => seen.push(value) });
+	const node = Rating({ value: 2, onValueChange: (value) => seen.push(value) });
 
 	stars(node)[4].click();
 	assert.deepEqual(seen, []);

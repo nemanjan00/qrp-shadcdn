@@ -1,7 +1,8 @@
 // Ported from ReUI's c-signature-pad-11 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, when } from "@nemanjan00/qrp";
 import { uid, Button, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Field, FieldLabel, Input } from "@nemanjan00/qrp-shadcdn";
-import { Badge, SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadControls, SignaturePadGuide, SignaturePadPlaceholder, SignaturePadUndo } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { SignaturePad, SignaturePadArea, SignaturePadClear, SignaturePadControls, SignaturePadGuide, SignaturePadPlaceholder, SignaturePadUndo } from "@nemanjan00/qrp-shadcdn/reui/signature-pad";
 export default function Pattern() {
 	const id = uid("delivery");
 	/* React focuses the status line through a ref once it mounts. */

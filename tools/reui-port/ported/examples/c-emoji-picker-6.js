@@ -1,7 +1,7 @@
 // Ported from ReUI's c-emoji-picker-6 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, list, when } from "@nemanjan00/qrp";
 import { Avatar, AvatarFallback, AvatarImage, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, InputGroup, InputGroupAddon, InputGroupInput, Item, ItemContent, ItemDescription, ItemMedia, ItemTitle, uid } from "@nemanjan00/qrp-shadcdn";
-import { EmojiPicker, EmojiPickerContent, EmojiPickerTrigger, getEmojiValue, searchEmojis, useEmojiPickerData } from "@nemanjan00/qrp-shadcdn/reui";
+import { EmojiPicker, EmojiPickerContent, EmojiPickerTrigger, getEmojiValue, searchEmojis, useEmojiPickerData } from "@nemanjan00/qrp-shadcdn/reui/emoji-picker";
 import { Send } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const photo = id => `https://images.unsplash.com/photo-${id}?w=96&h=96&dpr=2&q=80`;
@@ -231,7 +231,8 @@ export default function Pattern() {
 	}, () => open() ? `${suggestions().length} emoji suggestion${suggestions().length === 1 ? "" : "s"}` : ""), InputGroup(fieldRef.current, InputGroupAddon({
 		align: "inline-end"
 	}, EmojiPicker({
-		value: null,
+		// Insert mode: a thunk holds no value, so picks never stick.
+		value: () => null,
 		"aria-label": "Add emoji",
 		/* Opening it hides the suggestions, which would sit under the popover. */
 		onOpenChange: next => {

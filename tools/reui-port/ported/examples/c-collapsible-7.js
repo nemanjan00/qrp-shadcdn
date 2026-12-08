@@ -1,7 +1,7 @@
 // Ported from ReUI's c-collapsible-7 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el, state, list, onDispose } from "@nemanjan00/qrp";
 import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@nemanjan00/qrp-shadcdn";
-import { Frame, FrameHeader, FramePanel, FrameTitle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Frame, FrameHeader, FramePanel, FrameTitle } from "@nemanjan00/qrp-shadcdn/reui/frame";
 import { Check as LucideCheck, ChevronRight as LucideChevronRight, Copy as LucideCopy, Lock as LucideLock, MoreHorizontal as LucideMoreHorizontal, Plus as LucidePlus, Trash as LucideTrash } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 

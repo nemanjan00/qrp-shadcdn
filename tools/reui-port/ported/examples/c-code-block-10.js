@@ -1,7 +1,7 @@
 // Ported from ReUI's c-code-block-10 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { ScrollArea, ScrollBar } from "@nemanjan00/qrp-shadcdn";
-import { CodeBlock, CodeBlockContent, CodeBlockCopyButton, CodeBlockExpandButton, CodeBlockHeader, CodeBlockTitle, useCodeBlockConfig } from "@nemanjan00/qrp-shadcdn/reui";
+import { CodeBlock, CodeBlockContent, CodeBlockCopyButton, CodeBlockExpandButton, CodeBlockHeader, CodeBlockTitle, useCodeBlockConfig } from "@nemanjan00/qrp-shadcdn/reui/code-block";
 /**
  * An excerpt that opens partway through a generated file, so the first row
  * reads 120 rather than 1. `startLine` only resets the gutter's CSS counter:

@@ -1,6 +1,6 @@
 // Ported from ReUI's c-file-type-2 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
-import { FileType } from "@nemanjan00/qrp-shadcdn/reui";
+import { FileType } from "@nemanjan00/qrp-shadcdn/reui/file-type";
 const variants = ["outline", "solid", "light", "mono"];
 
 // The same types in every row, so the variant is the only thing that changes.

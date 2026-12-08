@@ -1,7 +1,7 @@
 /** Stepper — numbered steps with the active step's content (ReUI, MIT, Keenthemes). */
 
 import type { Renderable } from "@nemanjan00/qrp";
-import type { Controllable, MaybeThunk, QsComponent } from "../index.js";
+import type { BindTuple, Controllable, MaybeThunk, QsComponent } from "../index.js";
 
 export type StepperOrientation = "horizontal" | "vertical";
 export type StepState = "active" | "completed" | "inactive";
@@ -19,6 +19,8 @@ export interface StepIndicators {
 export interface StepperProps {
 	/** Active step (1-based): a number, thunk, or `[state, key]` tuple. */
 	value?: Controllable<number>;
+	/** Two-way binding, as every value control takes (same as a `[state, "key"]` value). */
+	bind?: BindTuple;
 	/** Initial step when uncontrolled. Default 1. */
 	defaultValue?: number;
 	/** Called on every choice, the current step included (as ReUI does). */

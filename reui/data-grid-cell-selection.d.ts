@@ -43,7 +43,7 @@ export interface DataGridFocusCellOptions {
 	edit?: boolean;
 }
 
-/** The controller's imperative surface, handed to `setApi` (or `apiRef.current`). */
+/** The controller's imperative surface, handed to `setApi`. */
 export interface DataGridCellSelectionApi {
 	focusCell(rowId: string, columnId: string, options?: DataGridFocusCellOptions): void;
 	clearSelection(): void;
@@ -53,8 +53,6 @@ export interface DataGridCellSelectionApi {
 export interface DataGridCellSelectionProps {
 	/** Called with the imperative api once the controller is wired, and with null when it is disposed. */
 	setApi?: (api: DataGridCellSelectionApi | null) => void;
-	/** ReUI's `{ current }` ref; alias of setApi. */
-	apiRef?: { current: DataGridCellSelectionApi | null };
 	/** Native copy, cut and paste. Default true. */
 	clipboard?: boolean;
 	/** Keyboard navigation and editing keys. Default true. */

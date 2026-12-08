@@ -1,7 +1,7 @@
 // Ported from ReUI's c-file-type-5 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@nemanjan00/qrp-shadcdn";
-import { FILE_TYPE_EXTENSION_NAMES, FileType, getFileTypeCategory } from "@nemanjan00/qrp-shadcdn/reui";
+import { FILE_TYPE_EXTENSION_NAMES, FileType, getFileTypeCategory } from "@nemanjan00/qrp-shadcdn/reui/file-type";
 const VARIANTS = [{
 	value: "outline",
 	label: "Outline"

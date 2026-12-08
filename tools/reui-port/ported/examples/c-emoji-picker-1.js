@@ -1,7 +1,7 @@
 // Ported from ReUI's c-emoji-picker-1 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { state } from "@nemanjan00/qrp";
 import { Card } from "@nemanjan00/qrp-shadcdn";
-import { EmojiPicker, EmojiPickerPanel } from "@nemanjan00/qrp-shadcdn/reui";
+import { EmojiPicker, EmojiPickerPanel } from "@nemanjan00/qrp-shadcdn/reui/emoji-picker";
 export default function Pattern() {
 	// Controlled, as an inline picker usually feeds a form. Nothing echoes it:
 	// the footer preview falls back to it and the panel announces each pick.

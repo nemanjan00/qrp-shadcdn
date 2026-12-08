@@ -2,7 +2,8 @@
 import { el, list, state } from "@nemanjan00/qrp";
 import { toast } from "@nemanjan00/qrp-shadcdn";
 import { cn } from "@nemanjan00/qrp-shadcdn";
-import { Badge, Sortable, SortableItem, SortableItemHandle } from "@nemanjan00/qrp-shadcdn/reui";
+import { Badge } from "@nemanjan00/qrp-shadcdn/reui/badge";
+import { Sortable, SortableItem, SortableItemHandle } from "@nemanjan00/qrp-shadcdn/reui/sortable";
 import { GripVertical } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const defaultGridItems = [{

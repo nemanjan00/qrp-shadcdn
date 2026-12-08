@@ -1,7 +1,7 @@
 // Ported from ReUI's c-file-type-7 (https://reui.io, MIT, Copyright (c) 2025 Keenthemes Inc).
 import { el } from "@nemanjan00/qrp";
 import { Button, Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@nemanjan00/qrp-shadcdn";
-import { FileType, getFileType } from "@nemanjan00/qrp-shadcdn/reui";
+import { FileType, getFileType } from "@nemanjan00/qrp-shadcdn/reui/file-type";
 import { Download } from "lucide";
 import { lucideIcon } from "../lib/lucide.js";
 const ATTACHMENTS = [{

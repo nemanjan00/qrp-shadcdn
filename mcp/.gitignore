@@ -1,4 +1,5 @@
 node_modules/
-data/
-thumbnails/
+# generated at the package root only (src/data and src/thumbnails are source)
+/data/
+/thumbnails/
 *.tgz

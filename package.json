@@ -1,6 +1,6 @@
 {
 	"name": "@nemanjan00/qrp-shadcdn",
-	"version": "0.5.0",
+	"version": "0.5.1",
 	"description": "shadcn/ui, without React: add only the components you use, as source you own (shadcn CLI) or tree-shaken from npm. 68 shadcn components and 27 ReUI primitives on qrp, a ~6.2 KB reactive core. Real DOM; a single CDN import for prototypes.",
 	"type": "module",
 	"license": "MIT",

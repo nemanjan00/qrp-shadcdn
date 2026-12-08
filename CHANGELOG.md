@@ -3,7 +3,7 @@
 All notable changes to `@nemanjan00/qrp-shadcdn`. Pre-1.0, so breaking changes
 can land in a minor — they're marked ⚠️ **BREAKING**. Newest first.
 
-## Unreleased
+## 0.5.1
 
 ### Fixes
 

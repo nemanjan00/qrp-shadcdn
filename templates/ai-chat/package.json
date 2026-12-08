@@ -10,7 +10,7 @@
 	},
 	"dependencies": {
 		"@nemanjan00/qrp": "^0.16.0",
-		"@nemanjan00/qrp-shadcdn": "^0.4.2",
+		"@nemanjan00/qrp-shadcdn": "^0.5.0",
 		"lucide": "^1.88.0"
 	},
 	"devDependencies": {

@@ -25,10 +25,33 @@ const frameSrc = (iframe) => {
 	return extra ? `${iframe.dataset.src}&${extra}` : iframe.dataset.src;
 };
 
-const loadFrames = () => $$("iframe[data-src]").forEach((iframe) => {
+const setFrameSrc = (iframe) => {
 	const src = frameSrc(iframe);
 	if(iframe.getAttribute("src") !== src) {
 		iframe.setAttribute("src", src);
+	}
+};
+
+// Preview frames load lazily: a frame gets its src when it nears the
+// viewport, so pages with many thumbnails (e.g. /blocks/) stay light.
+// Look/theme changes only refresh frames that already loaded; unloaded
+// frames pick up the current look when they come into view.
+const frameObserver = "IntersectionObserver" in window
+	? new IntersectionObserver((entries) => {
+		entries.forEach((entry) => {
+			if(entry.isIntersecting) {
+				setFrameSrc(entry.target);
+				frameObserver.unobserve(entry.target);
+			}
+		});
+	}, { rootMargin: "200px" })
+	: null;
+
+const loadFrames = () => $$("iframe[data-src]").forEach((iframe) => {
+	if(iframe.hasAttribute("src") || !frameObserver) {
+		setFrameSrc(iframe);
+	} else {
+		frameObserver.observe(iframe);
 	}
 });
 

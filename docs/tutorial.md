@@ -12,7 +12,7 @@ yourself. Then you build it and deploy it as static files.
 The idea is the one shadcn/ui made popular, without React: **you add only the
 code you need, for the components you need, and edit it freely.** The shadcn
 CLI copies each component into your project as a plain JavaScript file. The
-only runtime dependency is [qrp](https://github.com/nemanjan00/qrp), a <!-- stats:qrp-core -->~6.2 KB<!-- /stats --> reactive core that stays an npm
+only runtime dependency is [qrp](https://github.com/nemanjan00/qrp), a <!-- stats:qrp-core -->~6.3 KB<!-- /stats --> reactive core that stays an npm
 package.
 
 You need Node.js 20 or newer. Every command below runs as written.
@@ -414,7 +414,7 @@ import "@nemanjan00/qrp-shadcdn/qrp-shadcdn.css";
 ```
 
 Your bundler keeps only the components you import (an app with one Button
-is <!-- stats:button-app -->~6.6 KB<!-- /stats --> gzipped, qrp included), and
+is <!-- stats:button-app -->~6.7 KB<!-- /stats --> gzipped, qrp included), and
 `npm update` brings fixes. You restyle through classes and themes instead of
 editing source. [Get Started](/docs/get-started/) covers this path.
 

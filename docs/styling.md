@@ -43,6 +43,17 @@ Button({ class: "w-full rounded-full" }, "Wide and round");
 el("a", { href: "/", class: cn(buttonVariants({ variant: "outline" }), "gap-2") }, "Home");
 ```
 
+In a wrapper of your own, join the caller's `class` with `cn()` rather than
+`+`. When any piece is a thunk, `cn` returns a thunk, so a live class stays live:
+
+```js
+const Row = (props, ...children) => el("div", { class: cn("flex items-center gap-2", props.class) }, ...children);
+
+Row({ class: () => (s.selected ? "bg-accent" : "") }, "Inbox");   // follows s.selected
+```
+
+`"flex " + props.class` would turn the thunk into its source text instead.
+
 ## Looks
 
 new-york is the default look. The <!-- stats:extra-looks-word -->eight<!-- /stats --> looks of shadcn create and ReUI (vega,

@@ -45,6 +45,7 @@ Then build exactly that plan; if you deviate, say where.
 
 - **qrp, not React**: no JSX, hooks, `useState` or `className={…}`. Components are calls: `Button({ variant: "outline" }, "Save")`. State is `state({ … })`; effects are `effect()`; cleanup is `onDispose()`. See [qrp.md](./references/qrp.md).
 - **Thunks are live, values are snapshots**: `disabled: () => s.busy` updates, `disabled: s.busy` never does. Same for children: `() => s.count`.
+- **Join classes with `cn()`, never `+`**: in your own wrappers write `class: cn("row", props.class)`. `cn` returns a thunk when any piece is one, so a live `class: () => …` stays live; `"row " + props.class` puts the function's source in the class.
 - **Arrays that change are `list()`**, conditions are `when()`. Never `...s.rows.map(Row)` for data that changes.
 - **One qrp core**: import `@nemanjan00/qrp` and `@nemanjan00/qrp-shadcdn` from npm only; never mix in a CDN URL or a second installed copy.
 - **Values go through the component**: `value`, `checked` and `open` take a plain initial value, a `[state, "key"]` two-way binding, or a thunk plus `onValueChange` / `onCheckedChange` / `onOpenChange`. There is no `onChange` on a component (it would be a DOM listener on the root).

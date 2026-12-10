@@ -3,6 +3,16 @@
 All notable changes to `@nemanjan00/qrp-shadcdn`. Pre-1.0, so breaking changes
 can land in a minor — they're marked ⚠️ **BREAKING**. Newest first.
 
+## 0.5.2
+
+- **Requires qrp ^0.16.2.** A `NativeSelect` bound with `bind` now shows the
+  bound option when its options arrive later (a `list()` or `when()` inside
+  it), and qrp's dev build warns when a class string holds a function's source.
+- **Docs:** the styling guide and the agent skill show `cn("base",
+  props.class)` for your own wrappers; it keeps a thunk `class` live, where
+  `"base " + props.class` breaks it.
+- **Tests:** `FieldError` keeps a caller's `hidden` when it is given children.
+
 ## 0.5.1
 
 ### Fixes

@@ -37,7 +37,7 @@ const COUNTS = {
 	looks: /*stats:looks*/9/*/stats*/,
 	styles: /*stats:registry-styles*/18/*/stats*/,
 	mcpTools: /*stats:mcp-tools*/16/*/stats*/,
-	qrpCore: /*stats:qrp-core*/"~6.2 KB"/*/stats*/
+	qrpCore: /*stats:qrp-core*/"~6.3 KB"/*/stats*/
 };
 
 // tools/reui-port/snapshots/report.json and tools/shadcn-blocks/snapshots/report.json

@@ -6,7 +6,7 @@ description: shadcn/ui and ReUI components, examples, blocks and templates for q
 # Introduction
 
 qrp-shadcdn is a component library for [qrp](https://github.com/nemanjan00/qrp),
-a <!-- stats:qrp-core -->~6.2 KB<!-- /stats --> reactive core. It has the shadcn/ui components, the ReUI primitives, <!-- stats:patterns -->1,265<!-- /stats --> ready-made patterns, <!-- stats:blocks -->261<!-- /stats --> blocks and <!-- stats:templates -->6<!-- /stats --> templates. All of them render real
+a <!-- stats:qrp-core -->~6.3 KB<!-- /stats --> reactive core. It has the shadcn/ui components, the ReUI primitives, <!-- stats:patterns -->1,265<!-- /stats --> ready-made patterns, <!-- stats:blocks -->261<!-- /stats --> blocks and <!-- stats:templates -->6<!-- /stats --> templates. All of them render real
 DOM, and none of them need React.
 
 Like shadcn/ui, **you own the code**: the shadcn CLI copies the components

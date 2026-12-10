@@ -180,6 +180,17 @@ test("Field: orientation, label merge, reactive deduped errors", () => {
 	assert.equal(set.querySelector("[data-slot=field-separator]").dataset.content, "true");
 });
 
+test("FieldError: a caller's hidden wins over its own, with children too", () => {
+	const form = state({ error: "" });
+	const error = FieldError({ hidden: () => !form.error }, () => form.error);
+
+	assert.equal(error.hidden, true);
+
+	form.error = "Channel is taken";
+	assert.equal(error.hidden, false);
+	assert.equal(error.textContent, "Channel is taken");
+});
+
 test("Form: qrp validate schema, aria wiring, submit only when valid, live revalidation", async () => {
 	const submitted = [];
 	const form = useForm({

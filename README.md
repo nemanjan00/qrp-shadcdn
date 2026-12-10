@@ -4,7 +4,7 @@
 components, look and class strings, rendering real DOM. Like shadcn, **you own
 the code**. The shadcn CLI copies the components you pick into your project as
 plain JavaScript you edit, and only what you use lands in your app. The one
-dependency they share is [qrp](https://github.com/nemanjan00/qrp), a <!-- stats:qrp-core -->~6.2 KB<!-- /stats --> reactive core that stays an npm package.
+dependency they share is [qrp](https://github.com/nemanjan00/qrp), a <!-- stats:qrp-core -->~6.3 KB<!-- /stats --> reactive core that stays an npm package.
 
 **New here? Start with the [10-minute tutorial](docs/tutorial.md).** From an
 empty folder to a deployed app: a Vite project, `npx shadcn@latest add
@@ -88,8 +88,8 @@ drops the machinery:
 
 | | shadcn/ui on React | qrp-shadcdn |
 |---|---|---|
-| Runtime | React + ReactDOM (~45 KB gzip) + Radix | qrp core: **<!-- stats:qrp-core -->~6.2 KB<!-- /stats -->** gzip |
-| An app that uses one `Button` | React's runtime comes along | **<!-- stats:button-app -->~6.6 KB<!-- /stats -->** gzip, qrp included |
+| Runtime | React + ReactDOM (~45 KB gzip) + Radix | qrp core: **<!-- stats:qrp-core -->~6.3 KB<!-- /stats -->** gzip |
+| An app that uses one `Button` | React's runtime comes along | **<!-- stats:button-app -->~6.7 KB<!-- /stats -->** gzip, qrp included |
 | Build step | required (JSX, Tailwind) | **optional** — a `<script type="module">` works |
 | Change one cell in a 10,000-row table | React 18 reconciles the list: ~800 µs | **~0.8 µs**, exactly 1 DOM node touched |
 | State | `useState`, props, context, re-renders | a `Proxy` — mutate it, the bindings update |
@@ -144,7 +144,7 @@ import "@nemanjan00/qrp-shadcdn/qrp-shadcdn.css";
 qrp is a peer dependency, so your app and the components share one copy. The
 package entry is the plain ES-module source — one file per component, no side
 effects — so the bundler keeps only what you import: a page using just `Button`
-ships <!-- stats:button-app -->~6.6 KB<!-- /stats --> gzipped (qrp included), one with a `Dialog` <!-- stats:dialog-app -->~14.0 KB<!-- /stats -->.
+ships <!-- stats:button-app -->~6.7 KB<!-- /stats --> gzipped (qrp included), one with a `Dialog` <!-- stats:dialog-app -->~14.1 KB<!-- /stats -->.
 
 ### Self-hosted, no tooling
 

@@ -1,6 +1,6 @@
 {
 	"name": "@nemanjan00/qrp-shadcdn-mcp",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "MCP server and Agent Skill for qrp-shadcdn: search, read APIs, compose pages and validate usage of shadcn/ui + ReUI on qrp, offline from a bundled registry snapshot.",
 	"type": "module",
 	"license": "MIT",
